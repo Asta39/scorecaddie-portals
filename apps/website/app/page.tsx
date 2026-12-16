@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import { SiteHeader } from '@/components/site-header'
 import { PhotoHero } from '@/components/photo-hero'
@@ -49,6 +50,19 @@ export default function Home() {
           <SignupForm source="home-hero" id="get-notified" tone="onPhoto" />
           <ComingSoon className="text-white/90" />
         </PhotoHero>
+
+        {/* A hand holding the phone on the Today screen, rising out of the photo's faded edge. */}
+        <div className="relative z-10 -mt-32 flex justify-center px-5 sm:-mt-40">
+          <Image
+            src="/shots/hero-phone.webp"
+            alt="A hand holding a phone outdoors, showing ScoreCaddie's Today screen: Handicap Index 12.8, down 0.3 since the last round, with a chart of the last 18 rounds."
+            width={1040}
+            height={1300}
+            loading="eager"
+            sizes="(min-width: 640px) 380px, 300px"
+            className="h-auto w-[300px] rounded-tile shadow-[0_24px_60px_rgba(0,0,0,0.22)] sm:w-[380px]"
+          />
+        </div>
 
         <RoleSection
           id="for-golfers"

@@ -23,7 +23,80 @@ const coachCopy: TileCopy[] = [
 ]
 
 /** Cut-out cards from the app, filled in from the captures (public/shots/...). */
-const pictures: Record<string, Picture> = {}
+const pictures: Record<string, Picture> = {
+  'player/handicap': {
+    image: '/shots/player/cards/handicap.png',
+    alt: 'The last 20 score differentials, with the best 8 in green: your index comes from the green ones, and beating 14.0 drops one out.',
+    width: 1110,
+    height: 834,
+  },
+  'player/scoring': {
+    image: '/shots/player/cards/scoring.png',
+    alt: 'Scoring hole 1 at Karen Country Club: par 4, 340 yards, a 4 entered with fairway hit, green in regulation and 2 putts.',
+    width: 1160,
+    height: 2367,
+  },
+  'player/tee-time': {
+    image: '/shots/player/cards/tee-time.png',
+    alt: 'Choosing a tee time: Saturday 19 December picked, with slots from 06:30 and the 07:40 slot selected, 4 spots each.',
+    width: 1108,
+    height: 978,
+  },
+  'player/stats': {
+    image: '/shots/player/cards/stats.png',
+    alt: 'Average score card: 87.7, down from 89.2, with a line falling from August to December.',
+    width: 540,
+    height: 549,
+  },
+  'player/range': {
+    image: '/shots/player/cards/range.png',
+    alt: 'My carries from 6 range sessions: driver 237 yards, 7 iron 162, sand wedge 93, and six more clubs.',
+    width: 1110,
+    height: 772,
+  },
+  'player/club': {
+    image: '/shots/player/cards/club.png',
+    alt: 'Next club event: Monthly Medal on Sunday 20 December, stroke play from 07:30, 20 entered, with Enter and Details buttons.',
+    width: 1110,
+    height: 709,
+  },
+  'coach/next-up': {
+    image: '/shots/coach/cards/next-up.png',
+    alt: 'Next up today at 17:30: Short game clinic at Karen Country Club, 6 of 6 booked and 1 still owes, with Open session and Share buttons.',
+    width: 1110,
+    height: 795,
+  },
+  'coach/students': {
+    image: '/shots/coach/cards/students.png',
+    alt: 'Your students, sorted by who owes: Mercy Chebet and Tom Ochieng owe KES 2,000, Lucy Nyambura owes KES 1,800.',
+    width: 1108,
+    height: 715,
+  },
+  'coach/drills': {
+    image: '/shots/coach/cards/drills.png',
+    alt: 'Most sent drill: Gate putting, putting for beginners in 15 minutes, sent to 2 players, with Send to a student and Edit buttons.',
+    width: 1110,
+    height: 642,
+  },
+  'coach/money': {
+    image: '/shots/coach/cards/money.png',
+    alt: 'Collected KES 36,100, 79% of what was billed, with KES 9,600 to come and 6 players who owe.',
+    width: 1110,
+    height: 642,
+  },
+  'coach/page': {
+    image: '/shots/coach/cards/page.png',
+    alt: 'A coach’s public page: Amani Odhiambo, PGA Professional at Karen CC, with the Junior academy on Saturday 19 December to book for KES 2,000.',
+    width: 1108,
+    height: 1048,
+  },
+  'coach/share': {
+    image: '/shots/coach/cards/share.png',
+    alt: 'A story-sized share card for the Gate putting drill: the three steps, and a line inviting players to book a lesson with Amani.',
+    width: 620,
+    height: 1072,
+  },
+}
 
 const withPictures = (copy: TileCopy[], prefix: string): Tile[] =>
   copy.flatMap((c) => {
