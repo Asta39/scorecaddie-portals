@@ -27,7 +27,7 @@ export function SignupForm({ source, id, tone = 'onPage' }: { source: string; id
   const errorId = `${uid}-error`
 
   return (
-    <div id={id} className="scroll-mt-24 w-full max-w-md" aria-live="polite">
+    <div id={id} className="scroll-mt-24 w-full max-w-lg" aria-live="polite">
       {state.status === 'done' ? (
         <p
           className={clsx(
@@ -70,7 +70,7 @@ export function SignupForm({ source, id, tone = 'onPage' }: { source: string; id
               type="submit"
               disabled={pending}
               className={clsx(
-                'min-h-12 rounded-full px-6 text-[17px] font-semibold disabled:opacity-70',
+                'min-h-12 whitespace-nowrap rounded-full px-6 text-[17px] font-semibold disabled:opacity-70',
                 onPhoto ? 'bg-white text-brand' : 'bg-brand text-white',
               )}
             >
