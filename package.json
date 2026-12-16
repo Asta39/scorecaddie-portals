@@ -11,7 +11,9 @@
     "dev:club-admin": "pnpm --filter club-admin dev",
     "build:super-admin": "pnpm --filter super-admin build",
     "build:club-admin": "pnpm --filter club-admin build",
-    "build": "pnpm --filter super-admin build && pnpm --filter club-admin build"
+    "build": "pnpm --filter super-admin build && pnpm --filter club-admin build && pnpm --filter website build",
+    "dev:website": "pnpm --filter website dev",
+    "build:website": "pnpm --filter website build"
   },
   "devDependencies": {
     "typescript": "^5.0.0"

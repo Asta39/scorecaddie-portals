@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  @apply bg-page text-ink font-sans antialiased;
+  font-size: 17px;
+  line-height: 1.47;
+}
+.num { font-feature-settings: "tnum"; font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid #2E7D1F; outline-offset: 3px; border-radius: 6px; }
+.sr-only-focusable:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
