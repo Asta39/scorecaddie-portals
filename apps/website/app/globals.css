@@ -20,3 +20,8 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Frosted header; solid where transparency is reduced or unsupported. */
+.header-solid { background: rgba(242, 242, 247, 0.82); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .header-solid { background: #F2F2F7; } }
+@media (prefers-reduced-transparency: reduce) { .header-solid { background: #F2F2F7; -webkit-backdrop-filter: none; backdrop-filter: none; } }

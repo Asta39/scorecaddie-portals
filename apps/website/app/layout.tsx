@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
+import { SiteFooter } from '@/components/site-footer'
 
 const siteUrl = process.env.SITE_URL || 'https://scorecaddie.app'
 
@@ -16,7 +17,10 @@ export const viewport: Viewport = { themeColor: '#F2F2F7' }
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-KE">
-      <body>{children}</body>
+      <body>
+        {children}
+        <SiteFooter />
+      </body>
     </html>
   )
 }
