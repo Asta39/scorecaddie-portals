@@ -21,7 +21,10 @@ export function SiteFooter() {
           <Link href="/coaches">Coaches</Link>
           <Link href="/privacy">Privacy</Link>
         </nav>
-        <p className="text-[13px] sm:col-span-2">© 2026 ScoreCaddie</p>
+        <div className="space-y-1 text-[13px] sm:col-span-2">
+          <p>Pictures show the app with made-up players, coaches and scores.</p>
+          <p>© 2026 ScoreCaddie</p>
+        </div>
       </div>
     </footer>
   )
