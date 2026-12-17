@@ -52,9 +52,9 @@ export function ChapterNav({ chapters }: { chapters: { id: string; title: string
   }, [active])
 
   return (
-    <nav aria-label="Chapters" className="chapter-bar sticky top-14 z-30 -mx-5 border-b border-sep lg:top-24 lg:mx-0 lg:border-0">
+    <nav aria-label="Chapters" className="chapter-bar sticky top-14 z-30 -mx-gutter border-b border-sep lg:top-24 lg:mx-0 lg:border-0">
       <p className="hidden pb-3 text-[13px] font-semibold uppercase tracking-[0.06em] text-ink2 lg:block">On this page</p>
-      <ol ref={listRef} className="flex gap-2 overflow-x-auto px-5 py-3 [scrollbar-width:none] lg:flex-col lg:gap-0.5 lg:overflow-visible lg:p-0">
+      <ol ref={listRef} className="flex gap-2 overflow-x-auto px-gutter py-3 [scrollbar-width:none] lg:flex-col lg:gap-0.5 lg:overflow-visible lg:p-0">
         {chapters.map((c) => {
           const on = c.id === active
           return (
