@@ -1,7 +1,10 @@
 import type { MetadataRoute } from 'next'
+import { noindex, siteUrl } from '@/lib/site'
 
-const base = process.env.SITE_URL || 'https://scorecaddie.app'
+export const dynamic = 'force-static'
 
 export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: '*', allow: '/' }, sitemap: `${base}/sitemap.xml` }
+  // The GitHub Pages preview stays out of search engines (the page metadata says noindex too).
+  if (noindex()) return { rules: { userAgent: '*', disallow: '/' } }
+  return { rules: { userAgent: '*', allow: '/' }, sitemap: `${siteUrl()}/sitemap.xml` }
 }

@@ -3,9 +3,9 @@
 import Link from 'next/link'
 import { useActionState, useId, useState } from 'react'
 import clsx from 'clsx'
-import { joinLaunchList } from '@/app/actions'
 import { HONEYPOT } from '@/lib/honeypot'
-import type { SignupState } from '@/lib/signup'
+import { launchListInsert } from '@/lib/launch-list'
+import { handleSignup, type SignupState } from '@/lib/signup'
 
 const ROLES = [
   ['golfer', 'Golfer'],
@@ -14,9 +14,14 @@ const ROLES = [
   ['club', 'Club'],
 ] as const
 
+/** Sends the address from the browser straight to Supabase's join_launch_list (the site is static: no server). */
+async function joinLaunchList(_prev: SignupState, fd: FormData): Promise<SignupState> {
+  return handleSignup(fd, launchListInsert())
+}
+
 /**
- * "Tell me when it's live". Works as a plain form post without JavaScript;
- * with it, submits in place and swaps to the thank-you.
+ * "Tell me when it's live". Submits in place and swaps to the thank-you. Needs JavaScript:
+ * a static site has no server to take a plain form post.
  * tone: 'onPhoto' for white text over a photo or gradient, 'onPage' for the grey page.
  */
 export function SignupForm({ source, id, tone = 'onPage' }: { source: string; id?: string; tone?: 'onPhoto' | 'onPage' }) {

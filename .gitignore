@@ -31,3 +31,6 @@ package.json.workspace.bak
 
 # Supabase CLI local link artifacts (not real migration state)
 supabase/.temp/
+
+# Next.js static export output
+apps/**/out/

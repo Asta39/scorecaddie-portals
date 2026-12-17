@@ -1,6 +1,6 @@
 # ScoreCaddie website
 
-The marketing site for scorecaddie.app: a home page, a page for golfers, a page for coaches, a privacy page and a 404. It also collects launch-day email addresses. Next.js 16 App Router, every page static. The only server code is the sign-up server action.
+The marketing site for scorecaddie.app: a home page, a page for golfers, a page for coaches, a privacy page and a 404. It also collects launch-day email addresses. Next.js 16 App Router, built as a static export (`out/`) and hosted on GitHub Pages at https://asta39.github.io/scorecaddie-portals/. There is no server: the sign-up form posts from the browser to a Supabase function.
 
 ## Run it
 
@@ -24,22 +24,33 @@ The build runs the picture tests first (`tests/content.test.ts`, `tests/home-pic
 
 ## Environment
 
-Copy `.env.example` to `.env.local` and fill it in. In production these live in the Vercel project's settings.
+Copy `.env.example` to `.env.local` and fill it in. For the GitHub Pages deploy they are repository variables (Settings → Secrets and variables → Actions → Variables), read by `.github/workflows/website-pages.yml`.
 
 | Variable | What it is |
 |---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | The Supabase project the sign-ups go to. |
-| `SUPABASE_SERVICE_ROLE_KEY` | **Server only.** Used by the sign-up server action to insert rows. Never prefix it with `NEXT_PUBLIC_`, never import it in a client component. |
+| `NEXT_PUBLIC_SUPABASE_URL` | The Supabase project the sign-ups go to. Public: it is in the page. |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | The project's anon (public) key. It can only call `join_launch_list`; it can't read or write `launch_signups`. Never use the service-role key in this site. |
+| `NEXT_PUBLIC_BASE_PATH` | Optional. The sub-path the site is served under: empty locally, `/scorecaddie-portals` on Pages. `next/link` and `next/image` (through `lib/image-loader.ts`) add it; anything else (CSS `url()`, plain `<img>`/`<a>`) goes through `withBase()` in `lib/base-path.ts`. |
 | `SITE_URL` | Optional. The public address, for the sitemap and share images. Defaults to `https://scorecaddie.app`. |
-| `NEXT_PUBLIC_CONTACT_EMAIL` | The contact address shown in the footer and on the privacy page. Locally, until it's set, the footer leaves it out and the privacy page says it will be published there. |
+| `NEXT_PUBLIC_NOINDEX` | Optional. `1` makes robots.txt disallow everything and every page say `noindex, nofollow`. The Pages build sets it. |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Optional. The contact address shown in the footer and on the privacy page. Until it's set, the footer leaves it out and the privacy page says it will be published there. |
 
-A production deploy (`VERCEL_ENV=production`) refuses to build unless `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `NEXT_PUBLIC_CONTACT_EMAIL` are all set; the error names the missing ones (the check is in `next.config.ts`). Local builds and preview deploys build without them; a sign-up there shows "Something went wrong. Please try again in a minute.", nothing is stored, and the server log says which variable is missing.
+A build on GitHub Actions (`GITHUB_ACTIONS=true`) refuses to run unless `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are set; the error names the missing ones (the check is in `next.config.ts`). Local builds run without them; a sign-up there shows "Something went wrong. Please try again in a minute.", nothing is sent, and the browser console says which variable is missing.
+
+To try the Pages build locally:
+
+```sh
+NEXT_PUBLIC_BASE_PATH=/scorecaddie-portals NEXT_PUBLIC_NOINDEX=1 SITE_URL=https://asta39.github.io/scorecaddie-portals pnpm build:website
+mkdir -p /tmp/site && cp -R apps/website/out /tmp/site/scorecaddie-portals
+python3 -m http.server 8000 -d /tmp/site      # http://localhost:8000/scorecaddie-portals/
+```
 
 ## The sign-up list
 
 - **Table:** `public.launch_signups` (email, optional role, which form, when). Nothing else is stored: no IP addresses, no analytics.
-- **Migration:** `scorecaddie-app/supabase/migrations/20261217000000_launch_signups.sql`. **It is not applied yet.** Applying it to the live Supabase project needs Ian's go-ahead at the time. Until then, sign-ups fail with the friendly error above.
-- **Who can read it:** row level security is on with no policies, so the public (anon) key can neither read nor write it. Only the service role can. Read the list in the Supabase dashboard's table editor, or with SQL there (`select email, role, source, created_at from launch_signups order by created_at;`).
+- **Migration:** `scorecaddie-app/supabase/migrations/20261217000000_launch_signups.sql`. Applied to the live project, with `20261218000000_join_launch_list.sql` after it. Never test the form against the live project: use a local stub.
+- **How it's written:** the form posts `{p_email, p_role, p_source}` to `public.join_launch_list` (`scorecaddie-app/supabase/migrations/20261218000000_join_launch_list.sql`) with the anon key. The function checks the email again (SQLSTATE 22023 if it's bad, shown as "That email doesn't look right"), keeps a known role, trims the source to 40 characters and ignores duplicates.
+- **Who can read it:** row level security is on with no policies, and the anon key has no select or insert on the table, so the public can neither read nor write it directly. Only the service role can. Read the list in the Supabase dashboard's table editor, or with SQL there (`select email, role, source, created_at from launch_signups order by created_at;`).
 - **Deletion:** the privacy page promises the whole list is deleted within 3 months of launch. Put a date in the calendar on launch day, then `delete from launch_signups;` (or drop the table) by then.
 
 ## Pictures

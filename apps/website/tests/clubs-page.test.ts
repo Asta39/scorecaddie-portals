@@ -186,5 +186,5 @@ test('the footer’s Explore column, the home page’s club section and the site
   const home = renderToStaticMarkup(createElement(Home))
   const club = home.slice(home.indexOf('<section aria-labelledby="club"'))
   assert.match(club.slice(0, club.indexOf('</section>')), /href="\/clubs"/)
-  assert.ok(sitemap().some((e) => e.url.endsWith('/clubs')))
+  assert.ok(sitemap().some((e) => e.url.endsWith('/clubs/')))
 })

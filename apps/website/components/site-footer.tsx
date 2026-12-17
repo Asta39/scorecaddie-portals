@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { homeSections } from '@/content/home'
+import { withBase } from '@/lib/base-path'
 import { NOTIFY_ID } from '@/lib/notify'
 import { ComingSoon } from './coming-soon'
 
@@ -29,7 +30,7 @@ export function SiteFooter() {
         <div
           aria-hidden
           className="absolute inset-0 -z-10 bg-repeat opacity-[0.195] mix-blend-overlay"
-          style={{ backgroundImage: 'url(/photos/today-sky-grain.png)' }}
+          style={{ backgroundImage: `url(${withBase('/photos/today-sky-grain.png')})` }}
         />
 
         <div className="px-7 pt-12 sm:px-12 sm:pt-16">

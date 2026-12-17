@@ -13,6 +13,8 @@ const ROLES: readonly SignupRole[] = ['golfer', 'coach', 'caddie', 'club']
 const emailSchema = z.string().trim().toLowerCase().max(254).email()
 /** Postgres unique_violation: the address is already on the list. */
 const DUPLICATE = '23505'
+/** invalid_parameter_value: join_launch_list turned the email down. */
+const BAD_EMAIL = '22023'
 
 const text = (fd: FormData, key: string) => {
   const v = fd.get(key)
@@ -39,14 +41,15 @@ export async function handleSignup(
   if (parsed.kind === 'invalid') return { status: 'error', message: parsed.message }
   try {
     const { error } = await insert(parsed.row)
+    if (error?.code === BAD_EMAIL) return { status: 'error', message: INVALID_EMAIL }
     if (error && error.code !== DUPLICATE) {
       console.error('[signup] insert failed', error.code ?? 'no code')
       return { status: 'error', message: SERVER_PROBLEM }
     }
     return { status: 'done' }
   } catch (e) {
-    // The message only (e.g. which env variable names are missing), never the stack.
-    // It stays in the server log; the visitor sees SERVER_PROBLEM.
+    // The message only (e.g. which env variable names are missing, or 'Failed to fetch'), never the stack.
+    // It goes to the browser console; the visitor sees SERVER_PROBLEM.
     console.error('[signup] insert threw', e instanceof Error ? `${e.name}: ${e.message}`.slice(0, 300) : 'unknown')
     return { status: 'error', message: SERVER_PROBLEM }
   }

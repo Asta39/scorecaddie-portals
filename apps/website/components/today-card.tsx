@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import { Reveal } from '@/components/reveal'
+import { withBase } from '@/lib/base-path'
 
 /** The sky behind the card: Ian's "Blue sky" artwork, pale clouds at the top, deep blue at the bottom. */
 export const todaySky = { src: '/photos/today-sky.jpg', grain: '/photos/today-sky-grain.png' }
@@ -45,7 +46,7 @@ export function TodayCard() {
         <div
           aria-hidden
           className="absolute inset-0 -z-10 bg-repeat opacity-[0.195] mix-blend-overlay"
-          style={{ backgroundImage: `url(${todaySky.grain})` }}
+          style={{ backgroundImage: `url(${withBase(todaySky.grain)})` }}
         />
         {/* Below 768px: on a taller, narrower crop the deep blue rises behind the lead's last lines, so a faint white
             veil keeps every line at 4.5:1 or better (measured on the sky pixels behind each line at 375 and 640). */}

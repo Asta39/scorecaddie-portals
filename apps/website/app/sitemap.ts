@@ -1,7 +1,10 @@
 import type { MetadataRoute } from 'next'
+import { siteUrl } from '@/lib/site'
 
-const base = process.env.SITE_URL || 'https://scorecaddie.app'
+export const dynamic = 'force-static'
 
+/** Trailing slashes, as the static export serves every page (trailingSlash: true). */
 export default function sitemap(): MetadataRoute.Sitemap {
-  return ['', '/golfers', '/coaches', '/clubs', '/privacy'].map((p) => ({ url: `${base}${p}`, lastModified: new Date('2026-12-17') }))
+  const base = siteUrl()
+  return ['/', '/golfers/', '/coaches/', '/clubs/', '/privacy/'].map((p) => ({ url: `${base}${p}`, lastModified: new Date('2026-12-17') }))
 }
