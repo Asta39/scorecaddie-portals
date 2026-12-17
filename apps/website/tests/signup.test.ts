@@ -57,9 +57,14 @@ test('source defaults to "unknown" and is capped at 40 chars', () => {
 
 test('honeypot is accepted silently', async () => {
   const r = recorder()
-  const state = await handleSignup(form({ email: 'ann@mail.com', company: 'x' }), r.insert)
+  const state = await handleSignup(form({ email: 'ann@mail.com', hp_field: 'x' }), r.insert)
   assert.deepEqual(state, { status: 'done' })
   assert.equal(r.rows.length, 0)
+})
+
+test('an autofilled company field is not taken for a bot', () => {
+  const p = parseSignup(form({ email: 'ann@mail.com', company: 'Karen Country Club' }))
+  assert.equal(p.kind, 'ok')
 })
 
 test('duplicate in any case still thanks', async () => {

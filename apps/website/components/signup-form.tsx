@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useActionState, useId, useState } from 'react'
 import clsx from 'clsx'
 import { joinLaunchList } from '@/app/actions'
+import { HONEYPOT } from '@/lib/honeypot'
 import type { SignupState } from '@/lib/signup'
 
 const ROLES = [
@@ -40,11 +41,12 @@ export function SignupForm({ source, id, tone = 'onPage' }: { source: string; id
       ) : (
         <form action={formAction} noValidate className="space-y-3">
           <input type="hidden" name="source" value={source} />
-          {/* Honeypot: hidden from people and screen readers; bots fill it in. */}
+          {/* Honeypot: hidden from people and screen readers; bots fill it in.
+              Name and label are ones autofill doesn't know, so browsers leave it empty. */}
           <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
             <label>
-              Company
-              <input type="text" name="company" tabIndex={-1} autoComplete="off" defaultValue="" />
+              Leave this empty
+              <input type="text" name={HONEYPOT} tabIndex={-1} autoComplete="off" defaultValue="" />
             </label>
           </div>
 

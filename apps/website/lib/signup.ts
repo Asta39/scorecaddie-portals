@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { HONEYPOT } from './honeypot'
 
 export type SignupRole = 'golfer' | 'coach' | 'caddie' | 'club'
 export type SignupState = { status: 'idle' } | { status: 'done' } | { status: 'error'; message: string }
@@ -21,7 +22,7 @@ const text = (fd: FormData, key: string) => {
 export function parseSignup(
   fd: FormData,
 ): { kind: 'bot' } | { kind: 'invalid'; message: string } | { kind: 'ok'; row: SignupRow } {
-  if (text(fd, 'company').trim() !== '') return { kind: 'bot' }
+  if (text(fd, HONEYPOT).trim() !== '') return { kind: 'bot' }
   const email = emailSchema.safeParse(text(fd, 'email'))
   if (!email.success) return { kind: 'invalid', message: INVALID_EMAIL }
   const role = text(fd, 'role') as SignupRole
