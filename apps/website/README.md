@@ -15,7 +15,7 @@ pnpm dev:website -- -p 3410        # or on a port of your choice
 From `apps/website`:
 
 ```sh
-npx -y tsx --test tests/*.test.ts  # all tests (same as: pnpm --filter website test)
+pnpm test                          # all tests (tsx --test tests/*.test.ts; tsx is a pinned devDependency)
 pnpm --filter website lint
 pnpm build:website                 # from the repo root
 ```
