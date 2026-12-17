@@ -51,11 +51,11 @@ export default function Home() {
           <ComingSoon className="text-white/90" />
         </PhotoHero>
 
-        {/* A hand holding the phone on the Today screen, rising out of the photo's faded edge. */}
+        {/* A hand holding an iPhone on the Today screen, rising out of the photo's faded edge. */}
         <div className="relative z-10 -mt-32 flex justify-center px-5 sm:-mt-40">
           <Image
             src="/shots/hero-phone.webp"
-            alt="A hand holding a phone outdoors, showing ScoreCaddie's Today screen: Handicap Index 12.3, down 0.3 since the last round, low 12.3, with a chart of the last 18 rounds falling to it."
+            alt="A hand holding an iPhone over a weathered wooden table outdoors, showing ScoreCaddie's Today screen: Handicap Index 12.3, down 0.3 since the last round, low 12.3, with a chart of the last 18 rounds falling to it."
             width={1040}
             height={1300}
             loading="eager"
