@@ -19,3 +19,8 @@ export const toneBar: Record<Tone, string> = {
   teal: 'bg-tone-teal',
   pink: 'bg-tone-pink',
 }
+
+/** The secondary line under a tile title: on a tone wash it needs a darker grey than ink2 to keep AA. */
+export function secondaryText(tone?: Tone): string {
+  return tone ? 'text-ink2-wash' : 'text-ink2'
+}

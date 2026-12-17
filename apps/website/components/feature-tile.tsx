@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import clsx from 'clsx'
 import type { Tone } from '@/lib/tokens'
-import { toneBg } from '@/lib/tone-classes'
+import { secondaryText, toneBg } from '@/lib/tone-classes'
 
 /** The room under a two-line title and line in a 420px tile, so a tall card shows whole. */
 const MAX_IMAGE_HEIGHT = 280
@@ -22,7 +22,7 @@ export function FeatureTile({ tile }: { tile: Tile }) {
       )}
     >
       <h3 className="text-[22px] font-semibold tracking-tight">{tile.title}</h3>
-      <p className="mt-1 text-[17px] text-ink2">{tile.line}</p>
+      <p className={clsx('mt-1 text-[17px]', secondaryText(tile.tone))}>{tile.line}</p>
       <div className="relative mt-auto -mb-6 flex justify-center">
         <Image
           src={tile.image}

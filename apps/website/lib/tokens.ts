@@ -16,7 +16,12 @@ export const colors = {
   card: '#FFFFFF',
   ink: '#000000',
   ink2: '#6C6C70',
+  /** Secondary text on a tone wash: ink2 drops under 4.5:1 where the wash is strongest. */
+  'ink2-wash': '#545458',
   sep: 'rgba(60,60,67,0.16)',
   brand: '#2E7D1F',
   'brand-text': '#3F7D0F',
 }
+
+/** Opacity of a tone's light end in the soft wash behind tiles that carry dark text: strong at the start, soft at the end. */
+export const wash = { strong: 0.34, soft: 0.1 }
