@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import clsx from 'clsx'
 import { Fragment, type CSSProperties } from 'react'
-import type { FeatureSection as Section, Picture, Point, PicturedPoint } from '@/content/types'
+import type { FeatureSection as Section, Panel, Picture, Point, PicturedPoint } from '@/content/types'
 import type { Tone } from '@/lib/tokens'
 import { secondaryText, toneBg } from '@/lib/tone-classes'
 import { Reveal } from './reveal'
@@ -306,6 +306,89 @@ function Bento({ s }: { s: Extract<Section, { layout: 'bento' }> }) {
   )
 }
 
+const PAIRED_CARD = '(min-width: 640px) 430px, calc(100vw - 80px)'
+
+/**
+ * /clubs: a split (text and points beside a stage with the app picture), then the dashboard panels that feed it.
+ * The first panel sits under the stage's side, a second one opposite, so the eye runs from the app down to its source.
+ */
+function Paired({ s }: { s: Extract<Section, { layout: 'paired' }> }) {
+  const pictureLeft = s.side === 'left'
+  return (
+    <>
+      <div
+        className={clsx(
+          'grid items-center gap-12 lg:gap-16',
+          pictureLeft ? 'lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]' : 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]',
+        )}
+      >
+        <Reveal className={clsx(pictureLeft && 'lg:order-2')}>
+          <Heading s={s} />
+          <Points points={s.points} className="mt-10 grid max-w-[34rem] gap-6 sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-1" />
+        </Reveal>
+        <Reveal className={clsx(pictureLeft && 'lg:order-1')}>
+          <div className={clsx(stageClass(s.tone), 'flex flex-col items-center px-5 py-12 sm:px-10 sm:py-16')}>
+            {s.main.kind === 'screen' ? (
+              <Pic p={s.main} sizes={SPLIT_SCREEN} className="w-full max-w-[260px] sm:max-w-[300px] 2xl:max-w-[340px]" />
+            ) : (
+              <CardPic p={s.main} cap={430} sizes={PAIRED_CARD} />
+            )}
+          </div>
+        </Reveal>
+      </div>
+      <div className="mt-10 flex flex-col gap-10 lg:mt-14 lg:gap-12">
+        {s.panels.map((p, i) => (
+          <DashboardPanel key={p.src} p={p} end={(i % 2 === 0) !== pictureLeft} />
+        ))}
+      </div>
+    </>
+  )
+}
+
+/** Panels are 2x captures of a desktop page: shown at 90% of their page size at most, and never under 80% (they scroll sideways instead). */
+const PANEL_MAX = 0.45
+const PANEL_MIN = 0.4
+
+/**
+ * A piece of the club dashboard, floating like the app's cards: rounded, a soft shadow, a hairline edge, and a
+ * white label above it saying it's the club's side. On a narrow screen it scrolls sideways so its text stays readable.
+ */
+function DashboardPanel({ p, end }: { p: Panel; end: boolean }) {
+  const max = Math.round(p.width * PANEL_MAX)
+  const min = Math.round(p.width * PANEL_MIN)
+  return (
+    <Reveal className={clsx('flex justify-center', end ? 'lg:justify-end' : 'lg:justify-start')}>
+      <figure className="w-full min-w-0" style={{ maxWidth: `${max}px` }}>
+        <figcaption className="mb-3 flex flex-wrap items-baseline gap-x-2 px-1 text-[15px] leading-snug">
+          <span className="font-semibold text-brand-text">From your club’s dashboard</span>
+          <span className="text-ink2">{p.label}</span>
+        </figcaption>
+        <div
+          role="region"
+          aria-label={`${p.label}, from the club dashboard`}
+          tabIndex={0}
+          className="overflow-x-auto rounded-[18px] bg-white shadow-[0_24px_60px_-12px_rgba(0,0,0,0.22)] ring-1 ring-black/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand sm:rounded-[22px]"
+        >
+          <Image
+            src={p.src}
+            alt={p.alt}
+            width={p.width}
+            height={p.height}
+            sizes={`${max}px`}
+            loading="lazy"
+            className="block h-auto w-full"
+            style={{ minWidth: `${min}px` }}
+          />
+        </div>
+        {/* Below 768px every panel is wider than the screen; to 1024px only the widest are. The darker grey keeps 4.5:1 in the panel's shadow. */}
+        <p aria-hidden className={clsx('mt-3 px-1 text-[13px] text-ink2-wash', min > 712 ? 'lg:hidden' : 'md:hidden')}>
+          Swipe to see the rest <span>→</span>
+        </p>
+      </figure>
+    </Reveal>
+  )
+}
+
 /** One feature of the app: a section named by its h2, laid out as the content says. */
 export function FeatureSection({ section: s }: { section: Section }) {
   return (
@@ -315,6 +398,7 @@ export function FeatureSection({ section: s }: { section: Section }) {
       {s.layout === 'stage' ? <Stage s={s} /> : null}
       {s.layout === 'strip' ? <Strip s={s} /> : null}
       {s.layout === 'bento' ? <Bento s={s} /> : null}
+      {s.layout === 'paired' ? <Paired s={s} /> : null}
     </section>
   )
 }

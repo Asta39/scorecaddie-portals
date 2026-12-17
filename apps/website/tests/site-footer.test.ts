@@ -13,7 +13,7 @@ const html = renderToStaticMarkup(createElement(SiteFooter))
 
 test('the footer is a card of link columns, like concat: the app, explore, and the small print', () => {
   for (const heading of ['The app', 'Explore']) assert.match(html, new RegExp(`>${heading}<`))
-  for (const href of ['/golfers', '/coaches', '/privacy', '/#get-notified']) assert.match(html, new RegExp(`href="${href}"`))
+  for (const href of ['/golfers', '/coaches', '/clubs', '/privacy', '/#get-notified']) assert.match(html, new RegExp(`href="${href}"`))
   assert.match(html, /© 2026 ScoreCaddie/)
 })
 

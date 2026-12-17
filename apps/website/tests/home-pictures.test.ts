@@ -5,6 +5,7 @@ import { join, relative } from 'node:path'
 import { heroPhone, homePictures, homeSections } from '../content/home'
 import { golferPictures } from '../content/golfers'
 import { coachPictures } from '../content/coaches'
+import { clubPictures } from '../content/clubs'
 import { todayPhones } from '../components/today-card'
 import { imageSize } from './image-size'
 
@@ -73,6 +74,7 @@ test('every file in public/shots is used on the site, and none is over 400 KB', 
     ...homePictures().map((p) => p.src),
     ...golferPictures().map((p) => p.src),
     ...coachPictures().map((p) => p.src),
+    ...clubPictures().map((p) => p.src),
   ])
   for (const f of walk(join(publicDir, 'shots'))) {
     if (f.endsWith('.DS_Store')) continue

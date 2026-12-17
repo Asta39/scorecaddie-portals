@@ -43,6 +43,13 @@ function Heading({ s, centred, onWash }: { s: Section; centred?: boolean; onWash
       >
         {s.body}
       </p>
+      {s.more ? (
+        <p className="mt-5 text-[19px] sm:text-[21px]">
+          <Link href={s.more.href} className={clsx('font-semibold hover:underline', onWash ? 'text-brand-text-wash' : 'text-brand-text')}>
+            {s.more.text} <span aria-hidden>›</span>
+          </Link>
+        </p>
+      ) : null}
     </div>
   )
 }

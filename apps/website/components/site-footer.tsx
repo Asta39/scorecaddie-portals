@@ -69,6 +69,7 @@ export function SiteFooter() {
               <ul className="mt-4 space-y-2.5 text-[15px]">
                 <li><Link className={linkClass} href="/golfers">For golfers</Link></li>
                 <li><Link className={linkClass} href="/coaches">For coaches</Link></li>
+                <li><Link className={linkClass} href="/clubs">For club members</Link></li>
                 <li><Link className={linkClass} href={`/#${NOTIFY_ID}`}>Get notified</Link></li>
                 <li><Link className={linkClass} href="/privacy">Privacy</Link></li>
               </ul>

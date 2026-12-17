@@ -19,6 +19,8 @@ type Base = {
   eyebrow: string
   title: string
   body: string
+  /** A quiet link under the copy, to the page that goes deeper. */
+  more?: { href: string; text: string }
 }
 
 /**
@@ -206,6 +208,7 @@ export const homeSections: HomeSection[] = [
     eyebrow: 'Your club',
     title: 'Your club, in your pocket.',
     body: 'See what’s on and enter the next competition, read news from the club office, and carry your member card for the gate or the pro shop.',
+    more: { href: '/clubs', text: 'What you get from your club' },
     main: pictures.clubEvents,
     float: {
       ...pictures.memberCard,
