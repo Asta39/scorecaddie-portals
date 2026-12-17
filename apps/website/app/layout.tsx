@@ -16,7 +16,7 @@ export const viewport: Viewport = { themeColor: '#F2F2F7' }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-KE">
+    <html lang="en-KE" data-scroll-behavior="smooth">
       <body>
         {children}
         <SiteFooter />
