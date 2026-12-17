@@ -106,3 +106,33 @@ const withPictures = (copy: TileCopy[], prefix: string): Tile[] =>
 
 export const golferTiles = withPictures(golferCopy, 'player')
 export const coachTiles = withPictures(coachCopy, 'coach')
+
+/** A cut-out iPhone with the Today screen modelled in (public/shots), the home hero's subject. */
+/** widthClass and sizes travel with the picture: the hand-held one is wider for the same phone size. */
+export type HeroPhone = { src: string; width: number; height: number; alt: string; widthClass: string; sizes: string }
+
+const todayAlt =
+  'ScoreCaddie’s Today screen: Handicap Index 12.3, down 0.3 since the last round, low 12.3, with a chart of the last 18 rounds falling to it and buttons to start a round or book a tee time.'
+
+/** A: the phone on its own, front on. */
+export const heroPhone: HeroPhone = {
+  src: '/shots/hero-iphone.webp',
+  width: 926,
+  height: 1894,
+  alt: `An iPhone showing ${todayAlt}`,
+  widthClass: 'w-[230px] sm:w-[300px] lg:w-[380px]',
+  sizes: '(min-width: 1024px) 380px, (min-width: 640px) 300px, 230px',
+}
+
+/** B: the same screen in a hand holding the phone by its edges; the wrist fades out through the bottom edge. */
+export const heroPhoneInHand: HeroPhone = {
+  src: '/shots/hero-iphone-hand.webp',
+  width: 1200,
+  height: 1485,
+  alt: `A hand holding an iPhone by its edges, showing ${todayAlt}`,
+  widthClass: 'w-[330px] sm:w-[460px] lg:w-[580px]',
+  sizes: '(min-width: 1024px) 580px, (min-width: 640px) 460px, 330px',
+}
+
+/** The two hero pictures by name, so the home page picks one in a single line. */
+export const heroPhones = { alone: heroPhone, inHand: heroPhoneInHand }

@@ -9,7 +9,7 @@ import { notifyHref } from '@/lib/notify'
 /**
  * Floats over the page. With overPhoto it starts as white text on the hero
  * photo and turns into a frosted bar once the page scrolls.
- * signupOnPage: the page has the #get-notified form; otherwise "Get notified" goes to the home page's.
+ * signupOnPage: the page has a #get-notified sign-up; otherwise "Get notified" goes to the home page's closing panel.
  */
 export function SiteHeader({ overPhoto = false, signupOnPage = false }: { overPhoto?: boolean; signupOnPage?: boolean }) {
   const [scrolled, setScrolled] = useState(false)

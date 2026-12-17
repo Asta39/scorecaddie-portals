@@ -1,15 +1,18 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
+import clsx from 'clsx'
 import { SiteHeader } from '@/components/site-header'
 import { PhotoHero } from '@/components/photo-hero'
-import { SignupForm } from '@/components/signup-form'
 import { ClosingSignup } from '@/components/closing-signup'
 import { NOTIFY_ID } from '@/lib/notify'
 import { ComingSoon } from '@/components/coming-soon'
 import { FeatureTile, type Tile } from '@/components/feature-tile'
 import { Reveal } from '@/components/reveal'
-import { coachTiles, golferTiles } from '@/content/home'
+import { coachTiles, golferTiles, heroPhones } from '@/content/home'
+
+/** The hero's iPhone: `alone`, or `inHand` for the same screen in a hand (Ian's pick). */
+const HERO_PHONE = heroPhones.alone
 
 export const metadata: Metadata = { title: { absolute: 'ScoreCaddie: your golf, all in one app' } }
 
@@ -48,23 +51,23 @@ export default function Home() {
           size="home"
           title={<>Your golf.<br />All in one app.</>}
           lead="Keep score, track your handicap, book tee times, practise and find a coach. Built for golf in Kenya."
+          figure={
+            /* The hero's subject: eager and high priority. The photo behind keeps its preload: by area it is still the LCP. */
+            <Image
+              src={HERO_PHONE.src}
+              alt={HERO_PHONE.alt}
+              width={HERO_PHONE.width}
+              height={HERO_PHONE.height}
+              loading="eager"
+              fetchPriority="high"
+              sizes={HERO_PHONE.sizes}
+              className={clsx('h-auto drop-shadow-[0_24px_30px_rgba(0,0,0,0.2)]', HERO_PHONE.widthClass)}
+            />
+          }
         >
-          <SignupForm source="home-hero" id={NOTIFY_ID} tone="onPhoto" />
-          <ComingSoon className="text-white/90" />
+          {/* Solid white: it sits over the bright flag at 1280, where 90% white is 4.2:1. */}
+          <ComingSoon className="text-white" />
         </PhotoHero>
-
-        {/* A hand holding an iPhone on the Today screen, rising out of the photo's faded edge. */}
-        <div className="relative z-10 -mt-32 flex justify-center px-5 sm:-mt-40">
-          <Image
-            src="/shots/hero-phone.webp"
-            alt="A hand holding an iPhone over a weathered wooden table outdoors, showing ScoreCaddie's Today screen: Handicap Index 12.3, down 0.3 since the last round, low 12.3, with a chart of the last 18 rounds falling to it."
-            width={1040}
-            height={1300}
-            loading="eager"
-            sizes="(min-width: 640px) 380px, 300px"
-            className="h-auto w-[300px] rounded-tile shadow-[0_24px_60px_rgba(0,0,0,0.22)] sm:w-[380px]"
-          />
-        </div>
 
         <RoleSection
           id="for-golfers"
@@ -100,7 +103,7 @@ export default function Home() {
           </Reveal>
         </section>
 
-        <ClosingSignup source="home-closing" />
+        <ClosingSignup source="home-closing" id={NOTIFY_ID} />
       </main>
     </>
   )
