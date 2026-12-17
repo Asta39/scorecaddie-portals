@@ -574,7 +574,7 @@ export default function TeeTimesPage() {
                                           <p className="text-xs text-gray-500 font-medium">{playerHandicapText(p)}</p>
                                         )}
                                         {!p.custom_name && !isMember && (
-                                          <p className="text-xs text-gray-500">Home Club: <span className="font-medium">{homeClub.replace('-', ' ').toUpperCase()}</span></p>
+                                          <p className="text-xs text-gray-500">Home Club: <span className="font-medium">{reciprocalOf(p)?.homeClub ?? homeClub.replace('-', ' ').toUpperCase()}</span></p>
                                         )}
                                       </div>
                                       <div className="flex items-center gap-2">

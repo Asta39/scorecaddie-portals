@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { Suspense } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { MascotState } from '@/components/mascot'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { useReciprocal } from '@/components/reciprocal/data'
@@ -22,27 +23,24 @@ type Tab = (typeof TABS)[number][0]
 const isTab = (v: string | null): v is Tab => TABS.some(([t]) => t === v)
 
 export default function ReciprocalPage() {
-  const { state, reload } = useReciprocal()
-  const [tab, setTab] = useState<Tab>('partners')
-  const [termsFor, setTermsFor] = useState<string | null>(null)
+  // useSearchParams needs a Suspense boundary when the route is prerendered.
+  return (
+    <Suspense fallback={<div className="portal-content"><TableSkeleton /></div>}>
+      <ReciprocalView />
+    </Suspense>
+  )
+}
 
-  // The tab lives in ?tab= so the bell's links and a refresh land on it.
-  useEffect(() => {
-    const read = () => {
-      const params = new URLSearchParams(window.location.search)
-      const t = params.get('tab')
-      if (isTab(t)) setTab(t)
-      const agreement = params.get('agreement')
-      if (agreement) setTermsFor(agreement)
-    }
-    read()
-    window.addEventListener('popstate', read)
-    return () => window.removeEventListener('popstate', read)
-  }, [])
+function ReciprocalView() {
+  const { state, reload } = useReciprocal()
+  // The tab lives in ?tab= so the bell's links, the back button and a
+  // refresh all land on it. pushState below keeps these params in sync.
+  const params = useSearchParams()
+  const requested = params?.get('tab') ?? null
+  const tab: Tab = isTab(requested) ? requested : 'partners'
+  const termsFor = params?.get('agreement') ?? null
 
   const go = (t: Tab, agreement?: string) => {
-    setTab(t)
-    if (agreement) setTermsFor(agreement)
     const url = new URL(window.location.href)
     url.searchParams.set('tab', t)
     if (agreement) url.searchParams.set('agreement', agreement)
