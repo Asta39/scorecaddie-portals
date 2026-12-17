@@ -5,7 +5,8 @@
  * order, range, counts, single) from the in-memory fixtures in ./fixtures.ts,
  * and never opens a network connection. Writes succeed and change nothing.
  */
-import { DEMO_ADMIN, getDemoDb, RELATIONS, type DemoDb, type Row } from './fixtures'
+import { DEMO_ADMIN, DEMO_CLUB, getDemoDb, RELATIONS, type DemoDb, type Row } from './fixtures'
+import { isReciprocalRpc, reciprocalRpc } from './reciprocal'
 
 type Result = { data: any; error: { message: string; code?: string } | null; count: number | null; status: number; statusText: string }
 
@@ -232,6 +233,7 @@ class DemoQuery implements PromiseLike<Result> {
 // ── RPCs the dashboard calls ───────────────────────────────────────────────
 
 function rpc(db: DemoDb, name: string, args: Record<string, any> = {}): Result {
+  if (isReciprocalRpc(name)) return reciprocalRpc(db, name, args, { clubId: DEMO_CLUB.id, adminId: DEMO_ADMIN.id })
   switch (name) {
     case 'get_caddie_experience_mix': {
       const counts = new Map<string, number>()

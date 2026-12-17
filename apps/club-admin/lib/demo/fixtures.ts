@@ -9,6 +9,8 @@
  * app's are. Every person here is invented; every email ends in .example.
  */
 
+import { addReciprocalDemo } from './reciprocal'
+
 export type Row = Record<string, any>
 export type DemoDb = Record<string, Row[]>
 
@@ -36,6 +38,7 @@ export const RELATIONS: Record<string, { local: string; foreign: string; many: b
   'competition_entries.User': { local: 'player_id', foreign: 'id', many: false },
   'club_restaurant_reservations.club_restaurant_tables': { local: 'table_id', foreign: 'id', many: false },
   'club_restaurant_tables.club_restaurant_locations': { local: 'location_id', foreign: 'id', many: false },
+  'clubs.Course': { local: 'course_id', foreign: 'id', many: false },
 }
 
 // ── People ──────────────────────────────────────────────────────────────────
@@ -580,7 +583,7 @@ export function buildDemoDb(now: Date = new Date()): DemoDb {
     { id: 'demo-note-4', club_id: clubId, title: 'Caddie subscriptions running out', message: 'Several caddies’ subscriptions end this week.', is_read: true, link: '/payments', created_at: iso(-2, 7, 0) },
   ]
 
-  return {
+  const db: DemoDb = {
     clubs,
     club_admins,
     User,
@@ -614,6 +617,8 @@ export function buildDemoDb(now: Date = new Date()): DemoDb {
     Round: [],
     HoleScore: [],
   }
+  addReciprocalDemo(db, now, { id: clubId, course_id: courseId }, DEMO_ADMIN.id, PEOPLE.map((_, i) => pid(i)))
+  return db
 }
 
 let cached: { day: string; db: DemoDb } | null = null
