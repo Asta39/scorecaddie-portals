@@ -799,7 +799,7 @@ function EditMembershipModal({ member, onClose, onSaved }: {
           </label>
           <input id="paid-until" className="input" type="date" value={date} onChange={e => setDate(e.target.value)} />
           <p className="text-xs text-muted-foreground mt-1.5">
-            The last day their subscription covers. Partner clubs check it live when this member asks for a reciprocal pass and again at their first tee. Leave it empty if your club doesn’t track it.
+            The last day their subscription covers. Partner clubs check it live when this member asks for a reciprocal pass, and again when they check in there. Leave it empty if your club doesn’t track it.
           </p>
         </div>
         <div className="flex justify-end gap-2 pt-1">

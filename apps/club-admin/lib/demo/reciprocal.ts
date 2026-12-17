@@ -254,12 +254,13 @@ export function addReciprocalDemo(db: DemoDb, now: Date, home: { id: string; cou
   }
 
   // A month of visits both ways with Sigona, and a few with Muthaiga.
-  const sigonaIn = ['demo-v1', 'demo-v2', 'demo-v3', 'demo-v4']
+  // Who visited when, so nobody with a pass today is already at the cap of 2.
+  const sigonaIn = ['demo-v2', 'demo-v3', 'demo-v1', 'demo-v3', 'demo-v4', 'demo-v2', 'demo-v1', 'demo-v3']
   const inDays = [-3, -6, -9, -13, -17, -20, -24, -27]
   inDays.forEach((d, i) => {
     let day = at(d)
     if (isoWeekday(day) === 6) day = at(d - 1) // Karen blocks Saturdays for Sigona
-    const pa = pass({ player_id: sigonaIn[i % sigonaIn.length], home_club_id: 'demo-club-sigona', host_club_id: homeId, play_date: ymd(day), status: 'used', created_at: iso(d - 4, 18, 0) })
+    const pa = pass({ player_id: sigonaIn[i], home_club_id: 'demo-club-sigona', host_club_id: homeId, play_date: ymd(day), status: 'used', created_at: iso(d - 4, 18, 0) })
     visit(pa, 7 + (i % 4), (i * 13) % 60)
   })
   const outDays = [-2, -4, -5, -8, -11, -12, -15, -18, -22, -25, -29]

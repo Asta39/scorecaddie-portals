@@ -113,6 +113,7 @@ test('demo: the check-in code previews clean and checks in once', async () => {
   assert.equal(preview.home_club_name, 'Sigona Golf Club')
   assert.equal(preview.good_standing, true)
   assert.equal(preview.fee_kes, 2000)
+  assert.ok(preview.visits_used < preview.visits_cap, 'the demo visitor is still under the cap')
 
   const { data: visit, error } = await supabase.rpc('check_in_reciprocal', { p_pass: preview.pass_id })
   assert.equal(error, null)

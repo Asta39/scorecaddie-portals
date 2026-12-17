@@ -120,7 +120,7 @@ export function CheckInTab({ data }: { data: ReciprocalData }) {
                 value={code}
                 onChange={e => setCode(e.target.value.toUpperCase())}
               />
-              <button type="submit" className="btn-primary" disabled={code.replace(/[\s-]/g, '').length < 6}>Look up</button>
+              <button type="submit" className="btn-primary whitespace-nowrap" disabled={code.replace(/[\s-]/g, '').length < 6}>Look up</button>
             </div>
           </form>
         </div>
@@ -242,8 +242,7 @@ function PreviewPanel({ lookup, checkingIn, onCheckIn, onNext }: {
               </div>
             </div>
             <div className="flex gap-2 mt-4">
-              <button type="button" className="btn-primary" disabled>Check in</button>
-              <button type="button" className="btn-secondary" onClick={onNext}>Next visitor</button>
+              <button type="button" className="btn-secondary" onClick={onNext}><ScanLine size={16} /> Next visitor</button>
             </div>
           </div>
         ) : (

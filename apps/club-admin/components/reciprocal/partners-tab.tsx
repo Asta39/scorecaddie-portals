@@ -5,7 +5,7 @@ import { Check, Handshake, MapPin, Pause, Play, Plus, Search, X } from 'lucide-r
 import { createClient } from '@/lib/supabase-client'
 import { toast } from '@/components/mascot-toast'
 import { MascotState } from '@/components/mascot'
-import { formatDay, formatKm, kmBetween, partnerOf, summariseTerms, type Agreement, type PartnerClub } from '@/lib/reciprocal'
+import { formatDay, formatKm, todayYmd, kmBetween, partnerOf, summariseTerms, type Agreement, type PartnerClub } from '@/lib/reciprocal'
 import { partnerName, rpcErrorText, termsFor, type ReciprocalData } from './data'
 import { AgreementBadge, Initials, Modal, SectionTitle } from './ui'
 
@@ -68,7 +68,7 @@ export function PartnersTab({ data, reload, onEditTerms }: { data: ReciprocalDat
                       <p className="text-sm text-muted-foreground flex items-center gap-1">
                         <MapPin size={13} /> {location(a) ?? 'Location not set'} · {formatKm(a.distance_km)}
                       </p>
-                      <p className="text-xs text-muted-foreground mt-1">Proposed {formatDay(a.created_at.slice(0, 10))}</p>
+                      <p className="text-xs text-muted-foreground mt-1">Proposed {formatDay(todayYmd(new Date(a.created_at)))}</p>
                     </div>
                   </div>
                   {theirs && (
@@ -168,7 +168,7 @@ export function PartnersTab({ data, reload, onEditTerms }: { data: ReciprocalDat
                 <Initials name={partnerName(data, a)} size={34} />
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-foreground">{partnerName(data, a)}</p>
-                  <p className="text-xs text-muted-foreground">Sent {formatDay(a.created_at.slice(0, 10))} · {formatKm(a.distance_km)}</p>
+                  <p className="text-xs text-muted-foreground">Sent {formatDay(todayYmd(new Date(a.created_at)))} · {formatKm(a.distance_km)}</p>
                 </div>
                 <button type="button" className="btn-secondary !px-3 !py-1.5" onClick={() => onEditTerms(a.id)}>Set your terms</button>
                 <button type="button" className="btn-secondary !px-3 !py-1.5" disabled={busy === a.id} onClick={() => setStatus(a, 'ended')}>Withdraw</button>
