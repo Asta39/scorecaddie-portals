@@ -31,3 +31,72 @@ export type Chapter = {
   shots: Shot[]
   layout: ChapterLayout
 }
+
+/**
+ * A picture on a feature page (/golfers): a whole capture or a card cut out of one.
+ * It has no caption: the point beside or above it says what it shows.
+ */
+export type Picture = Omit<Shot, 'caption'>
+
+/** One detail of a feature: a short bold lead-in (an h3) and one sentence. */
+export type Point = { title: string; line: string }
+
+/** A point with the picture that proves it. */
+export type PicturedPoint = Point & { picture: Picture }
+
+export type BentoTile = PicturedPoint & { tone?: Tone }
+
+type FeatureBase = {
+  /** The h2's id, so a link can land on it. */
+  id: string
+  /** The feature's name, small above the headline. */
+  eyebrow: string
+  /** A few words on why it matters. */
+  title: string
+  body: string
+}
+
+/**
+ * One feature, laid out so neighbours differ:
+ * - split: the text and its points beside a tinted stage with a screen (and a card floating over it, or cards beside it);
+ * - spotlight: centred text over 2–3 big screens, then a spec strip of points in columns;
+ * - stage: centred text over one tinted stage of 2–4 pictures, each with its point above it;
+ * - strip: a row of tinted tiles, each a point over its picture, that swipes sideways when it doesn't fit;
+ * - bento: a grid of 2–4 tiles, each a titled point with its picture.
+ * Below 1024px every section stacks to text, points, then pictures.
+ */
+export type FeatureSection =
+  | (FeatureBase & { layout: 'split'; side: 'left' | 'right'; tone: Tone; main: Picture; float?: Picture; beside?: Picture[]; points: Point[] })
+  | (FeatureBase & { layout: 'spotlight'; tone: Tone; pictures: Picture[]; points: Point[] })
+  | (FeatureBase & { layout: 'stage'; tone: Tone; items: PicturedPoint[] })
+  | (FeatureBase & { layout: 'strip'; tone?: Tone; items: PicturedPoint[] })
+  | (FeatureBase & { layout: 'bento'; tiles: BentoTile[] })
+
+/** Every point a section makes, wherever its layout puts them. */
+export function pointsOf(s: FeatureSection): Point[] {
+  switch (s.layout) {
+    case 'split':
+    case 'spotlight':
+      return s.points
+    case 'stage':
+    case 'strip':
+      return s.items
+    case 'bento':
+      return s.tiles
+  }
+}
+
+/** Every picture a section shows, in page order. */
+export function picturesOf(s: FeatureSection): Picture[] {
+  switch (s.layout) {
+    case 'split':
+      return [s.main, ...(s.float ? [s.float] : []), ...(s.beside ?? [])]
+    case 'spotlight':
+      return s.pictures
+    case 'stage':
+    case 'strip':
+      return s.items.map((i) => i.picture)
+    case 'bento':
+      return s.tiles.map((t) => t.picture)
+  }
+}

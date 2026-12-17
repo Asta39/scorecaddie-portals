@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import { RolePage } from '@/components/role-page'
-import { golferChapters } from '@/content/golfers'
+import { FeaturePage } from '@/components/feature-page'
+import { golferSections } from '@/content/golfers'
 
 export const metadata: Metadata = {
   title: 'For golfers',
@@ -10,13 +10,14 @@ export const metadata: Metadata = {
 
 export default function Golfers() {
   return (
-    <RolePage
+    <FeaturePage
       role="golfers"
       photo="/photos/golfers-hero.jpg"
       objectPosition="object-[50%_50%]"
       title="For golfers."
       lead="Your score, handicap, tee times, practice, club and coach, all in one app."
-      chapters={golferChapters}
+      sections={golferSections}
+      crossLink={{ lead: 'Coaching your students?', text: 'See ScoreCaddie for coaches', href: '/coaches' }}
     />
   )
 }

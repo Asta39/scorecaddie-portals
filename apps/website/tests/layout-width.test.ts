@@ -24,7 +24,7 @@ test('every page-wide container keeps the shared side gutter, so nothing touches
   const css = readFileSync(join(root, 'app/globals.css'), 'utf8')
   assert.match(css, /--gutter:\s*20px/, 'phones keep a 20px gutter')
   assert.match(css, /--gutter:\s*(4[0-9]|5[0-9])px/, 'wide screens get a wider gutter')
-  for (const f of ['components/home-section.tsx', 'components/today-card.tsx', 'components/site-footer.tsx', 'components/closing-signup.tsx', 'components/role-page.tsx', 'components/photo-hero.tsx']) {
+  for (const f of ['components/home-section.tsx', 'components/today-card.tsx', 'components/site-footer.tsx', 'components/closing-signup.tsx', 'components/role-page.tsx', 'components/photo-hero.tsx', 'components/feature-page.tsx', 'components/feature-section.tsx']) {
     assert.match(sources.find((s) => s.file === f)!.text, /px-gutter/, `${f} has no gutter`)
   }
 })
