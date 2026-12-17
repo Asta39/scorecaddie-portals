@@ -45,7 +45,9 @@ export async function handleSignup(
     }
     return { status: 'done' }
   } catch (e) {
-    console.error('[signup] insert threw', e instanceof Error ? e.name : 'unknown')
+    // The message only (e.g. which env variable names are missing), never the stack.
+    // It stays in the server log; the visitor sees SERVER_PROBLEM.
+    console.error('[signup] insert threw', e instanceof Error ? `${e.name}: ${e.message}`.slice(0, 300) : 'unknown')
     return { status: 'error', message: SERVER_PROBLEM }
   }
 }

@@ -93,3 +93,20 @@ test('missing env shows a friendly error', async () => {
   assert.equal(state.status, 'error')
   assert.ok(state.status === 'error' && !state.message.includes('Supabase'))
 })
+
+test('a throw logs its message for the server log, never the page', async () => {
+  const logged: unknown[][] = []
+  const original = console.error
+  console.error = (...args: unknown[]) => void logged.push(args)
+  try {
+    const state = await handleSignup(form({ email: 'ann@mail.com' }), async () => {
+      throw new Error('[ScoreCaddie] Missing Supabase env vars: SUPABASE_SERVICE_ROLE_KEY')
+    })
+    assert.deepEqual(state, { status: 'error', message: PROBLEM })
+  } finally {
+    console.error = original
+  }
+  const line = logged.map((a) => a.join(' ')).join('\n')
+  assert.match(line, /Missing Supabase env vars: SUPABASE_SERVICE_ROLE_KEY/)
+  assert.doesNotMatch(line, /\n\s+at /, 'no stack trace')
+})

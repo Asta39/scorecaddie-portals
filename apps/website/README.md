@@ -31,9 +31,9 @@ Copy `.env.example` to `.env.local` and fill it in. In production these live in 
 | `NEXT_PUBLIC_SUPABASE_URL` | The Supabase project the sign-ups go to. |
 | `SUPABASE_SERVICE_ROLE_KEY` | **Server only.** Used by the sign-up server action to insert rows. Never prefix it with `NEXT_PUBLIC_`, never import it in a client component. |
 | `SITE_URL` | Optional. The public address, for the sitemap and share images. Defaults to `https://scorecaddie.app`. |
-| `NEXT_PUBLIC_CONTACT_EMAIL` | Optional. The contact address shown in the footer and on the privacy page. Until it's set, the footer leaves it out and the privacy page says it will be published there. |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | The contact address shown in the footer and on the privacy page. Locally, until it's set, the footer leaves it out and the privacy page says it will be published there. |
 
-Without the Supabase variables the site still builds and runs; a sign-up then shows "Something went wrong. Please try again in a minute." and nothing is stored.
+A production deploy (`VERCEL_ENV=production`) refuses to build unless `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `NEXT_PUBLIC_CONTACT_EMAIL` are all set; the error names the missing ones (the check is in `next.config.ts`). Local builds and preview deploys build without them; a sign-up there shows "Something went wrong. Please try again in a minute.", nothing is stored, and the server log says which variable is missing.
 
 ## The sign-up list
 
