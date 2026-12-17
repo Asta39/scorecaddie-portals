@@ -48,7 +48,7 @@ function Heading({ s, centred, onWash }: { s: Section; centred?: boolean; onWash
 }
 
 /** Cards at about their size on a phone (captures are 3x): wide ones 420px, screens 280px. */
-const CARD_SIZES = '(min-width: 640px) 420px, calc(100vw - 80px)'
+const CARD_SIZES = '(min-width: 1536px) 520px, (min-width: 640px) 420px, calc(100vw - 80px)'
 const SCREEN_SIZES = '(min-width: 640px) 280px, 240px'
 
 function Split({ s }: { s: Extract<Section, { layout: 'split' }> }) {
@@ -63,7 +63,7 @@ function Split({ s }: { s: Extract<Section, { layout: 'split' }> }) {
           {s.main.kind === 'screen' ? (
             <Picture p={s.main} sizes={SCREEN_SIZES} className="w-[240px] sm:w-[280px]" />
           ) : (
-            <Picture p={s.main} sizes={CARD_SIZES} className="w-full max-w-[420px]" />
+            <Picture p={s.main} sizes={CARD_SIZES} className="w-full max-w-[420px] 2xl:max-w-[520px]" />
           )}
           {s.float ? <Picture p={s.float} sizes={s.float.sizes} className={clsx('relative', s.float.className)} /> : null}
         </div>
@@ -86,7 +86,7 @@ function Centre({ s }: { s: Extract<Section, { layout: 'centre' }> }) {
           )}
         >
           {s.pictures.map((p) => (
-            <Picture key={p.src} p={p} sizes={CARD_SIZES} className="w-full max-w-[420px]" />
+            <Picture key={p.src} p={p} sizes={CARD_SIZES} className="w-full max-w-[420px] 2xl:max-w-[520px]" />
           ))}
         </div>
       </Reveal>
@@ -141,11 +141,11 @@ function Panel({ s }: { s: Extract<Section, { layout: 'panel' }> }) {
       <Reveal>
         <Heading s={s} centred onWash />
       </Reveal>
-      <div className="mx-auto mt-12 grid max-w-[900px] gap-6 lg:grid-cols-2 lg:gap-8">
+      <div className="mx-auto mt-12 grid max-w-[900px] gap-6 2xl:max-w-[1100px] lg:grid-cols-2 lg:gap-8">
         {columns.map((col, i) => (
           <Reveal key={i} className={clsx('flex flex-col items-center gap-6 lg:gap-8', i === 1 && 'lg:mt-16')}>
             {col.map((p) => (
-              <Picture key={p.src} p={p} sizes={CARD_SIZES} className="w-full max-w-[420px]" />
+              <Picture key={p.src} p={p} sizes={CARD_SIZES} className="w-full max-w-[420px] 2xl:max-w-[520px]" />
             ))}
           </Reveal>
         ))}
@@ -157,7 +157,7 @@ function Panel({ s }: { s: Extract<Section, { layout: 'panel' }> }) {
 /** One thing you can do in ScoreCaddie: a section named by its h2, laid out as the content says. */
 export function HomeSection({ section: s }: { section: Section }) {
   return (
-    <section aria-labelledby={s.id} className="mx-auto max-w-site px-5 py-14 sm:py-20 lg:py-24">
+    <section aria-labelledby={s.id} className="px-gutter py-14 sm:py-20 lg:py-24">
       {s.layout === 'split' ? <Split s={s} /> : null}
       {s.layout === 'centre' ? <Centre s={s} /> : null}
       {s.layout === 'bento' ? <Bento s={s} /> : null}
@@ -169,7 +169,7 @@ export function HomeSection({ section: s }: { section: Section }) {
 /** The two role deep dives as quiet links, and clubs in one line. */
 export function HomeMore() {
   return (
-    <nav aria-label="More about ScoreCaddie" className="mx-auto max-w-site px-5 pb-20 pt-4 text-center sm:pb-24">
+    <nav aria-label="More about ScoreCaddie" className="px-gutter pb-20 pt-4 text-center sm:pb-24">
       <Reveal>
         <ul className="flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-12">
           {roleLinks.map(({ href, text }) => (

@@ -21,7 +21,7 @@ const config: Config = {
       fontFamily: {
         sans: ['-apple-system', 'system-ui', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', 'sans-serif'],
       },
-      maxWidth: { site: '1120px' },
+      spacing: { gutter: 'var(--gutter)' },
     },
   },
   plugins: [],

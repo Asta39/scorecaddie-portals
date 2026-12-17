@@ -35,7 +35,7 @@ export function RolePage({
           <ComingSoon className="text-white/90" />
         </PhotoHero>
 
-        <div className="mx-auto max-w-site px-5 pb-16 lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-14 lg:pt-6">
+        <div className="px-gutter pb-16 lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-14 lg:pt-6">
           {/* `contents` on phones so the chip row can stick for the whole run of chapters. */}
           <div className="contents lg:block">
             <ChapterNav chapters={chapters.map(({ id, title }) => ({ id, title }))} />

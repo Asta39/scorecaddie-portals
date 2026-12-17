@@ -7,8 +7,8 @@ import { Shot } from './shot'
 
 /**
  * `sizes` per layout, matching the rendered widths. From 1024px the chapter
- * column is 728px (at 1024) to 824px wide (from 1120); the phone screens are
- * capped at 340px and cards sit inside a tile with 32px padding.
+ * column grows with the screen (no page cap); the phone screens are
+ * capped at 340px and cards at their natural size / 2.6 (up to ~430px), inside a tile.
  */
 function sizesFor(layout: ChapterLayout, count: number, role: 'lead' | 'rest' = 'rest'): string {
   switch (layout) {
@@ -16,16 +16,16 @@ function sizesFor(layout: ChapterLayout, count: number, role: 'lead' | 'rest' = 
       // Grid columns of at least 170px: three shots are ~227–259px wide from 1024px,
       // four are ~170–188px; between 640 and 1023px three fit across, four wrap.
       return count >= 4
-        ? '(min-width: 1024px) 190px, (min-width: 820px) 23vw, (min-width: 640px) 30vw, 68vw'
-        : '(min-width: 1024px) 260px, (min-width: 640px) 30vw, 68vw'
+        ? '(min-width: 1440px) 340px, (min-width: 1024px) 190px, (min-width: 820px) 23vw, (min-width: 640px) 30vw, 68vw'
+        : '(min-width: 1440px) 430px, (min-width: 1024px) 260px, (min-width: 640px) 30vw, 68vw'
     case 'feature':
       return role === 'lead'
-        ? '(min-width: 1024px) 340px, (min-width: 768px) 42vw, 88vw'
-        : '(min-width: 1024px) 370px, (min-width: 768px) 46vw, 88vw'
+        ? '(min-width: 1440px) 430px, (min-width: 1024px) 340px, (min-width: 768px) 42vw, 88vw'
+        : '(min-width: 1440px) 430px, (min-width: 1024px) 370px, (min-width: 768px) 46vw, 88vw'
     case 'mosaic':
-      return '(min-width: 1024px) 260px, (min-width: 640px) 45vw, 88vw'
+      return '(min-width: 1440px) 430px, (min-width: 1024px) 260px, (min-width: 640px) 45vw, 88vw'
     case 'pair':
-      return '(min-width: 1024px) 340px, (min-width: 640px) 45vw, 88vw'
+      return '(min-width: 1440px) 430px, (min-width: 1024px) 340px, (min-width: 640px) 45vw, 88vw'
   }
 }
 

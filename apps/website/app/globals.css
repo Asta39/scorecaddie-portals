@@ -2,6 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  /* The side gutter: content runs to the screen's sides on big displays, this far in. */
+  --gutter: 20px;
+}
+@media (min-width: 768px) {
+  :root { --gutter: 28px; }
+}
+@media (min-width: 1280px) {
+  :root { --gutter: 40px; }
+}
+
 html { -webkit-text-size-adjust: 100%; }
 /* Smooth only once the visitor has clicked an in-page link (it takes focus), so a
    link from elsewhere to /coaches#money lands on the chapter at once. */

@@ -50,7 +50,7 @@ export function PhotoHero({
       ) : null}
       <div
         className={clsx(
-          'mx-auto flex max-w-site flex-col items-center px-5 text-center text-white',
+          'flex flex-col items-center px-gutter text-center text-white',
           // With a figure, the bottom padding is room for its drop shadow, so the section edge never clips it.
           size === 'home' ? clsx('pt-32 sm:pt-40', figure ? 'pb-24 sm:pb-28' : 'pb-44') : 'pb-24 pt-28 sm:pb-28 sm:pt-36',
         )}

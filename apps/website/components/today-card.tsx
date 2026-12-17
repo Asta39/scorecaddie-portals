@@ -32,13 +32,13 @@ export const todayPhones: { golfer: TodayPhone; coach: TodayPhone } = {
 export function TodayCard() {
   const { golfer, coach } = todayPhones
   return (
-    <section aria-labelledby="today-card-title" className="mx-auto max-w-site px-5 py-6 sm:py-10">
+    <section aria-labelledby="today-card-title" className="px-gutter py-6 sm:py-10">
       <div className="relative isolate h-[590px] overflow-hidden rounded-tile sm:h-[760px] sm:rounded-[40px] lg:h-[800px]">
         <Image
           src={todaySky.src}
           alt=""
           fill
-          sizes="(min-width: 1120px) 1080px, calc(100vw - 40px)"
+          sizes="100vw"
           className="-z-20 object-cover object-[50%_0%]"
         />
         {/* The artwork's film grain: its 256px tile at 1:1, overlay-blended at 19.5%, as in Ian's file. */}

@@ -15,13 +15,13 @@ const headingClass = 'text-[13px] font-semibold text-white'
 export function SiteFooter() {
   const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL
   return (
-    <footer className="mx-auto max-w-site px-5 pb-5 pt-4">
+    <footer className="px-gutter pb-gutter pt-4">
       <div className="relative isolate overflow-hidden rounded-tile text-white [container-type:inline-size] sm:rounded-[40px]">
         <Image
           src="/photos/today-sky.jpg"
           alt=""
           fill
-          sizes="(min-width: 1120px) 1080px, calc(100vw - 40px)"
+          sizes="100vw"
           className="-z-30 object-cover object-[50%_100%]"
         />
         {/* Deepens the sky so white text keeps AA over its paler patches. */}
