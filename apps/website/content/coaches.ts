@@ -30,20 +30,20 @@ export const coachChapters: Chapter[] = [
     shots: [
       screen(
         'today.webp',
-        'The coach’s Today screen for Thursday 17 December: next up at 17:30, a short game clinic at Karen Country Club, 6 of 6 booked and 1 still owing, with Open session and Share, then a Taking bookings switch and the week’s numbers.',
+        'The coach’s Today screen for Thursday 17 December: next up at 17:30, a short game clinic at Karen Country Club, 6 of 6 booked and 1 still owing, with Open session and Share, then Taking bookings switched on, so players can book, and the week’s numbers.',
         'Your next session comes first.',
       ),
       card(
         'week.png',
         1110,
         306,
-        'The week in numbers: 5 sessions this week, 12 students with 10 new in 30 days, and a 5.0 rating from 412 page views.',
+        'The week in numbers: 5 sessions this week, 12 students with 10 new in 30 days, a 5.0 rating, and 412 views of your page.',
         'Your week at a glance.',
       ),
       card(
         'today-money.png',
         1110,
-        525,
+        526,
         'Money on Today: KES 36,100 collected so far, M-Pesa 28,600, cash 7,500 and bank 0, and 6 students owing KES 9,600, with a Record button.',
         'Money in and owed, by M-Pesa, cash and bank.',
       ),

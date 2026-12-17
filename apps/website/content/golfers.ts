@@ -49,7 +49,7 @@ export const golferChapters: Chapter[] = [
     shots: [
       screen(
         'play.webp',
-        'The Play tab: start a round at Karen Country Club, last played Sunday 6 December on the green tees, with tiles to book a tee time, see your tee times, join a round by code and start a group round.',
+        'The Play tab: start a round at Karen Country Club, last played Sunday 6 December on the green tees, with tiles to book a tee time, see your tee times (the next is Saturday at 07:40 at Karen), join a round by code and start a group round.',
         'Start a round at your club in one tap.',
       ),
       card(
@@ -61,7 +61,7 @@ export const golferChapters: Chapter[] = [
       ),
       screen(
         'course.png',
-        'Karen Country Club’s course page: par 72, 18 holes, 6,605 yards from the back, a par mix of four par 3s, ten par 4s and four par 5s, and the red, green, yellow and white tees with their yardages.',
+        'Karen Country Club’s course page: par 72, 18 holes, 6,605 yards from the back, a par mix of four par 3s, ten par 4s and four par 5s, the red tees at 5,650 yards, green at 5,935 and yellow at 6,265, the white tees just below, and a Play this course button.',
         'Read up on the course before you tee off.',
       ),
       screen(
