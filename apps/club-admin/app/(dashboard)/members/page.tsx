@@ -5,17 +5,28 @@ import { toast } from '@/components/mascot-toast'
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase-client'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
-import { Check, X, Search, User, AlertTriangle, Upload, Plus, Download, Trash, UserPlus, Users } from 'lucide-react'
+import { Check, X, Search, Upload, Plus, Download, Trash, UserPlus, Pencil } from 'lucide-react'
 import Papa from 'papaparse'
 import { getCurrentUser, getCurrentAdminRow } from '@/lib/current-admin'
 import { usePaged, Pager } from '@/components/ui/pager'
 import { fetchAll } from '@/lib/fetch-all'
+import { MEMBERSHIP_TYPES, MEMBERSHIP_TYPE_LABEL, formatDay, inGoodStanding, parsePaidUntil } from '@/lib/reciprocal'
+
+/** A CSV cell by any of its usual header spellings ("Paid until", "paid_until", "PAID UNTIL"). */
+function cell(row: Record<string, string>, ...names: string[]): string | undefined {
+  const norm = (h: string) => h.toLowerCase().replace(/[\s_-]+/g, '')
+  const wanted = new Set(names.map(norm))
+  const key = Object.keys(row).find(k => wanted.has(norm(k)))
+  return key ? row[key] : undefined
+}
 
 type Member = {
   id: string
   player_id: string
   status: 'pending' | 'active' | 'rejected'
   joined_at: string
+  membership_type: string | null
+  renewal_date: string | null
   user_profiles: {
     name: string
     email: string
@@ -47,7 +58,8 @@ export default function MembersPage() {
   const [roster, setRoster] = useState<RosterMember[]>([])
   const [searchQuery, setSearchQuery] = useState('')
   const [isUploading, setIsUploading] = useState(false)
-  const [uploadStats, setUploadStats] = useState<{ success: number; failed: number; errors: any[] } | null>(null)
+  const [uploadStats, setUploadStats] = useState<{ success: number; failed: number; errors: any[]; paidUntil: { set: number; notInApp: number; unreadable: string[] } } | null>(null)
+  const [editing, setEditing] = useState<Member | null>(null)
 
   // Modals state
   const [showAddModal, setShowAddModal] = useState(false)
@@ -80,7 +92,7 @@ export default function MembersPage() {
   const fetchAppMembers = async (cId: string) => {
     const { data } = await fetchAll((from, to) => supabase
       .from('player_club_memberships')
-      .select('id, player_id, status, joined_at, user_profiles:User!player_club_memberships_player_id_fkey(name, handicap:handicapIndex)')
+      .select('id, player_id, status, joined_at, membership_type, renewal_date, user_profiles:User!player_club_memberships_player_id_fkey(name, handicap:handicapIndex)')
       .eq('club_id', cId)
       .order('joined_at', { ascending: false })
       .order('id')
@@ -132,6 +144,20 @@ export default function MembersPage() {
         let successCount = 0
         let errors: any[] = []
 
+        // paid_until goes on the member's app membership (renewal_date), which
+        // the reciprocal good-standing check reads. Rows for people not in
+        // the app yet are counted and reported.
+        const paidUntilByEmail = new Map<string, string>()
+        const unreadable: string[] = []
+        for (const row of rows) {
+          const mail = (row['Email'] || row['email'])?.toLowerCase().trim()
+          const raw = cell(row, 'paid_until', 'paid until', 'paiduntil', 'renewal_date')
+          if (!mail || raw == null || raw.trim() === '') continue
+          const parsed = parsePaidUntil(raw)
+          if (parsed) paidUntilByEmail.set(mail, parsed)
+          else unreadable.push(`${mail}: “${raw}”`)
+        }
+
         const toInsert = rows.map((row) => {
           const hcStr = row['Handicap'] || row['handicap_index'] || '0'
           return {
@@ -171,8 +197,28 @@ export default function MembersPage() {
           }
         }
 
-        setUploadStats({ success: successCount, failed: errors.length, errors })
+        let paidSet = 0
+        let notInApp = 0
+        if (paidUntilByEmail.size > 0) {
+          const membershipByEmail = new Map(
+            members.filter(m => m.user_profiles?.email).map(m => [m.user_profiles!.email.toLowerCase(), m]),
+          )
+          const idsByDate = new Map<string, string[]>()
+          for (const [mail, date] of paidUntilByEmail) {
+            const m = membershipByEmail.get(mail)
+            if (!m) { notInApp++; continue }
+            idsByDate.set(date, [...(idsByDate.get(date) ?? []), m.id])
+          }
+          for (const [date, ids] of idsByDate) {
+            const { error } = await supabase.from('player_club_memberships').update({ renewal_date: date }).in('id', ids)
+            if (error) errors.push({ email: `${ids.length} member${ids.length === 1 ? '' : 's'} paid until ${date}`, error: error.message })
+            else paidSet += ids.length
+          }
+        }
+
+        setUploadStats({ success: successCount, failed: errors.length, errors, paidUntil: { set: paidSet, notInApp, unreadable } })
         setIsUploading(false)
+        if (paidSet > 0) fetchAppMembers(clubId)
         fetchRoster(clubId)
         if (event.target) event.target.value = ''
       },
@@ -223,7 +269,7 @@ export default function MembersPage() {
   }
 
   const downloadDemoCSV = () => {
-    const csvContent = "data:text/csv;charset=utf-8,Name,Email,Member ID,Handicap\nJohn Doe,john@example.com,M-1234,12.5\nJane Smith,jane@example.com,M-5678,8.2"
+    const csvContent = "data:text/csv;charset=utf-8,Name,Email,Member ID,Handicap,Paid Until\nJohn Doe,john@example.com,M-1234,12.5,2027-03-31\nJane Smith,jane@example.com,M-5678,8.2,31/03/2027"
     const encodedUri = encodeURI(csvContent)
     const link = document.createElement("a")
     link.setAttribute("href", encodedUri)
@@ -384,6 +430,15 @@ export default function MembersPage() {
                       ? `${uploadStats.failed} row${uploadStats.failed === 1 ? '' : 's'} skipped. Fix ${uploadStats.failed === 1 ? 'it' : 'them'} in the file and import it again.`
                       : 'Every row went in.'}
                   </p>
+                  {(uploadStats.paidUntil.set > 0 || uploadStats.paidUntil.notInApp > 0 || uploadStats.paidUntil.unreadable.length > 0) && (
+                    <p className="text-sm text-muted-foreground">
+                      {[
+                        uploadStats.paidUntil.set > 0 && `Paid until set for ${uploadStats.paidUntil.set} app member${uploadStats.paidUntil.set === 1 ? '' : 's'}.`,
+                        uploadStats.paidUntil.notInApp > 0 && `${uploadStats.paidUntil.notInApp} ${uploadStats.paidUntil.notInApp === 1 ? 'isn’t' : 'aren’t'} in the app yet; import again after they join.`,
+                        uploadStats.paidUntil.unreadable.length > 0 && `Couldn’t read the date for ${uploadStats.paidUntil.unreadable.join(', ')}. Use 2027-03-31 or 31/03/2027.`,
+                      ].filter(Boolean).join(' ')}
+                    </p>
+                  )}
                 </div>
                 <button type="button" onClick={() => setUploadStats(null)} className="btn-secondary text-xs">Dismiss</button>
               </div>
@@ -568,14 +623,17 @@ export default function MembersPage() {
                       <th>Player Name</th>
                       <th>Email</th>
                       <th>Handicap</th>
+                      <th>Type</th>
+                      <th>Paid until</th>
                       <th>Joined Date</th>
                       <th>Status</th>
+                      <th></th>
                     </tr>
                   </thead>
                   <tbody>
                     {activeMembers.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="p-0">
+                        <td colSpan={8} className="p-0">
                           <MascotState title="No active members found">Members appear here once they sign in to the app.</MascotState>
                         </td>
                       </tr>
@@ -598,11 +656,26 @@ export default function MembersPage() {
                               {m.user_profiles?.handicap?.toFixed(1) ?? 'N/A'}
                             </span>
                           </td>
+                          <td className="text-sm">{m.membership_type ? MEMBERSHIP_TYPE_LABEL[m.membership_type] ?? m.membership_type : '—'}</td>
+                          <td className="text-sm whitespace-nowrap">
+                            {m.renewal_date ? (
+                              <span className={inGoodStanding({ status: m.status, renewal_date: m.renewal_date }) ? '' : 'font-medium text-red-700'}>
+                                {formatDay(m.renewal_date)} {new Date(`${m.renewal_date}T00:00:00`).getFullYear()}
+                              </span>
+                            ) : <span className="text-muted-foreground">Not set</span>}
+                          </td>
                           <td className="text-sm text-muted-foreground">
                             {new Date(m.joined_at).toLocaleDateString()}
                           </td>
                           <td>
-                            <span className="badge badge-active">Active</span>
+                            {inGoodStanding({ status: m.status, renewal_date: m.renewal_date })
+                              ? <span className="badge badge-active">Active</span>
+                              : <span className="badge badge-suspended">Lapsed</span>}
+                          </td>
+                          <td>
+                            <button type="button" onClick={() => setEditing(m)} className="text-muted-foreground hover:text-foreground p-1" aria-label={`Edit ${m.user_profiles?.name ?? 'member'}`}>
+                              <Pencil size={15} />
+                            </button>
                           </td>
                         </tr>
                       ))
@@ -614,6 +687,17 @@ export default function MembersPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {editing && (
+        <EditMembershipModal
+          member={editing}
+          onClose={() => setEditing(null)}
+          onSaved={(type, date) => {
+            setMembers(prev => prev.map(m => (m.id === editing.id ? { ...m, membership_type: type, renewal_date: date } : m)))
+            setEditing(null)
+          }}
+        />
       )}
 
       {/* Manual Add Modal */}
@@ -663,6 +747,66 @@ export default function MembersPage() {
         </div>
       )}
 
+    </div>
+  )
+}
+
+function EditMembershipModal({ member, onClose, onSaved }: {
+  member: Member
+  onClose: () => void
+  onSaved: (type: string, renewalDate: string | null) => void
+}) {
+  const [type, setType] = useState(member.membership_type ?? 'full')
+  const [date, setDate] = useState(member.renewal_date ?? '')
+  const [saving, setSaving] = useState(false)
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setSaving(true)
+    const { error } = await createClient()
+      .from('player_club_memberships')
+      .update({ membership_type: type, renewal_date: date || null })
+      .eq('id', member.id)
+    setSaving(false)
+    if (error) {
+      toast.error('Couldn\'t save the membership.', error.message)
+      return
+    }
+    toast.success(`Saved ${member.user_profiles?.name ?? 'the member'}.`, date ? `Paid until ${formatDay(date)} ${date.slice(0, 4)}.` : 'No paid-until date.')
+    onSaved(type, date || null)
+  }
+
+  return (
+    <div className="modal-overlay p-4" onClick={onClose} role="presentation">
+      <form onSubmit={save} onClick={e => e.stopPropagation()} className="modal w-full max-w-md rounded-2xl shadow-2xl p-6 space-y-5" role="dialog" aria-modal="true" aria-label="Edit membership">
+        <div className="flex justify-between items-start">
+          <div>
+            <h2 className="text-lg font-semibold text-foreground">{member.user_profiles?.name ?? 'Member'}</h2>
+            <p className="text-sm text-muted-foreground">{member.user_profiles?.email ?? ''}</p>
+          </div>
+          <button type="button" onClick={onClose} className="text-muted-foreground hover:text-foreground" aria-label="Close"><X size={20} /></button>
+        </div>
+        <label className="block">
+          <span className="block text-sm font-medium mb-1">Membership type</span>
+          <select className="input" value={type} onChange={e => setType(e.target.value)}>
+            {MEMBERSHIP_TYPES.map(t => <option key={t} value={t}>{MEMBERSHIP_TYPE_LABEL[t]}</option>)}
+          </select>
+        </label>
+        <div>
+          <label htmlFor="paid-until" className="flex items-center justify-between text-sm font-medium mb-1">
+            Paid until
+            {date && <button type="button" className="text-xs font-normal text-muted-foreground underline" onClick={() => setDate('')}>Clear</button>}
+          </label>
+          <input id="paid-until" className="input" type="date" value={date} onChange={e => setDate(e.target.value)} />
+          <p className="text-xs text-muted-foreground mt-1.5">
+            The last day their subscription covers. Partner clubs check it live when this member asks for a reciprocal pass and again at their first tee. Leave it empty if your club doesn’t track it.
+          </p>
+        </div>
+        <div className="flex justify-end gap-2 pt-1">
+          <button type="button" className="btn-secondary" onClick={onClose}>Cancel</button>
+          <button type="submit" className="btn-primary" disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
+        </div>
+      </form>
     </div>
   )
 }
