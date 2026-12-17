@@ -71,7 +71,7 @@ export function SignupForm({ source, id, tone = 'onPage' }: { source: string; id
               disabled={pending}
               className={clsx(
                 'min-h-12 whitespace-nowrap rounded-full px-6 text-[17px] font-semibold disabled:opacity-70',
-                onPhoto ? 'bg-white text-brand' : 'bg-brand text-white',
+                onPhoto ? 'bg-white text-brand-text' : 'bg-brand text-white',
               )}
             >
               {pending ? 'Adding you…' : 'Tell me when it’s live'}

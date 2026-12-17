@@ -14,6 +14,7 @@ export default function Coaches() {
       role="coaches"
       photo="/photos/coaches-hero.webp"
       objectPosition="object-[50%_0%]"
+      fade="deep"
       title="For coaches."
       lead="Your sessions, students, drills and money, run from your phone."
       chapters={coachChapters}

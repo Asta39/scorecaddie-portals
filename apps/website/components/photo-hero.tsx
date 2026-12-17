@@ -13,6 +13,7 @@ export function PhotoHero({
   lead,
   size,
   objectPosition = 'object-center',
+  fade = 'normal',
   children,
 }: {
   photo: string
@@ -22,6 +23,8 @@ export function PhotoHero({
   size: 'home' | 'page'
   /** Tailwind object-position class, to keep the photo's subject in a narrow crop. */
   objectPosition?: string
+  /** 'deep' for a bright photo, so the white text keeps 4.5:1 (see .hero-fade-deep). */
+  fade?: 'normal' | 'deep'
   children?: ReactNode
 }) {
   return (
@@ -29,7 +32,7 @@ export function PhotoHero({
       {/* The LCP image on every page: `preload` replaces the `priority` prop deprecated in Next 16. */}
       <Image src={photo} alt={alt} fill preload sizes="100vw" className={clsx('-z-20 object-cover', objectPosition)} />
       {/* Darken the top for the header and text, then fade into the page. */}
-      <div aria-hidden className="hero-fade absolute inset-0 -z-10" />
+      <div aria-hidden className={clsx(fade === 'deep' ? 'hero-fade-deep' : 'hero-fade', 'absolute inset-0 -z-10')} />
       <div
         className={clsx(
           'mx-auto flex max-w-site flex-col items-center px-5 text-center text-white',

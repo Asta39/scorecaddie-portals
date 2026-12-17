@@ -29,7 +29,11 @@ body {
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .header-solid { background: #F2F2F7; } }
 @media (prefers-reduced-transparency: reduce) { .header-solid { background: #F2F2F7; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
-.hero-fade { background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,.42) 45%, rgba(0,0,0,.45) 76%, rgba(242,242,247,.55) 92%, #F2F2F7 100%); }
+/* Hero fades: dark enough that every line of white hero text, the sign-up chips included, is at least
+   4.5:1 against the photo pixels behind it at 375, 640 and 1280 (text shadow not counted). The coach
+   photo is brighter (white paving behind the chips), so its page uses the deeper fade. */
+.hero-fade { background: linear-gradient(180deg, rgba(0,0,0,.60) 0%, rgba(0,0,0,.52) 45%, rgba(0,0,0,.55) 80%, rgba(242,242,247,.55) 93%, #F2F2F7 100%); }
+.hero-fade-deep { background: linear-gradient(180deg, rgba(0,0,0,.70) 0%, rgba(0,0,0,.68) 45%, rgba(0,0,0,.70) 84%, rgba(242,242,247,.55) 95%, #F2F2F7 100%); }
 .hero-shadow { text-shadow: 0 2px 18px rgba(0,0,0,.35); }
 
 /* Reveal: visible by default (no JS, reduced motion); hidden only once hydrated. */

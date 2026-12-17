@@ -12,6 +12,7 @@ export function RolePage({
   role,
   photo,
   objectPosition,
+  fade,
   title,
   lead,
   chapters,
@@ -19,6 +20,7 @@ export function RolePage({
   role: 'golfers' | 'coaches'
   photo: string
   objectPosition?: string
+  fade?: 'normal' | 'deep'
   title: string
   lead: string
   chapters: ChapterData[]
@@ -27,7 +29,7 @@ export function RolePage({
     <>
       <SiteHeader overPhoto />
       <main id="main">
-        <PhotoHero photo={photo} objectPosition={objectPosition} size="page" title={title} lead={lead}>
+        <PhotoHero photo={photo} objectPosition={objectPosition} fade={fade} size="page" title={title} lead={lead}>
           <SignupForm source={`${role}-hero`} id="get-notified" tone="onPhoto" />
           <ComingSoon className="text-white/90" />
         </PhotoHero>
