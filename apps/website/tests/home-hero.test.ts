@@ -45,3 +45,11 @@ test('nothing unused at the top of public/shots', () => {
   const files = readdirSync(join(publicDir, 'shots')).filter((f) => statSync(join(publicDir, 'shots', f)).isFile())
   for (const f of files) assert.ok(used.includes(f), `public/shots/${f} is not used`)
 })
+
+test('the sky card comes straight after the hero, before anything else', () => {
+  const heroEnd = html.indexOf('Coming soon to iPhone and Android')
+  const card = html.indexOf('Everything starts on Today.')
+  assert.ok(card > heroEnd, 'the Today card is missing or above the hero')
+  const between = html.slice(heroEnd, card)
+  assert.equal(between.match(/<section/g)?.length, 1, 'another section sits between the hero and the Today card')
+})

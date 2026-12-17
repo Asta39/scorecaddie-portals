@@ -5,6 +5,7 @@ import clsx from 'clsx'
 import { SiteHeader } from '@/components/site-header'
 import { PhotoHero } from '@/components/photo-hero'
 import { ClosingSignup } from '@/components/closing-signup'
+import { TodayCard } from '@/components/today-card'
 import { NOTIFY_ID } from '@/lib/notify'
 import { ComingSoon } from '@/components/coming-soon'
 import { FeatureTile, type Tile } from '@/components/feature-tile'
@@ -67,6 +68,8 @@ export default function Home() {
           {/* Solid white: it sits over the bright flag at 1280, where 90% white is 4.2:1. */}
           <ComingSoon className="text-white" />
         </PhotoHero>
+
+        <TodayCard />
 
         <RoleSection
           id="for-golfers"
