@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npx -y tsx --test tests/content.test.ts tests/home-pictures.test.ts && next build",
     "start": "next start",
     "lint": "eslint .",
     "test": "npx -y tsx --test tests/*.test.ts"
