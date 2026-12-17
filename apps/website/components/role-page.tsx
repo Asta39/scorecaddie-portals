@@ -1,5 +1,6 @@
 import type { Chapter as ChapterData } from '@/content/types'
 import { SiteHeader } from './site-header'
+import { NOTIFY_ID } from '@/lib/notify'
 import { PhotoHero } from './photo-hero'
 import { SignupForm } from './signup-form'
 import { ComingSoon } from './coming-soon'
@@ -27,10 +28,10 @@ export function RolePage({
 }) {
   return (
     <>
-      <SiteHeader overPhoto />
+      <SiteHeader overPhoto signupOnPage />
       <main id="main">
         <PhotoHero photo={photo} objectPosition={objectPosition} fade={fade} size="page" title={title} lead={lead}>
-          <SignupForm source={`${role}-hero`} id="get-notified" tone="onPhoto" />
+          <SignupForm source={`${role}-hero`} id={NOTIFY_ID} tone="onPhoto" />
           <ComingSoon className="text-white/90" />
         </PhotoHero>
 

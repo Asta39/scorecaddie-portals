@@ -5,6 +5,7 @@ import { SiteHeader } from '@/components/site-header'
 import { PhotoHero } from '@/components/photo-hero'
 import { SignupForm } from '@/components/signup-form'
 import { ClosingSignup } from '@/components/closing-signup'
+import { NOTIFY_ID } from '@/lib/notify'
 import { ComingSoon } from '@/components/coming-soon'
 import { FeatureTile, type Tile } from '@/components/feature-tile'
 import { Reveal } from '@/components/reveal'
@@ -40,7 +41,7 @@ function RoleSection({ id, title, lead, tiles, href, linkText }: { id: string; t
 export default function Home() {
   return (
     <>
-      <SiteHeader overPhoto />
+      <SiteHeader overPhoto signupOnPage />
       <main id="main">
         <PhotoHero
           photo="/photos/home-hero.jpg"
@@ -48,7 +49,7 @@ export default function Home() {
           title={<>Your golf.<br />All in one app.</>}
           lead="Keep score, track your handicap, book tee times, practise and find a coach. Built for golf in Kenya."
         >
-          <SignupForm source="home-hero" id="get-notified" tone="onPhoto" />
+          <SignupForm source="home-hero" id={NOTIFY_ID} tone="onPhoto" />
           <ComingSoon className="text-white/90" />
         </PhotoHero>
 
