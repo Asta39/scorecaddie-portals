@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { golferChapters } from '../content/golfers'
 import { coachChapters } from '../content/coaches'
+import { coachTiles, golferTiles } from '../content/home'
 import { imageSize } from './image-size'
 
 const pages = { golfers: golferChapters, coaches: coachChapters }
@@ -40,11 +41,40 @@ test('width and height match the file', () => {
   }
 })
 
-// TODO(Task 9): the captures fill every chapter's shots; until then a chapter may be text only.
-test('a chapter with no shots yet is allowed, but still has a title and body', () => {
+test('every chapter has a title, a body and pictures', () => {
   for (const chapter of [...golferChapters, ...coachChapters]) {
-    assert.ok(Array.isArray(chapter.shots), `${chapter.id}: shots must be an array`)
     assert.ok(chapter.title.trim().length > 0, `${chapter.id}: empty title`)
     assert.ok(chapter.body.trim().length > 0, `${chapter.id}: empty body`)
+    assert.ok(chapter.shots.length > 0, `${chapter.id}: no pictures`)
   }
+})
+
+test('each layout gets the pictures it is built for', () => {
+  for (const chapter of [...golferChapters, ...coachChapters]) {
+    const { id, layout, shots } = chapter
+    const kinds = shots.map((s) => s.kind)
+    if (layout === 'row') {
+      assert.ok(shots.length >= 3 && shots.length <= 4, `${id}: a row has 3 or 4 screens`)
+      assert.ok(kinds.every((k) => k === 'screen'), `${id}: a row is whole screens`)
+    }
+    if (layout === 'pair') assert.equal(shots.length, 2, `${id}: a pair is two pictures`)
+    if (layout === 'feature') {
+      assert.equal(kinds[0], 'screen', `${id}: a feature leads with a screen`)
+      assert.ok(shots.length >= 2 && kinds.slice(1).every((k) => k === 'card'), `${id}: cards beside the lead`)
+    }
+    if (layout === 'mosaic') assert.ok(shots.length >= 4 && kinds.includes('card') && kinds.includes('screen'), `${id}: a mosaic mixes 4+ screens and cards`)
+  }
+})
+
+test('neighbouring chapters never share a layout', () => {
+  for (const [page, chapters] of Object.entries(pages)) {
+    for (let i = 1; i < chapters.length; i++) {
+      assert.notEqual(chapters[i].layout, chapters[i - 1].layout, `${page}: ${chapters[i - 1].id} and ${chapters[i].id}`)
+    }
+  }
+})
+
+test('no chapter reuses a picture from the home page', () => {
+  const home = new Set([...golferTiles, ...coachTiles].map((t) => t.image))
+  for (const { src } of allShots) assert.ok(!home.has(src), `${src} is on the home page`)
 })

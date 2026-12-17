@@ -2,15 +2,31 @@ import clsx from 'clsx'
 import type { Chapter as ChapterData, ChapterLayout } from '@/content/types'
 import { toneBar } from '@/lib/tone-classes'
 import { Reveal } from './reveal'
+import { ScrollStrip } from './scroll-strip'
 import { Shot } from './shot'
 
-/** `sizes` per layout, matching the column widths below (main column is ~810px from 1024px up). */
-const SIZES: Record<ChapterLayout | 'featureLead', string> = {
-  row: '(min-width: 1024px) 200px, (min-width: 640px) 30vw, 68vw',
-  featureLead: '(min-width: 1024px) 340px, (min-width: 768px) 42vw, 88vw',
-  feature: '(min-width: 1024px) 420px, (min-width: 768px) 50vw, 88vw',
-  mosaic: '(min-width: 1024px) 260px, (min-width: 640px) 45vw, 88vw',
-  pair: '(min-width: 1024px) 400px, (min-width: 640px) 45vw, 88vw',
+/**
+ * `sizes` per layout, matching the rendered widths. From 1024px the chapter
+ * column is 728px (at 1024) to 824px wide (from 1120); the phone screens are
+ * capped at 340px and cards sit inside a tile with 32px padding.
+ */
+function sizesFor(layout: ChapterLayout, count: number, role: 'lead' | 'rest' = 'rest'): string {
+  switch (layout) {
+    case 'row':
+      // Grid columns of at least 170px: three shots are ~227–259px wide from 1024px,
+      // four are ~170–188px; between 640 and 1023px three fit across, four wrap.
+      return count >= 4
+        ? '(min-width: 1024px) 190px, (min-width: 820px) 23vw, (min-width: 640px) 30vw, 68vw'
+        : '(min-width: 1024px) 260px, (min-width: 640px) 30vw, 68vw'
+    case 'feature':
+      return role === 'lead'
+        ? '(min-width: 1024px) 340px, (min-width: 768px) 42vw, 88vw'
+        : '(min-width: 1024px) 370px, (min-width: 768px) 46vw, 88vw'
+    case 'mosaic':
+      return '(min-width: 1024px) 260px, (min-width: 640px) 45vw, 88vw'
+    case 'pair':
+      return '(min-width: 1024px) 340px, (min-width: 640px) 45vw, 88vw'
+  }
 }
 
 /**
@@ -33,28 +49,26 @@ export function Chapter({ chapter }: { chapter: ChapterData }) {
 
       {shots.length === 0 ? null : layout === 'row' ? (
         // A swipeable strip on phones (the strip scrolls, never the page); a grid from 640px.
-        <div
-          role="region"
-          aria-label={`${title}: pictures`}
-          tabIndex={0}
+        <ScrollStrip
+          label={`${title}: pictures`}
           className="-mx-5 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 sm:mx-0 sm:grid sm:grid-cols-[repeat(auto-fit,minmax(170px,1fr))] sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0"
         >
           {shots.map((s) => (
             <Reveal key={s.src} className="w-[68vw] max-w-[280px] shrink-0 snap-center sm:w-auto sm:max-w-none">
-              <Shot shot={s} sizes={SIZES.row} tone={tone} />
+              <Shot shot={s} sizes={sizesFor('row', shots.length)} tone={tone} />
             </Reveal>
           ))}
-        </div>
+        </ScrollStrip>
       ) : layout === 'feature' ? (
         <div className={clsx('mt-10 grid items-start gap-10', rest.length > 0 && 'md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]')}>
           <Reveal>
-            <Shot shot={lead} sizes={SIZES.featureLead} tone={tone} />
+            <Shot shot={lead} sizes={sizesFor('feature', shots.length, 'lead')} tone={tone} />
           </Reveal>
           {rest.length > 0 ? (
             <div className="grid gap-10">
               {rest.map((s) => (
                 <Reveal key={s.src}>
-                  <Shot shot={s} sizes={SIZES.feature} tone={tone} />
+                  <Shot shot={s} sizes={sizesFor('feature', shots.length)} tone={tone} />
                 </Reveal>
               ))}
             </div>
@@ -64,7 +78,7 @@ export function Chapter({ chapter }: { chapter: ChapterData }) {
         <div className="mt-10 gap-6 sm:columns-2 lg:columns-3">
           {shots.map((s) => (
             <Reveal key={s.src} className="mb-10 break-inside-avoid">
-              <Shot shot={s} sizes={SIZES.mosaic} tone={tone} />
+              <Shot shot={s} sizes={sizesFor('mosaic', shots.length)} tone={tone} />
             </Reveal>
           ))}
         </div>
@@ -72,7 +86,7 @@ export function Chapter({ chapter }: { chapter: ChapterData }) {
         <div className="mt-10 grid items-center gap-10 sm:grid-cols-2">
           {shots.map((s) => (
             <Reveal key={s.src}>
-              <Shot shot={s} sizes={SIZES.pair} tone={tone} />
+              <Shot shot={s} sizes={sizesFor('pair', shots.length)} tone={tone} />
             </Reveal>
           ))}
         </div>
