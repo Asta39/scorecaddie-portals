@@ -18,13 +18,13 @@ export const colors = {
   ink: '#000000',
   ink2: '#6C6C70',
   /** Secondary text on a tone wash: ink2 drops under 4.5:1 where the wash is strongest. */
-  'ink2-wash': '#38383C',
+  'ink2-wash': '#2C2C2E',
   sep: 'rgba(60,60,67,0.16)',
   brand: '#2E7D1F',
   'brand-text': '#3F7D0F',
   /** Eyebrow green on a tone wash: brand-text drops to 3.4–3.8:1 where the wash is strongest. */
-  'brand-text-wash': '#1E4508',
+  'brand-text-wash': '#163606',
 }
 
 /** Opacity of a tone's light end in the soft wash behind tiles that carry dark text: strong at the start, soft at the end. */
-export const wash = { strong: 0.8, soft: 0.4 }
+export const wash = { strong: 0.95, soft: 0.6 }
