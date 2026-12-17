@@ -3,9 +3,7 @@ import assert from 'node:assert/strict'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import Golfers from '../app/golfers/page'
-import Coaches from '../app/coaches/page'
 import { golferPictures, golferSections } from '../content/golfers'
-import { coachChapters } from '../content/coaches'
 import { pointsOf } from '../content/types'
 
 const html = renderToStaticMarkup(createElement(Golfers))
@@ -97,14 +95,4 @@ test('the page ends with a quiet link to /coaches, then the closing sign-up', ()
   assert.ok(last < link && link < closing, 'the coaches link is not between the last section and the closing sign-up')
   assert.match(html, /name="source" value="golfers-hero"/, 'the hero sign-up is gone')
   assert.match(html, /id="get-notified"/, 'the header’s Get notified has nowhere to go')
-})
-
-test('/coaches still has its chapter nav and chapters, as before', () => {
-  const coaches = renderToStaticMarkup(createElement(Coaches))
-  const nav = coaches.slice(coaches.indexOf('<nav aria-label="Chapters"'), coaches.indexOf('</nav>', coaches.indexOf('<nav aria-label="Chapters"')))
-  assert.ok(nav.length > 0, 'no chapter nav on /coaches')
-  assert.match(nav, /On this page/)
-  const hrefs = [...nav.matchAll(/href="#([^"]+)"/g)].map((m) => m[1])
-  assert.deepEqual(hrefs, coachChapters.map((c) => c.id))
-  for (const c of coachChapters) assert.match(coaches, new RegExp(`<section id="${c.id}" aria-labelledby="${c.id}-title"`), `${c.id}: chapter missing`)
 })

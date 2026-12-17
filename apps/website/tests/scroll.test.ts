@@ -17,7 +17,7 @@ function smoothSelectors(source: string): string[] {
   return out
 }
 
-test('a link to a chapter lands on it: the page is not smooth-scrolled before the visitor clicks', () => {
+test('a link to a section lands on it: the page is not smooth-scrolled before the visitor clicks', () => {
   // A plain `html { scroll-behavior: smooth }` animates the jump to #money on
   // load from the top of the page, and stalls where frames are throttled.
   const selectors = smoothSelectors(css)

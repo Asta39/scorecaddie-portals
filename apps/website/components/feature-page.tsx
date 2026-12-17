@@ -10,13 +10,14 @@ import { Reveal } from './reveal'
 import { ClosingSignup } from './closing-signup'
 
 /**
- * A role page told feature by feature (/golfers): the photo hero with the sign-up, one section per feature,
+ * A role page told feature by feature (/golfers, /coaches): the photo hero with the sign-up, one section per feature,
  * a quiet link to the other role's page, then the closing sign-up. No table of contents: the page reads top to bottom.
  */
 export function FeaturePage({
   role,
   photo,
   objectPosition,
+  fade,
   title,
   lead,
   sections,
@@ -25,6 +26,8 @@ export function FeaturePage({
   role: 'golfers' | 'coaches'
   photo: string
   objectPosition?: string
+  /** 'deep' for a bright photo, so the white hero text keeps 4.5:1. */
+  fade?: 'normal' | 'deep'
   title: string
   lead: string
   sections: Section[]
@@ -34,7 +37,7 @@ export function FeaturePage({
     <>
       <SiteHeader overPhoto signupOnPage />
       <main id="main">
-        <PhotoHero photo={photo} objectPosition={objectPosition} size="page" title={title} lead={lead}>
+        <PhotoHero photo={photo} objectPosition={objectPosition} fade={fade} size="page" title={title} lead={lead}>
           <SignupForm source={`${role}-hero`} id={NOTIFY_ID} tone="onPhoto" />
           <ComingSoon className="text-white/90" />
         </PhotoHero>

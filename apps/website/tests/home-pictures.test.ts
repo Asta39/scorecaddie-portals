@@ -4,7 +4,7 @@ import { existsSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { heroPhone, homePictures, homeSections } from '../content/home'
 import { golferPictures } from '../content/golfers'
-import { coachChapters } from '../content/coaches'
+import { coachPictures } from '../content/coaches'
 import { todayPhones } from '../components/today-card'
 import { imageSize } from './image-size'
 
@@ -72,7 +72,7 @@ test('every file in public/shots is used on the site, and none is over 400 KB', 
     todayPhones.coach.src,
     ...homePictures().map((p) => p.src),
     ...golferPictures().map((p) => p.src),
-    ...coachChapters.flatMap((c) => c.shots.map((s) => s.src)),
+    ...coachPictures().map((p) => p.src),
   ])
   for (const f of walk(join(publicDir, 'shots'))) {
     if (f.endsWith('.DS_Store')) continue

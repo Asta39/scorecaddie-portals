@@ -13,8 +13,6 @@ test('"Get notified" on a page with no form goes to the home page form', () => {
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { SiteHeader } from '../components/site-header'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 
 for (const overPhoto of [true, false]) {
   test(`the header is one small floating pill with only the logo, Golfers, Coaches and Get notified (overPhoto ${overPhoto})`, () => {
@@ -29,9 +27,3 @@ for (const overPhoto of [true, false]) {
     assert.deepEqual(hrefs, ['/', '/golfers', '/coaches', overPhoto ? '#get-notified' : '/#get-notified'])
   })
 }
-
-test('the chapter chip row pulls out by the real gutter, not a fixed 20px', () => {
-  const src = readFileSync(join(__dirname, '../components/chapter-nav.tsx'), 'utf8')
-  assert.match(src, /-mx-gutter/)
-  assert.doesNotMatch(src, /-mx-5/)
-})

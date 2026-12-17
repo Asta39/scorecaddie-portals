@@ -15,7 +15,7 @@
 
 html { -webkit-text-size-adjust: 100%; }
 /* Smooth only once the visitor has clicked an in-page link (it takes focus), so a
-   link from elsewhere to /coaches#money lands on the chapter at once. */
+   link from elsewhere to /coaches#money lands on the section at once. */
 html:focus-within { scroll-behavior: smooth; }
 body {
   @apply bg-page text-ink font-sans antialiased;
@@ -52,10 +52,3 @@ body {
 .reveal-armed { opacity: 0; transform: translateY(16px); }
 .reveal-armed.reveal-in { opacity: 1; transform: none; transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1); }
 @media (prefers-reduced-motion: reduce) { .reveal-armed { opacity: 1; transform: none; } }
-
-/* Chapter chips: a frosted strip under the header on phones and tablets; a plain list beside the chapters from 1024px. */
-@media (max-width: 1023.98px) {
-  .chapter-bar { background: rgba(255, 255, 255, 0.82); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
-}
-@media (max-width: 1023.98px) and (prefers-reduced-transparency: reduce) { .chapter-bar { background: #FFFFFF; -webkit-backdrop-filter: none; backdrop-filter: none; } }
-.chapter-bar ol::-webkit-scrollbar { display: none; }

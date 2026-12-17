@@ -1,42 +1,18 @@
 import type { Tone } from '@/lib/tokens'
 
 /**
- * A picture from the app. `screen` is a whole capture (its rounded corners are
- * already in the file); `card` is a card cut out of one, shown on a tile.
- * width and height are the file's pixels (tests/content.test.ts checks them).
+ * A picture from the app on a feature page (/golfers, /coaches). `screen` is a whole capture (its rounded
+ * corners are already in the file); `card` is a card cut out of one, shown on a tile. It has no caption:
+ * the point beside or above it says what it shows. width and height are the file's pixels
+ * (tests/content.test.ts checks them).
  */
-export type Shot = {
+export type Picture = {
   src: string
   alt: string
-  caption: string
   kind: 'screen' | 'card'
   width: number
   height: number
 }
-
-/**
- * How a chapter lays out its pictures:
- * - row: three or four whole screens side by side (a swipeable strip on phones)
- * - feature: one big picture, the rest stacked beside it
- * - mosaic: many mixed screens and cards in columns
- * - pair: two pictures, large, side by side
- */
-export type ChapterLayout = 'row' | 'feature' | 'mosaic' | 'pair'
-
-export type Chapter = {
-  id: string
-  title: string
-  body: string
-  tone: Tone
-  shots: Shot[]
-  layout: ChapterLayout
-}
-
-/**
- * A picture on a feature page (/golfers): a whole capture or a card cut out of one.
- * It has no caption: the point beside or above it says what it shows.
- */
-export type Picture = Omit<Shot, 'caption'>
 
 /** One detail of a feature: a short bold lead-in (an h3) and one sentence. */
 export type Point = { title: string; line: string }
