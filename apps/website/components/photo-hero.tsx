@@ -12,6 +12,7 @@ export function PhotoHero({
   title,
   lead,
   size,
+  objectPosition = 'object-center',
   children,
 }: {
   photo: string
@@ -19,15 +20,30 @@ export function PhotoHero({
   title: ReactNode
   lead: string
   size: 'home' | 'page'
+  /** Tailwind object-position class, to keep the photo's subject in a narrow crop. */
+  objectPosition?: string
   children?: ReactNode
 }) {
   return (
-    <section className={clsx('relative isolate overflow-hidden', size === 'home' ? 'min-h-[680px] sm:min-h-[760px]' : 'min-h-[560px]')}>
-      <Image src={photo} alt={alt} fill priority sizes="100vw" className="-z-20 object-cover" />
+    <section className={clsx('relative isolate overflow-hidden', size === 'home' ? 'min-h-[680px] sm:min-h-[760px]' : 'min-h-[520px]')}>
+      {/* The LCP image on every page: `preload` replaces the `priority` prop deprecated in Next 16. */}
+      <Image src={photo} alt={alt} fill preload sizes="100vw" className={clsx('-z-20 object-cover', objectPosition)} />
       {/* Darken the top for the header and text, then fade into the page. */}
       <div aria-hidden className="hero-fade absolute inset-0 -z-10" />
-      <div className="mx-auto flex max-w-site flex-col items-center px-5 pb-44 pt-32 text-center text-white sm:pt-40">
-        <h1 className="hero-shadow text-[44px] font-bold leading-[1.04] tracking-[-0.03em] sm:text-[72px]">{title}</h1>
+      <div
+        className={clsx(
+          'mx-auto flex max-w-site flex-col items-center px-5 text-center text-white',
+          size === 'home' ? 'pb-44 pt-32 sm:pt-40' : 'pb-24 pt-28 sm:pb-28 sm:pt-36',
+        )}
+      >
+        <h1
+          className={clsx(
+            'hero-shadow font-bold leading-[1.04] tracking-[-0.03em]',
+            size === 'home' ? 'text-[44px] sm:text-[72px]' : 'text-[44px] sm:text-[64px]',
+          )}
+        >
+          {title}
+        </h1>
         <p className="hero-shadow mt-5 max-w-2xl text-[19px] leading-snug text-white/95 sm:text-[21px]">{lead}</p>
         <div className="mt-8 flex w-full flex-col items-center gap-4">{children}</div>
       </div>

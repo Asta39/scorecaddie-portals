@@ -1,0 +1,77 @@
+import type { Chapter } from './types'
+
+// TODO(Task 9): fill each chapter's shots from the captures.
+export const golferChapters: Chapter[] = [
+  {
+    id: 'today',
+    title: 'Today and your handicap',
+    body: 'Open the app to your day and your Handicap Index, kept under the World Handicap System. The handicap record shows the rounds behind it.',
+    tone: 'green',
+    layout: 'feature',
+    shots: [],
+  },
+  {
+    id: 'play',
+    title: 'Play a round',
+    body: 'Choose your course, read up on each hole, set up the round and score hole by hole. Play with your group, join a round by code, or scan a paper card.',
+    tone: 'blue',
+    layout: 'mosaic',
+    shots: [],
+  },
+  {
+    id: 'book',
+    title: 'Book',
+    body: 'Book a tee time in four steps, keep track of the tee times you have booked, and book a table at the clubhouse.',
+    tone: 'orange',
+    layout: 'row',
+    shots: [],
+  },
+  {
+    id: 'practise',
+    title: 'Practise',
+    body: 'Log your range sessions, see how your practice adds up, and work through the drills your coach sends you.',
+    tone: 'teal',
+    layout: 'feature',
+    shots: [],
+  },
+  {
+    id: 'stats',
+    title: 'Your stats',
+    body: 'Every round you play adds to your stats. Look back through your rounds and open any one to see its card.',
+    tone: 'violet',
+    layout: 'pair',
+    shots: [],
+  },
+  {
+    id: 'club',
+    title: 'Your club',
+    body: 'Your club’s news, events and members, your member card, the clubhouse menu, competitions and the leaderboard.',
+    tone: 'green',
+    layout: 'mosaic',
+    shots: [],
+  },
+  {
+    id: 'coaching',
+    title: 'Coaching',
+    body: 'Find a pro, read their page and book a session with them.',
+    tone: 'pink',
+    layout: 'row',
+    shots: [],
+  },
+  {
+    id: 'you',
+    title: 'You',
+    body: 'Your profile and photo, the clubs in your bag, friends and friend codes, and the achievements you have earned.',
+    tone: 'blue',
+    layout: 'mosaic',
+    shots: [],
+  },
+  {
+    id: 'share',
+    title: 'Share your golf',
+    body: 'Turn a round, your stats or a practice session into a card to share.',
+    tone: 'orange',
+    layout: 'pair',
+    shots: [],
+  },
+]

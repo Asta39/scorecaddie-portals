@@ -9,3 +9,13 @@ export const toneBg: Record<Tone, string> = {
   teal: 'bg-wash-teal',
   pink: 'bg-wash-pink',
 }
+
+/** The full tone gradient, for small accents that carry no text. */
+export const toneBar: Record<Tone, string> = {
+  green: 'bg-tone-green',
+  blue: 'bg-tone-blue',
+  orange: 'bg-tone-orange',
+  violet: 'bg-tone-violet',
+  teal: 'bg-tone-teal',
+  pink: 'bg-tone-pink',
+}

@@ -33,3 +33,10 @@ body {
 .reveal-armed { opacity: 0; transform: translateY(16px); }
 .reveal-armed.reveal-in { opacity: 1; transform: none; transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1); }
 @media (prefers-reduced-motion: reduce) { .reveal-armed { opacity: 1; transform: none; } }
+
+/* Chapter chips: a frosted strip under the header on phones and tablets; a plain list beside the chapters from 1024px. */
+@media (max-width: 1023.98px) {
+  .chapter-bar { background: rgba(242, 242, 247, 0.82); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+}
+@media (max-width: 1023.98px) and (prefers-reduced-transparency: reduce) { .chapter-bar { background: #F2F2F7; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.chapter-bar ol::-webkit-scrollbar { display: none; }
