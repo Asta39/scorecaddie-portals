@@ -5,7 +5,7 @@ export const coachChapters: Chapter[] = [
   {
     id: 'today',
     title: 'Today',
-    body: 'Your next session comes first, then whether you are taking bookings and the week at a glance.',
+    body: 'Your next session comes first, then whether you are taking bookings, how many sessions you have this week, and the money in and owed.',
     tone: 'teal',
     layout: 'feature',
     shots: [],
