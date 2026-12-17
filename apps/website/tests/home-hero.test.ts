@@ -47,3 +47,12 @@ test('the sky card comes straight after the hero, before anything else', () => {
   const between = html.slice(heroEnd, card)
   assert.equal(between.match(/<section/g)?.length, 1, 'another section sits between the hero and the Today card')
 })
+
+test('the closing sign-up is plain text and form on the white page, no green card', () => {
+  const closing = html.slice(html.indexOf('id="get-notified"'))
+  const section = closing.slice(0, closing.indexOf('</section>'))
+  assert.match(section, /Be first on the tee\./)
+  assert.doesNotMatch(section, /bg-panel-green|rounded-tile/, 'the sign-up still sits in a card')
+  assert.doesNotMatch(section, /text-white\/\d+|bg-white\/20/, 'white-on-green text and chips would vanish on the white page')
+  assert.match(section, /bg-brand text-white/, 'the button is the brand green one for the page')
+})
