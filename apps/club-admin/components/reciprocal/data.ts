@@ -95,7 +95,8 @@ export function useReciprocal() {
   }, [])
 
   useEffect(() => {
-    load()
+    // Defer to a microtask: the first render shows the loading state.
+    queueMicrotask(load)
   }, [load])
 
   return { state, reload: load }

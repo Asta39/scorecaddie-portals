@@ -4,8 +4,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Camera, CameraOff, CircleAlert, CircleCheck, QrCode, ScanLine } from 'lucide-react'
 import { createClient } from '@/lib/supabase-client'
 import { toast } from '@/components/mascot-toast'
-import { getDemoMode } from '@/lib/demo/mode'
-import { DEMO_PASS_CODES } from '@/lib/demo/reciprocal'
 import {
   MEMBERSHIP_TYPE_LABEL, PROBLEM_TITLE, formatDay, formatKes, parsePassInput, problemMessage, todayYmd,
   type PassPreview, type PassProblem, type Visit,
@@ -28,8 +26,6 @@ type Lookup =
   | { status: 'not_found'; input: string }
   | { status: 'found'; preview: PassPreview }
   | { status: 'checked_in'; preview: PassPreview }
-
-const DEMO = process.env.NODE_ENV !== 'production' && getDemoMode()
 
 export function CheckInTab({ data }: { data: ReciprocalData }) {
   const [code, setCode] = useState('')
@@ -60,7 +56,7 @@ export function CheckInTab({ data }: { data: ReciprocalData }) {
   }, [data.clubId])
 
   useEffect(() => {
-    loadVisitors()
+    queueMicrotask(loadVisitors)
   }, [loadVisitors])
 
   const look = useCallback(async (raw: string) => {
@@ -126,17 +122,6 @@ export function CheckInTab({ data }: { data: ReciprocalData }) {
               />
               <button type="submit" className="btn-primary" disabled={code.replace(/[\s-]/g, '').length < 6}>Look up</button>
             </div>
-            {DEMO && (
-              <p className="text-xs text-muted-foreground mt-3">
-                Demo codes:{' '}
-                {DEMO_PASS_CODES.map(({ code: c, note }, i) => (
-                  <span key={c}>
-                    {i > 0 && ', '}
-                    <button type="button" className="font-mono underline underline-offset-2" onClick={() => { setCode(c); look(c) }}>{c}</button> ({note})
-                  </span>
-                ))}
-              </p>
-            )}
           </form>
         </div>
 
@@ -286,16 +271,13 @@ function Scanner({ onRead }: { onRead: (value: string) => void }) {
   }, [onRead])
 
   useEffect(() => {
-    const Ctor = detectorCtor()
-    if (!Ctor || !navigator.mediaDevices?.getUserMedia) {
-      setSupported(false)
-      return
+    const canScan = async () => {
+      const Ctor = detectorCtor()
+      if (!Ctor || !navigator.mediaDevices?.getUserMedia) return false
+      if (!Ctor.getSupportedFormats) return true
+      return (await Ctor.getSupportedFormats()).includes('qr_code')
     }
-    if (!Ctor.getSupportedFormats) {
-      setSupported(true)
-      return
-    }
-    Ctor.getSupportedFormats().then(f => setSupported(f.includes('qr_code'))).catch(() => setSupported(false))
+    canScan().then(setSupported, () => setSupported(false))
   }, [])
 
   useEffect(() => {

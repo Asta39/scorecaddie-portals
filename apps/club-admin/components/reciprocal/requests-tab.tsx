@@ -54,7 +54,7 @@ export function RequestsTab({ data, onChanged }: { data: ReciprocalData; onChang
   }, [data.clubId])
 
   useEffect(() => {
-    load()
+    queueMicrotask(load)
   }, [load])
 
   const decide = async (p: Pass, approve: boolean) => {

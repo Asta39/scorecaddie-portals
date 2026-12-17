@@ -25,6 +25,8 @@ const STATUS: Record<Agreement['status'], [string, string]> = {
 }
 const ORDER: Agreement['status'][] = ['active', 'proposed', 'paused', 'ended']
 
+/** yyyy-MM-dd for n days before now. */
+const daysAgo = (n: number) => format(new Date(Date.now() - n * 86_400_000), 'yyyy-MM-dd')
 const kes = (n: number) => `KSh ${new Intl.NumberFormat('en-KE').format(n)}`
 const day = (ymd: string | null) => (ymd ? format(new Date(`${ymd}T00:00:00`), 'd MMM yyyy') : '—')
 
@@ -35,7 +37,7 @@ const day = (ymd: string | null) => (ymd ? format(new Date(`${ymd}T00:00:00`), '
  * proxy has already checked this is a super admin.
  */
 export default async function ReciprocalPage() {
-  const thirtyDaysAgo = format(new Date(Date.now() - 30 * 86_400_000), 'yyyy-MM-dd')
+  const thirtyDaysAgo = daysAgo(30)
   const [agreementsRes, termsRes, clubsRes, visitsRes, offRes] = await Promise.all([
     supabaseAdmin.from('reciprocal_agreements').select('*').order('created_at', { ascending: false }),
     supabaseAdmin.from('reciprocal_terms').select('agreement_id, host_club_id, fee_kes_18, visits_per_period, period, home_approval'),

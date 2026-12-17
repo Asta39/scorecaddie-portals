@@ -15,6 +15,7 @@ import { formatKes } from '@/lib/reciprocal'
 
 /** A booking made at the reciprocal rate: whose pass it is, their home club, the fee. */
 type ReciprocalBooking = { playerId: string | null; homeClub: string; fee: number | null }
+type SheetPlayer = { user_id: string | null; custom_name: string | null; booking_id?: string }
 
 function ReciprocalBadge({ r, compact }: { r: ReciprocalBooking; compact?: boolean }) {
   return (
@@ -124,8 +125,8 @@ export default function TeeTimesPage() {
     p.custom_name ? '' : formatHandicaps(p.User?.handicap, computeHandicaps(p.User?.handicap, handicapTee, allowance))
 
   // Only the player whose pass it is gets the badge; their own guests don't.
-  const reciprocalOf = (p: any): ReciprocalBooking | null => {
-    const r = reciprocal.get(p.booking_id)
+  const reciprocalOf = (p: SheetPlayer): ReciprocalBooking | null => {
+    const r = p.booking_id ? reciprocal.get(p.booking_id) : undefined
     if (!r || p.custom_name) return null
     return r.playerId == null || r.playerId === p.user_id ? r : null
   }
@@ -186,9 +187,9 @@ export default function TeeTimesPage() {
     if (slots) setTimeSlots(slots)
     if (bookingsData) {
       // Players carry their booking's id, so each one can be matched to its rate.
-      setBookings(bookingsData.map((b: any) => ({
+      setBookings(bookingsData.map(b => ({
         ...b,
-        casual_tee_time_players: (b.casual_tee_time_players ?? []).map((p: any) => ({ ...p, booking_id: b.id })),
+        casual_tee_time_players: (b.casual_tee_time_players ?? []).map(p => ({ ...p, booking_id: b.id })),
       })))
     }
     setReciprocal(await loadReciprocalBookings())
@@ -208,18 +209,20 @@ export default function TeeTimesPage() {
       .eq('booking_date', selectedDate)
       .eq('rate_type', 'reciprocal')
     if (error || !rows?.length) return out
-    const passIds = rows.map((r: any) => r.pass_id).filter(Boolean)
+    type PassRow = { id: string; player_id: string; home_club_id: string }
+    const bookingRows = rows as { id: string; fee_kes: number | null; pass_id: string | null }[]
+    const passIds = bookingRows.map(r => r.pass_id).filter((id): id is string => !!id)
     const { data: passes } = passIds.length
       ? await supabase.from('reciprocal_passes').select('id, player_id, home_club_id').in('id', passIds)
-      : { data: [] as any[] }
-    const clubIds = [...new Set((passes ?? []).map((p: any) => p.home_club_id))]
+      : { data: [] as PassRow[] }
+    const clubIds = [...new Set(((passes ?? []) as PassRow[]).map(p => p.home_club_id))]
     const { data: clubs } = clubIds.length
       ? await supabase.from('clubs').select('id, name').in('id', clubIds)
-      : { data: [] as any[] }
-    const passOf = new Map((passes ?? []).map((p: any) => [p.id, p]))
-    const clubOf = new Map((clubs ?? []).map((c: any) => [c.id, c.name as string]))
-    for (const r of rows as any[]) {
-      const pass: any = passOf.get(r.pass_id)
+      : { data: [] as { id: string; name: string }[] }
+    const passOf = new Map(((passes ?? []) as PassRow[]).map(p => [p.id, p]))
+    const clubOf = new Map(((clubs ?? []) as { id: string; name: string }[]).map(c => [c.id, c.name]))
+    for (const r of bookingRows) {
+      const pass = r.pass_id ? passOf.get(r.pass_id) : undefined
       out.set(r.id, { playerId: pass?.player_id ?? null, homeClub: (pass && clubOf.get(pass.home_club_id)) || 'partner club', fee: r.fee_kes ?? null })
     }
     return out
