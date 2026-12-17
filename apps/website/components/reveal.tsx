@@ -2,25 +2,30 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import clsx from 'clsx'
+import { REVEAL_START, onReport } from '@/lib/reveal'
 
-/** Fades and lifts its children in the first time they scroll into view. */
+/**
+ * Fades and lifts its children in the first time they scroll into view.
+ * Visible until the observer reports the element below the fold, so nothing
+ * stays hidden if JavaScript or the observer never runs. Already on screen
+ * (or scrolled past) at load: left alone rather than flicker.
+ */
 export function Reveal({ children, className }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null)
-  const [armed, setArmed] = useState(false)
-  const [shown, setShown] = useState(false)
+  const [state, setState] = useState(REVEAL_START)
 
   useEffect(() => {
     const el = ref.current
     if (!el || !('IntersectionObserver' in window)) return
-    // Already on screen at load: leave it alone rather than flicker.
-    if (el.getBoundingClientRect().top < window.innerHeight) return
-    setArmed(true)
+    let current = REVEAL_START
     const io = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting) {
-          setShown(true)
-          io.disconnect()
-        }
+        current = onReport(current, {
+          intersecting: e.isIntersecting,
+          below: e.boundingClientRect.top >= window.innerHeight,
+        })
+        setState(current)
+        if (current.done) io.disconnect()
       },
       { rootMargin: '0px 0px -10% 0px' },
     )
@@ -29,7 +34,7 @@ export function Reveal({ children, className }: { children: ReactNode; className
   }, [])
 
   return (
-    <div ref={ref} className={clsx(armed && 'reveal-armed', shown && 'reveal-in', className)}>
+    <div ref={ref} className={clsx(state.armed && 'reveal-armed', state.shown && 'reveal-in', className)}>
       {children}
     </div>
   )
