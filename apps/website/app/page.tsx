@@ -9,10 +9,9 @@ import { NOTIFY_ID } from '@/lib/notify'
 import { ComingSoon } from '@/components/coming-soon'
 import { FeatureTile, type Tile } from '@/components/feature-tile'
 import { Reveal } from '@/components/reveal'
-import { coachTiles, golferTiles, heroPhones } from '@/content/home'
+import { coachTiles, golferTiles, heroPhone } from '@/content/home'
 
-/** The hero's iPhone: `alone`, or `inHand` for the same screen in a hand (Ian's pick). */
-const HERO_PHONE = heroPhones.alone
+const HERO_PHONE = heroPhone
 
 export const metadata: Metadata = { title: { absolute: 'ScoreCaddie: your golf, all in one app' } }
 

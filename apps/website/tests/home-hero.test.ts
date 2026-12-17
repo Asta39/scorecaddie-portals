@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import Home from '../app/page'
-import { heroPhone, heroPhoneInHand } from '../content/home'
+import { heroPhone } from '../content/home'
 import { imageSize } from './image-size'
 
 const html = renderToStaticMarkup(createElement(Home))
@@ -30,7 +30,7 @@ test('the hero has no sign-up form: title, lead, the coming-soon label and the i
   assert.match(img, /loading="eager"/)
 })
 
-for (const phone of [heroPhone, heroPhoneInHand]) {
+for (const phone of [heroPhone]) {
   test(`${phone.src}: exists at its stated size, at most 250 KB, with alt text`, () => {
     const file = join(publicDir, phone.src)
     assert.ok(existsSync(file), `missing ${phone.src}`)
@@ -41,7 +41,7 @@ for (const phone of [heroPhone, heroPhoneInHand]) {
 }
 
 test('nothing unused at the top of public/shots', () => {
-  const used = [heroPhone.src, heroPhoneInHand.src].map((s) => s.replace('/shots/', ''))
+  const used = [heroPhone.src].map((s) => s.replace('/shots/', ''))
   const files = readdirSync(join(publicDir, 'shots')).filter((f) => statSync(join(publicDir, 'shots', f)).isFile())
   for (const f of files) assert.ok(used.includes(f), `public/shots/${f} is not used`)
 })
