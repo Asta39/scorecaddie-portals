@@ -22,17 +22,23 @@ function contrast(a: string, b: string) {
   return (hi + 0.05) / (lo + 0.05)
 }
 
-/** A tone's light end at `alpha` over a white tile, as #RRGGBB. */
-function overWhite(hex: string, alpha: number) {
-  return '#' + [1, 3, 5].map((i) => Math.round(alpha * parseInt(hex.slice(i, i + 2), 16) + (1 - alpha) * 255).toString(16).padStart(2, '0')).join('')
+/** A tone's light end at `alpha` over a tile of colour `base`, as #RRGGBB. */
+function over(hex: string, alpha: number, base: string) {
+  return '#' + [1, 3, 5].map((i) => Math.round(alpha * parseInt(hex.slice(i, i + 2), 16) + (1 - alpha) * parseInt(base.slice(i, i + 2), 16)).toString(16).padStart(2, '0')).join('')
 }
+
+test('the page is pure white and cards still stand apart from it', () => {
+  assert.equal(colors.page, '#FFFFFF')
+  assert.notEqual(colors.card.toUpperCase(), colors.page)
+  assert.ok(contrast(colors.card, colors.page) < 1.15, 'cards stay a quiet grey, not a block of colour')
+})
 
 test('the line under a tile title meets AA (4.5:1) on every tone wash, where the wash is strongest', () => {
   for (const [tone, [light]] of Object.entries(tones) as [Tone, [string, string]][]) {
     const cls = secondaryText(tone)
     const name = cls.replace(/^text-/, '') as keyof typeof colors
     assert.ok(name in colors, `${cls} is not a colour token`)
-    const ratio = contrast(colors[name], overWhite(light, wash.strong))
+    const ratio = contrast(colors[name], over(light, wash.strong, colors.card))
     assert.ok(ratio >= 4.5, `${tone}: ${cls} on the wash is ${ratio.toFixed(2)}:1`)
   }
   assert.ok(contrast(colors[secondaryText().replace(/^text-/, '') as keyof typeof colors], colors.card) >= 4.5)

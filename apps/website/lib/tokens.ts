@@ -12,8 +12,9 @@ export const tones: Record<Tone, [light: string, deep: string]> = {
 }
 
 export const colors = {
-  page: '#F2F2F7',
-  card: '#FFFFFF',
+  /** Pure white page (Ian, 17 Dec); cards and tiles are a quiet grey on it. */
+  page: '#FFFFFF',
+  card: '#F5F5F7',
   ink: '#000000',
   ink2: '#6C6C70',
   /** Secondary text on a tone wash: ink2 drops under 4.5:1 where the wash is strongest. */

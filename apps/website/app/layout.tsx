@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   openGraph: { siteName: 'ScoreCaddie', type: 'website', locale: 'en_KE' },
 }
 
-export const viewport: Viewport = { themeColor: '#F2F2F7' }
+export const viewport: Viewport = { themeColor: '#FFFFFF' }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -25,15 +25,15 @@ body {
 }
 
 /* Frosted header; solid where transparency is reduced or unsupported. */
-.header-solid { background: rgba(242, 242, 247, 0.82); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .header-solid { background: #F2F2F7; } }
-@media (prefers-reduced-transparency: reduce) { .header-solid { background: #F2F2F7; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.header-solid { background: rgba(255, 255, 255, 0.82); box-shadow: 0 1px 0 rgba(60,60,67,0.12); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .header-solid { background: #FFFFFF; } }
+@media (prefers-reduced-transparency: reduce) { .header-solid { background: #FFFFFF; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
 /* Hero fades: dark enough that every line of white hero text, the sign-up chips included, is at least
    4.5:1 against the photo pixels behind it at 375, 640 and 1280 (text shadow not counted). The coach
    photo is brighter (white paving behind the chips), so its page uses the deeper fade. */
-.hero-fade { background: linear-gradient(180deg, rgba(0,0,0,.60) 0%, rgba(0,0,0,.52) 45%, rgba(0,0,0,.55) 80%, rgba(242,242,247,.55) 93%, #F2F2F7 100%); }
-.hero-fade-deep { background: linear-gradient(180deg, rgba(0,0,0,.70) 0%, rgba(0,0,0,.68) 45%, rgba(0,0,0,.70) 84%, rgba(242,242,247,.55) 95%, #F2F2F7 100%); }
+.hero-fade { background: linear-gradient(180deg, rgba(0,0,0,.60) 0%, rgba(0,0,0,.52) 45%, rgba(0,0,0,.55) 80%, rgba(255,255,255,.55) 93%, #FFFFFF 100%); }
+.hero-fade-deep { background: linear-gradient(180deg, rgba(0,0,0,.70) 0%, rgba(0,0,0,.68) 45%, rgba(0,0,0,.70) 84%, rgba(255,255,255,.55) 95%, #FFFFFF 100%); }
 .hero-shadow { text-shadow: 0 2px 18px rgba(0,0,0,.35); }
 
 /* Reveal: visible by default (no JS, reduced motion); hidden only once hydrated. */
@@ -43,7 +43,7 @@ body {
 
 /* Chapter chips: a frosted strip under the header on phones and tablets; a plain list beside the chapters from 1024px. */
 @media (max-width: 1023.98px) {
-  .chapter-bar { background: rgba(242, 242, 247, 0.82); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+  .chapter-bar { background: rgba(255, 255, 255, 0.82); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
 }
-@media (max-width: 1023.98px) and (prefers-reduced-transparency: reduce) { .chapter-bar { background: #F2F2F7; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (max-width: 1023.98px) and (prefers-reduced-transparency: reduce) { .chapter-bar { background: #FFFFFF; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 .chapter-bar ol::-webkit-scrollbar { display: none; }
