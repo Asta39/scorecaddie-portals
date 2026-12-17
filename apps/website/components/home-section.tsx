@@ -31,7 +31,7 @@ function Heading({ s, centred, onWash }: { s: Section; centred?: boolean; onWash
   return (
     <div className={clsx(centred && 'text-center')}>
       <p className={clsx('text-[17px] font-semibold sm:text-[19px]', onWash ? 'text-brand-text-wash' : 'text-brand-text')}>{s.eyebrow}</p>
-      <h2 id={s.id} className="mt-2 text-balance text-[40px] font-bold leading-[1.08] tracking-[-0.025em] sm:text-[56px]">
+      <h2 id={s.id} className="mt-2 scroll-mt-28 text-balance text-[40px] font-bold leading-[1.08] tracking-[-0.025em] sm:text-[56px]">
         {s.title}
       </h2>
       <p
