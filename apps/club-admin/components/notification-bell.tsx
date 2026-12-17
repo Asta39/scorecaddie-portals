@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase-client'
 import { BellIcon, Circle, CheckCircle2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useRouter } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import { getCurrentUser, getCurrentAdminRow } from '@/lib/current-admin'
@@ -109,14 +109,15 @@ export function NotificationBell() {
         )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-80">
-        <div className="flex items-center justify-between px-2 py-2">
+        {/* Base UI needs a menu label inside a Menu.Group, or opening the menu throws. */}
+        <DropdownMenuGroup className="flex items-center justify-between px-2 py-2">
           <DropdownMenuLabel>Notifications</DropdownMenuLabel>
           {unreadCount > 0 && (
             <Button variant="ghost" size="sm" onClick={markAllAsRead} className="h-auto p-1 text-xs">
               Mark all as read
             </Button>
           )}
-        </div>
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <div className="max-h-96 overflow-y-auto">
           {notifications.length === 0 ? (
