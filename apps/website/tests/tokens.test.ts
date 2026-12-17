@@ -43,3 +43,11 @@ test('the line under a tile title meets AA (4.5:1) on every tone wash, where the
   }
   assert.ok(contrast(colors[secondaryText().replace(/^text-/, '') as keyof typeof colors], colors.card) >= 4.5)
 })
+
+test('eyebrow green meets AA (4.5:1) on white, and its darker twin on every tone wash where the wash is strongest', () => {
+  assert.ok(contrast(colors['brand-text'], colors.page) >= 4.5, 'brand-text on white')
+  for (const [tone, [light]] of Object.entries(tones) as [Tone, [string, string]][]) {
+    const ratio = contrast(colors['brand-text-wash'], over(light, wash.strong, colors.card))
+    assert.ok(ratio >= 4.5, `${tone}: brand-text-wash on the wash is ${ratio.toFixed(2)}:1`)
+  }
+})

@@ -22,6 +22,8 @@ export const colors = {
   sep: 'rgba(60,60,67,0.16)',
   brand: '#2E7D1F',
   'brand-text': '#3F7D0F',
+  /** Eyebrow green on a tone wash: brand-text drops to 3.4–3.8:1 where the wash is strongest. */
+  'brand-text-wash': '#2C620B',
 }
 
 /** Opacity of a tone's light end in the soft wash behind tiles that carry dark text: strong at the start, soft at the end. */

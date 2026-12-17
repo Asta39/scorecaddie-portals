@@ -1,10 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { golferChapters } from '../content/golfers'
 import { coachChapters } from '../content/coaches'
-import { coachTiles, golferTiles } from '../content/home'
+import { homePictures } from '../content/home'
 import { imageSize } from './image-size'
 
 const pages = { golfers: golferChapters, coaches: coachChapters }
@@ -75,6 +76,13 @@ test('neighbouring chapters never share a layout', () => {
 })
 
 test('no chapter reuses a picture from the home page', () => {
-  const home = new Set([...golferTiles, ...coachTiles].map((t) => t.image))
-  for (const { src } of allShots) assert.ok(!home.has(src), `${src} is on the home page`)
+  // The home page has its own pictures: neither the same file nor a byte-identical copy of one.
+  const hash = (src: string) => createHash('sha256').update(readFileSync(fileOf(src))).digest('hex')
+  const home = homePictures()
+  const homeSrcs = new Set(home.map((p) => p.src))
+  const homeHashes = new Map(home.map((p) => [hash(p.src), p.src]))
+  for (const { src } of allShots) {
+    assert.ok(!homeSrcs.has(src), `${src} is on the home page`)
+    assert.ok(!homeHashes.has(hash(src)), `${src} is the same picture as ${homeHashes.get(hash(src))} on the home page`)
+  }
 })
