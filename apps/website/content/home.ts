@@ -32,9 +32,9 @@ const pictures: Record<string, Picture> = {
   },
   'player/scoring': {
     image: '/shots/player/cards/scoring.png',
-    alt: 'Scoring hole 1 at Karen Country Club: par 4, 340 yards, a 4 entered with fairway hit, green in regulation and 2 putts.',
+    alt: 'Scoring hole 1 at Karen Country Club: par 4, 340 yards, a 4 entered for a par, with fairway hit and green in regulation.',
     width: 1160,
-    height: 2367,
+    height: 1270,
   },
   'player/tee-time': {
     image: '/shots/player/cards/tee-time.png',
@@ -44,7 +44,7 @@ const pictures: Record<string, Picture> = {
   },
   'player/stats': {
     image: '/shots/player/cards/stats.png',
-    alt: 'Average score card: 87.7, down from 89.2, with a line falling from August to December.',
+    alt: 'Average score card: 86.8, down from 89.2, with a line falling from August to December.',
     width: 540,
     height: 549,
   },
@@ -86,13 +86,13 @@ const pictures: Record<string, Picture> = {
   },
   'coach/page': {
     image: '/shots/coach/cards/page.png',
-    alt: 'A coach’s public page: Amani Odhiambo, PGA Professional at Karen CC, with the Junior academy on Saturday 19 December to book for KES 2,000.',
+    alt: 'A coach’s public page: Amani Odhiambo, PGA Professional, with a Call button and the Karen Country Club crest, and the Junior academy on Saturday 19 December to book for KES 2,000.',
     width: 1108,
     height: 1048,
   },
   'coach/share': {
     image: '/shots/coach/cards/share.png',
-    alt: 'A story-sized share card for the Gate putting drill: the three steps, and a line inviting players to book a lesson with Amani.',
+    alt: 'A story-sized share card for the Gate putting drill: the three steps, a line inviting players to book a lesson with Amani, and his name and club.',
     width: 620,
     height: 1072,
   },

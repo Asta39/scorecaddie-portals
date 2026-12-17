@@ -55,7 +55,7 @@ export default function Home() {
         <div className="relative z-10 -mt-32 flex justify-center px-5 sm:-mt-40">
           <Image
             src="/shots/hero-phone.webp"
-            alt="A hand holding a phone outdoors, showing ScoreCaddie's Today screen: Handicap Index 12.8, down 0.3 since the last round, with a chart of the last 18 rounds."
+            alt="A hand holding a phone outdoors, showing ScoreCaddie's Today screen: Handicap Index 12.3, down 0.3 since the last round, low 12.3, with a chart of the last 18 rounds falling to it."
             width={1040}
             height={1300}
             loading="eager"
