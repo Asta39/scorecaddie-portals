@@ -101,6 +101,18 @@ const pictures = {
     1485,
     'A Karen Country Club member card for full member Njeri Wambugu, Handicap Index 12.3: member number KCC 2417, member since March 2024, valid until 31 March 2027, with a QR code.',
   ),
+  reciprocalPartners: card(
+    '/shots/home/reciprocal-partners.png',
+    1110,
+    594,
+    'Partner clubs while booking a tee time, each with its crest: Muthaiga Golf Club in Nairobi, reciprocal KSh 2,500 with 2 visits left this month, and Sigona Golf Club in Kikuyu, reciprocal KSh 1,500 with 2 visits left this month.',
+  ),
+  reciprocalPass: card(
+    '/shots/home/reciprocal-pass.png',
+    1110,
+    1827,
+    'A reciprocal pass for Sigona Golf Club, marked Ready: Njeri Wambugu on Tuesday 22 December at 07:10 for 18 holes, KSh 1,500 at the pro shop, Handicap Index 12.3 as of 18 December, home club Karen Country Club as a full member, with a QR code and the code S3X 5SZ to read out.',
+  ),
   coachPage: card(
     '/shots/coach/cards/page.png',
     1108,
@@ -215,6 +227,16 @@ export const homeSections: HomeSection[] = [
       className: '-mt-[140px] w-[170px] self-start sm:-mt-[170px] sm:w-[210px]',
       sizes: '(min-width: 640px) 210px, 170px',
     },
+  },
+  {
+    id: 'reciprocal',
+    layout: 'centre',
+    tone: 'blue',
+    eyebrow: 'Reciprocal play',
+    title: 'Play your club’s partners.',
+    body: 'Book a tee time at a club your club has a reciprocal agreement with, at the reciprocal rate, and see the visits you have left. A pass comes with the booking: show it at their pro shop.',
+    more: { href: '/golfers#reciprocal', text: 'How reciprocal play works' },
+    pictures: [pictures.reciprocalPartners, pictures.reciprocalPass],
   },
   {
     id: 'coaching',

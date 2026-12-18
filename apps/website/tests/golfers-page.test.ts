@@ -96,3 +96,19 @@ test('the page ends with a quiet link to /coaches, then the closing sign-up', ()
   assert.match(html, /name="source" value="golfers-hero"/, 'the hero sign-up is gone')
   assert.match(html, /id="get-notified"/, 'the header’s Get notified has nowhere to go')
 })
+
+test('reciprocal play follows booking: the rate as you book, the pass, My tee times and your club’s OK', () => {
+  const ids = golferSections.map((s) => s.id)
+  assert.equal(ids[ids.indexOf('booking') + 1], 'reciprocal', `reciprocal does not follow booking in ${ids.join(', ')}`)
+  const s = golferSections.find((x) => x.id === 'reciprocal')!
+  assert.equal(s.eyebrow, 'Reciprocal play')
+  assert.equal(s.title, 'Play your club’s partner courses.')
+  assert.equal(s.layout, 'bento')
+  if (s.layout !== 'bento') return
+  assert.deepEqual(
+    s.tiles.map((t) => t.picture.src),
+    ['/shots/player/reciprocal-rate.png', '/shots/player/reciprocal-pass.png', '/shots/player/reciprocal-tee-times.png', '/shots/player/reciprocal-approval.png'],
+  )
+  for (const t of s.tiles) assert.equal(t.picture.kind, 'screen', `${t.title}: a whole screen`)
+  assert.match(html, /<section aria-labelledby="reciprocal"/)
+})

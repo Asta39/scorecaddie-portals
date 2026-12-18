@@ -58,3 +58,24 @@ test('the page is no longer split by role', () => {
   assert.doesNotMatch(html, />For coaches\.</)
   assert.doesNotMatch(html, /Caddies and clubs too/)
 })
+
+test('reciprocal play has its own section, straight after your club: the partner list and the pass', () => {
+  const ids = homeSections.map((s) => s.id)
+  assert.equal(ids[ids.indexOf('club') + 1], 'reciprocal', `reciprocal does not follow club in ${ids.join(', ')}`)
+  const s = homeSections.find((x) => x.id === 'reciprocal')!
+  assert.equal(s.eyebrow, 'Reciprocal play')
+  assert.equal(s.layout, 'centre')
+  if (s.layout !== 'centre') return
+  assert.deepEqual(
+    s.pictures.map((p) => p.src),
+    ['/shots/home/reciprocal-partners.png', '/shots/home/reciprocal-pass.png'],
+  )
+  assert.match(decode(html), /<h2 id="reciprocal"/)
+})
+
+test('the footer’s "The app" column links to the reciprocal section', async () => {
+  const { SiteFooter } = await import('../components/site-footer')
+  const footer = renderToStaticMarkup(createElement(SiteFooter))
+  const app = footer.slice(footer.indexOf('id="footer-app"'), footer.indexOf('id="footer-explore"'))
+  assert.match(app, /href="\/#reciprocal"[^>]*>Reciprocal play</)
+})

@@ -14,8 +14,11 @@ export type Picture = {
   height: number
 }
 
-/** A piece of the club dashboard, shown under the app picture it feeds, with a short label saying what the office does there. */
-export type Panel = Picture & { kind: 'panel'; label: string }
+/**
+ * A piece of the club dashboard, shown under the app picture it feeds, with a short label saying what the office does there.
+ * `from` names whose dashboard it is when that isn't the member's own club (reciprocal play: the partner's pro shop).
+ */
+export type Panel = Picture & { kind: 'panel'; label: string; from?: string }
 
 /** One detail of a feature: a short bold lead-in (an h3) and one sentence. */
 export type Point = { title: string; line: string }
@@ -42,7 +45,7 @@ type FeatureBase = {
  * - stage: centred text over one tinted stage of 2–4 pictures, each with its point above it;
  * - strip: a row of tinted tiles, each a point over its picture, that swipes sideways when it doesn't fit;
  * - bento: a grid of 2–4 tiles, each a titled point with its picture;
- * - paired (/clubs): a split with the app picture, then the 1–2 dashboard panels that feed it.
+ * - paired (/clubs): a split with the app picture, then the 1–3 dashboard panels that feed it.
  * Below 1024px every section stacks to text, points, then pictures.
  */
 export type FeatureSection =

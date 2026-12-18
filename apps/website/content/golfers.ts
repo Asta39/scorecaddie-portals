@@ -226,6 +226,51 @@ export const golferSections: FeatureSection[] = [
     ],
   },
   {
+    id: 'reciprocal',
+    layout: 'bento',
+    eyebrow: 'Reciprocal play',
+    title: 'Play your club’s partner courses.',
+    body: 'When your club has reciprocal partners, book their tee times in the app at the reciprocal rate. A pass comes with the booking, and you pay at their pro shop.',
+    tiles: [
+      {
+        title: 'The rate as you book',
+        line: 'A partner club shows your reciprocal rate and the visits you have left.',
+        tone: 'green',
+        picture: screen(
+          'reciprocal-rate.png',
+          'Step 2 of 4 of booking a tee time at Sigona Golf Club: reciprocal KSh 1,500 with 2 visits left this month, as a partner of Karen Country Club, no reciprocal visitors on Wednesdays, and Friday 18 December picked with tee times from 06:30.',
+        ),
+      },
+      {
+        title: 'A pass for the pro shop',
+        line: 'A QR code to scan and a code to read out, with your handicap and home club.',
+        tone: 'teal',
+        picture: screen(
+          'reciprocal-pass.png',
+          'A reciprocal pass to show at the Sigona Golf Club pro shop, marked Ready: Njeri Wambugu on Tuesday 22 December at 07:10, 18 holes, KSh 1,500 at the pro shop, Handicap Index 12.3, home club Karen Country Club, with a QR code and the code S3X 5SZ.',
+        ),
+      },
+      {
+        title: 'In My tee times',
+        line: 'Each booking at a partner carries its pass. Cancel the booking and the visit doesn’t count.',
+        tone: 'orange',
+        picture: screen(
+          'reciprocal-tee-times.png',
+          'My tee times: Saturday 19 December at 07:30 at Muthaiga Golf Club, waiting for Karen Country Club, KSh 2,500 at the pro shop, and Tuesday 22 December at 07:10 at Sigona Golf Club with its reciprocal pass ready to show.',
+        ),
+      },
+      {
+        title: 'When your club checks first',
+        line: 'Some clubs approve each pass. Yours waits for them, and the QR code shows once they approve it.',
+        tone: 'violet',
+        picture: screen(
+          'reciprocal-approval.png',
+          'A reciprocal pass for Muthaiga Golf Club marked Needs approval: Saturday 19 December at 07:30, KSh 2,500 at the pro shop, waiting for Karen Country Club, which checks reciprocal passes for Muthaiga, with a Cancel pass button.',
+        ),
+      },
+    ],
+  },
+  {
     id: 'club',
     layout: 'stage',
     tone: 'green',

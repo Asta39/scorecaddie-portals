@@ -360,12 +360,12 @@ function DashboardPanel({ p, end }: { p: Panel; end: boolean }) {
     <Reveal className={clsx('flex justify-center', end ? 'lg:justify-end' : 'lg:justify-start')}>
       <figure className="w-full min-w-0" style={{ maxWidth: `${max}px` }}>
         <figcaption className="mb-3 flex flex-wrap items-baseline gap-x-2 px-1 text-[15px] leading-snug">
-          <span className="font-semibold text-brand-text">From your club’s dashboard</span>
+          <span className="font-semibold text-brand-text">{p.from ?? 'From your club’s dashboard'}</span>
           <span className="text-ink2">{p.label}</span>
         </figcaption>
         <div
           role="region"
-          aria-label={`${p.label}, from the club dashboard`}
+          aria-label={`${p.label}, ${(p.from ?? 'from your club’s dashboard').replace(/^From/, 'from')}`}
           tabIndex={0}
           className="overflow-x-auto rounded-[18px] bg-white shadow-[0_24px_60px_-12px_rgba(0,0,0,0.22)] ring-1 ring-black/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand sm:rounded-[22px]"
         >

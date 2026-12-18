@@ -15,7 +15,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { SiteHeader } from '../components/site-header'
 
 for (const overPhoto of [true, false]) {
-  test(`the header is one small floating pill with only the logo, Golfers, Coaches and Get notified (overPhoto ${overPhoto})`, () => {
+  test(`the header is one small floating pill with only the logo, Golfers, Coaches, Clubs and Get notified (overPhoto ${overPhoto})`, () => {
     const html = renderToStaticMarkup(createElement(SiteHeader, { overPhoto, signupOnPage: overPhoto }))
     const nav = html.match(/<nav aria-label="Main"[^>]*>/)?.[0]
     assert.ok(nav, 'no main nav')
@@ -24,6 +24,6 @@ for (const overPhoto of [true, false]) {
     assert.doesNotMatch(html, /border-b/, 'a full-width bar edge is still there')
     const inNav = html.slice(html.indexOf('<nav aria-label="Main"'), html.indexOf('</nav>'))
     const hrefs = [...inNav.matchAll(/href="([^"]+)"/g)].map((m) => m[1])
-    assert.deepEqual(hrefs, ['/', '/golfers', '/coaches', overPhoto ? '#get-notified' : '/#get-notified'])
+    assert.deepEqual(hrefs, ['/', '/golfers', '/coaches', '/clubs', overPhoto ? '#get-notified' : '/#get-notified'])
   })
 }

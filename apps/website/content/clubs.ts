@@ -19,13 +19,14 @@ const card = (name: string, width: number, height: number, alt: string): Picture
 })
 
 /** A piece of the club dashboard: a desktop page captured at 2x in its demo mode, so its CSS size is half the file's. */
-const panel = (name: string, width: number, height: number, label: string, alt: string): Panel => ({
+const panel = (name: string, width: number, height: number, label: string, alt: string, from?: string): Panel => ({
   src: `/shots/club/dashboard/${name}`,
   alt,
   kind: 'panel',
   width,
   height,
   label,
+  ...(from ? { from } : {}),
 })
 
 /**
@@ -225,6 +226,52 @@ export const clubSections: FeatureSection[] = [
       { title: 'Book one', line: 'Tap Book to open a caddie’s page.' },
     ],
   },
+  {
+    id: 'reciprocal',
+    layout: 'paired',
+    side: 'right',
+    tone: 'blue',
+    eyebrow: 'Reciprocal play',
+    title: 'Your membership travels.',
+    body: 'When your club agrees reciprocal play with another club on ScoreCaddie, the partner shows on your club’s page with its rate. Book its tee time in the app and a pass comes with the booking.',
+    main: card(
+      'reciprocal-clubs.png',
+      1110,
+      375,
+      'Reciprocal clubs on the club page, each with its crest: Muthaiga Golf Club, KSh 2,500, 2 visits a month, 18 km away, and Sigona Golf Club, KSh 1,500, 2 visits a month, 15 km away. The rest of the list is cropped out.',
+    ),
+    panels: [
+      panel(
+        'reciprocal-terms.png',
+        1287,
+        1241,
+        'Each club sets the terms for its partners’ members here',
+        'The dashboard’s reciprocal terms for Sigona Golf Club members at Karen Country Club: KSh 2,000 for 18 holes and KSh 1,200 for 9, 2 visits a month, booking up to 7 days ahead, full members welcome, Saturdays blocked, no handicap certificate needed, visitors may bring guests, and a Save terms button.',
+        'From each club’s dashboard',
+      ),
+      panel(
+        'reciprocal-requests.png',
+        2262,
+        182,
+        'Your club approves a pass here, when it checks each one',
+        'A pass waiting for the club’s approval: Kevin Ochieng, Muthaiga Golf Club on Monday 21 December, 18 holes, KSh 2,500, full member paid until 31 March, in good standing, with Approve and Decline buttons.',
+      ),
+      panel(
+        'reciprocal-checkin.png',
+        1176,
+        741,
+        'The pro shop scans your pass or types its code here',
+        'A visitor’s pass looked up at check-in: Wilson Kiprotich from Sigona Golf Club, in good standing, full member, Handicap Index 14.2 as of 17 December, booked for Friday 18 December, 18 holes, 1 of 2 visits used this period, KSh 2,000 due at the shop, and a Check in button.',
+        'From the partner club’s dashboard',
+      ),
+    ],
+    points: [
+      { title: 'Agreed by both clubs', line: 'Both clubs accept the partnership, and each sets its own terms for the other’s members.' },
+      { title: 'Your rate and visits', line: 'The reciprocal fee, and how many visits you have left, show as you book.' },
+      { title: 'Your club’s OK', line: 'Your club issues passes straight away, or checks each one from its dashboard first.' },
+      { title: 'At the pro shop', line: 'The partner checks your pass and that you’re a member in good standing. You pay there.' },
+    ],
+  },
 ]
 
 /** Every picture on /clubs, in page order. */
@@ -240,4 +287,6 @@ export const clubSources = [
   { app: 'Tee times', dashboard: 'Tee Times' },
   { app: 'Clubhouse menu and tables', dashboard: 'Restaurant' },
   { app: 'Caddies at the club now', dashboard: 'Weekly Roster' },
+  { app: 'Reciprocal clubs', dashboard: 'Reciprocal › Partners' },
+  { app: 'Pass approvals', dashboard: 'Reciprocal › Requests' },
 ] as const

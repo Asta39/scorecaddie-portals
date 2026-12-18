@@ -40,10 +40,10 @@ test('headings never skip a level, and there is no table of contents', () => {
   assert.doesNotMatch(html, /On this page/)
 })
 
-test('the sections, in order: joining, news, competitions, tee times, the clubhouse, caddies', () => {
+test('the sections, in order: joining, news, competitions, tee times, the clubhouse, caddies, reciprocal play', () => {
   assert.deepEqual(
     clubSections.map((s) => s.id),
-    ['join', 'news', 'competitions', 'tee-times', 'clubhouse', 'caddies'],
+    ['join', 'news', 'competitions', 'tee-times', 'clubhouse', 'caddies', 'reciprocal'],
   )
   const ids = clubSections.map((s) => s.id)
   for (const id of ids) assert.equal(html.match(new RegExp(`id="${id}"`, 'g'))?.length, 1, `id="${id}" is on the page more than once`)
@@ -72,18 +72,19 @@ test('each section renders in order, named by its h2, with its eyebrow, body and
   }
 })
 
-test('every section pairs a picture from the app with 1 or 2 panels from the club’s dashboard, each labelled', () => {
+test('every section pairs a picture from the app with 1 to 3 panels from the club’s dashboard, each labelled', () => {
   for (const s of clubSections) {
     assert.equal(s.layout, 'paired', `${s.id}: not a pairing`)
     if (s.layout !== 'paired') continue
     assert.notEqual(s.main.kind, 'panel', `${s.id}: the app picture leads`)
-    assert.ok(s.panels.length >= 1 && s.panels.length <= 2, `${s.id}: ${s.panels.length} panels`)
+    assert.ok(s.panels.length >= 1 && s.panels.length <= 3, `${s.id}: ${s.panels.length} panels`)
     const at = html.indexOf(`<section aria-labelledby="${s.id}"`)
     const body = html.slice(at, html.indexOf('</section>', at))
     for (const p of s.panels) {
       assert.equal(p.kind, 'panel')
       assert.ok(p.label.trim().length > 0, `${s.id}: a panel with no label`)
       assert.ok(text(body).includes(p.label), `${s.id}: label "${p.label}" missing`)
+      assert.ok(text(body).includes(p.from ?? 'From your club’s dashboard'), `${s.id}: panel "${p.label}" not marked with the dashboard it comes from`)
       assert.match(text(body), /From your club’s dashboard/, `${s.id}: panels not marked as the dashboard`)
     }
   }
@@ -187,4 +188,24 @@ test('the footer’s Explore column, the home page’s club section and the site
   const club = home.slice(home.indexOf('<section aria-labelledby="club"'))
   assert.match(club.slice(0, club.indexOf('</section>')), /href="\/clubs"/)
   assert.ok(sitemap().some((e) => e.url.endsWith('/clubs/')))
+})
+
+test('reciprocal play: the club page’s partners over the terms, your club’s OK on a pass, and the partner’s check-in', () => {
+  const s = clubSections.find((x) => x.id === 'reciprocal')!
+  assert.equal(s.eyebrow, 'Reciprocal play')
+  assert.equal(s.layout, 'paired')
+  if (s.layout !== 'paired') return
+  assert.equal(s.main.src, '/shots/club/cards/reciprocal-clubs.png')
+  assert.deepEqual(
+    s.panels.map((p) => p.src),
+    ['/shots/club/dashboard/reciprocal-terms.png', '/shots/club/dashboard/reciprocal-requests.png', '/shots/club/dashboard/reciprocal-checkin.png'],
+  )
+  // Terms are set by each club for the other's members, and the check-in happens at the partner: only the requests are your club's own page.
+  assert.deepEqual(
+    s.panels.map((p) => p.from ?? 'From your club’s dashboard'),
+    ['From each club’s dashboard', 'From your club’s dashboard', 'From the partner club’s dashboard'],
+  )
+  const sources = clubSources.map((x) => `${x.app} / ${x.dashboard}`)
+  assert.ok(sources.includes('Reciprocal clubs / Reciprocal › Partners'), sources.join(', '))
+  assert.ok(sources.includes('Pass approvals / Reciprocal › Requests'), sources.join(', '))
 })
