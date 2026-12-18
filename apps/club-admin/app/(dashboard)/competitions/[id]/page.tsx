@@ -11,7 +11,7 @@ import {
   Printer, Save, RefreshCw, AlertTriangle, X, Camera
 } from 'lucide-react'
 import jsPDF from 'jspdf'
-import 'jspdf-autotable'
+import autoTable from 'jspdf-autotable'
 import { ScorecardScannerModal } from '../../../../components/ScorecardScannerModal'
 import { HeaderSkeleton, StatGridSkeleton, TabsSkeleton, RowsSkeleton } from '@/components/ui/page-skeletons'
 
@@ -116,8 +116,11 @@ export default function CompetitionDetailsPage() {
   const [isSavingScorecard, setIsSavingScorecard] = useState(false)
 
   useEffect(() => {
+    if (!competitionId) return
+    let channel: ReturnType<typeof supabase.channel> | null = null
+    let cancelled = false
+
     const fetchDetails = async () => {
-      if (!competitionId) return
 
       const { data: compData } = await supabase
         .from('competitions')
@@ -155,8 +158,8 @@ export default function CompetitionDetailsPage() {
         .eq('competition_id', competitionId)
 
       if (entriesData) {
-        // @ts-ignore
-        setEntries(entriesData)
+        // PostgREST types the embedded user as an array; it is one row.
+        setEntries(entriesData as unknown as Entry[])
       }
 
       const { data: slData } = await supabase
@@ -176,9 +179,10 @@ export default function CompetitionDetailsPage() {
       if (lbData) setLeaderboard(lbData)
 
       setLoading(false)
+      if (cancelled) return
 
-      // Setup Realtime Subscription for Live Scoring
-      const channel = supabase
+      // Live scoring: refetch the leaderboard when results change.
+      channel = supabase
         .channel('admin-leaderboard')
         .on(
           'postgres_changes',
@@ -199,13 +203,17 @@ export default function CompetitionDetailsPage() {
           }
         )
         .subscribe()
-
-      return () => {
-        supabase.removeChannel(channel)
-      }
     }
 
     fetchDetails()
+    // The cleanup has to be returned from the effect itself: returned from
+    // fetchDetails (an async function) React never saw it, and the channel
+    // stayed open after leaving the page.
+    return () => {
+      cancelled = true
+      if (channel) supabase.removeChannel(channel)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the client is recreated each render
   }, [competitionId])
 
   const handleUpdatePaymentStatus = async (entryId: string, newStatus: string) => {
@@ -275,8 +283,7 @@ export default function CompetitionDetailsPage() {
 
     const headers = [["Pos", "Player Name", "H.I.", "P.H.", "Status", "Gross", "Net", "Points"]]
 
-    // @ts-ignore
-    doc.autoTable({
+    autoTable(doc, {
       head: headers,
       body: tableRows,
       startY: 50,
@@ -313,8 +320,7 @@ export default function CompetitionDetailsPage() {
 
     const headers = [["Player Name", "H.I.", "Entry Status", "Payment Status"]]
 
-    // @ts-ignore
-    doc.autoTable({
+    autoTable(doc, {
       head: headers,
       body: tableRows,
       startY: 50,
@@ -353,8 +359,7 @@ export default function CompetitionDetailsPage() {
 
     const headers = [["Time", "Tee", "Group", "Player Name", "H.I.", "P.H."]]
 
-    // @ts-ignore
-    doc.autoTable({
+    autoTable(doc, {
       head: headers,
       body: tableRows,
       startY: 50,
@@ -393,8 +398,7 @@ export default function CompetitionDetailsPage() {
 
     const headers = [["Time", "Tee", "Group", "Player Name", "H.I.", "P.H."]]
 
-    // @ts-ignore
-    doc.autoTable({
+    autoTable(doc, {
       head: headers,
       body: tableRows,
       startY: 50,
@@ -531,7 +535,7 @@ export default function CompetitionDetailsPage() {
 
     // Sort function based on selected method
     const sortPlayers = (players: Entry[]) => {
-      let sorted = [...players]
+      const sorted = [...players]
       if (sortMethod === 'handicap') {
         sorted.sort((a, b) => (a.user?.handicapIndex ?? 99) - (b.user?.handicapIndex ?? 99))
       } else if (sortMethod === 'entry_date') {
