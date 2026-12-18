@@ -4,6 +4,7 @@ import { EmptyState } from '@/components/empty-state'
 import React, { useState, useRef } from 'react'
 import { Camera, X, Check, Loader2, AlertTriangle } from 'lucide-react'
 import { createClient } from '@/lib/supabase-client'
+import { courseIdFor } from '@/lib/course-id'
 
 type HoleScore = {
   hole: number
@@ -114,17 +115,18 @@ export function ScorecardScannerModal({
       // Saved the same way the app saves a certified competition card
       // (competition_providers.dart): one Round per player per competition,
       // with stable ids, so scanning a card again updates it instead of
-      // adding a second round. competitions.club_id holds the Course id.
+      // adding a second round. courseIdFor accepts a club or a course id.
       const roundId = `comp_${competitionId}_${playerId}`
       const now = new Date().toISOString()
       const scored = scanResult.holes.filter(h => h.score !== null)
       const coursePar = scanResult.holes.reduce((sum, h) => sum + (h.par ?? 4), 0)
       const gross = scanResult.gross_total ?? scored.reduce((sum, h) => sum + (h.score ?? 0), 0)
 
+      const courseId = await courseIdFor(supabase, clubId)
       const { data: course } = await supabase
         .from('Course')
         .select('name')
-        .eq('id', clubId)
+        .eq('id', courseId)
         .maybeSingle()
 
       const { error: roundError } = await supabase
@@ -132,7 +134,7 @@ export function ScorecardScannerModal({
         .upsert({
           id: roundId,
           userId: playerId,
-          courseId: clubId,
+          courseId,
           courseName: course?.name ?? clubName,
           coursePar,
           playedAt: now,

@@ -14,6 +14,7 @@ import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { ScorecardScannerModal } from '../../../../components/ScorecardScannerModal'
 import { HeaderSkeleton, StatGridSkeleton, TabsSkeleton, RowsSkeleton } from '@/components/ui/page-skeletons'
+import { courseIdFor } from '@/lib/course-id'
 
 type Competition = {
   id: string
@@ -135,7 +136,7 @@ export default function CompetitionDetailsPage() {
         const { data: holesData } = await supabase
           .from('CourseHole')
           .select('*')
-          .eq('courseId', compData.club_id)
+          .eq('courseId', await courseIdFor(supabase, compData.club_id))
           .order('holeNumber', { ascending: true })
         
         if (holesData) {
