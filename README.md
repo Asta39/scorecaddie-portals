@@ -39,9 +39,9 @@
    cd scorecaddie-portals
    ```
 
-2. **Install dependencies:**
+2. **Install dependencies** (pnpm workspace; `pnpm-lock.yaml` at the root is the only lockfile):
    ```bash
-   npm install
+   pnpm install
    ```
 
 3. **Configure Environment Variables:**
@@ -53,9 +53,9 @@
 
 4. **Run the Development Server:**
    ```bash
-   npm run dev
+   pnpm dev:club-admin    # or dev:super-admin, dev:website
    ```
-   Navigate to `http://localhost:3000` to access the Admin Portal.
+   Navigate to `http://localhost:3000` to access the portal.
 
 ---
 <div align="center">
