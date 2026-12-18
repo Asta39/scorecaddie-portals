@@ -10,7 +10,7 @@ import Papa from 'papaparse'
 import { getCurrentUser, getCurrentAdminRow } from '@/lib/current-admin'
 import { usePaged, Pager } from '@/components/ui/pager'
 import { fetchAll } from '@/lib/fetch-all'
-import { MEMBERSHIP_TYPES, MEMBERSHIP_TYPE_LABEL, formatDay, inGoodStanding, parsePaidUntil } from '@/lib/reciprocal'
+import { MEMBERSHIP_TYPES, MEMBERSHIP_TYPE_LABEL, formatDay, inGoodStanding, parseMembershipType, parsePaidUntil } from '@/lib/reciprocal'
 
 /** A CSV cell by any of its usual header spellings ("Paid until", "paid_until", "PAID UNTIL"). */
 function cell(row: Record<string, string>, ...names: string[]): string | undefined {
@@ -64,7 +64,7 @@ export default function MembersPage() {
   const [roster, setRoster] = useState<RosterMember[]>([])
   const [searchQuery, setSearchQuery] = useState('')
   const [isUploading, setIsUploading] = useState(false)
-  const [uploadStats, setUploadStats] = useState<{ success: number; failed: number; errors: UploadError[]; paidUntil: { set: number; notInApp: number; unreadable: string[] } } | null>(null)
+  const [uploadStats, setUploadStats] = useState<{ success: number; failed: number; errors: UploadError[]; paidUntil: { set: number; notInApp: number; unreadable: string[] }; membershipType: { set: number; unreadable: string[] } } | null>(null)
   const [editing, setEditing] = useState<Member | null>(null)
 
   // Modals state
@@ -150,18 +150,29 @@ export default function MembersPage() {
         let successCount = 0
         const errors: UploadError[] = []
 
-        // paid_until goes on the member's app membership (renewal_date), which
-        // the reciprocal good-standing check reads. Rows for people not in
-        // the app yet are counted and reported.
+        // Paid until and membership type go on the member's app membership
+        // (renewal_date, membership_type), which the reciprocal checks read.
+        // The roster table has no column for either, so rows for people not
+        // in the app yet are counted and reported.
         const paidUntilByEmail = new Map<string, string>()
+        const typeByEmail = new Map<string, string>()
         const unreadable: string[] = []
+        const unreadableType: string[] = []
         for (const row of rows) {
           const mail = (row['Email'] || row['email'])?.toLowerCase().trim()
+          if (!mail) continue
           const raw = cell(row, 'paid_until', 'paid until', 'paiduntil', 'renewal_date')
-          if (!mail || raw == null || raw.trim() === '') continue
-          const parsed = parsePaidUntil(raw)
-          if (parsed) paidUntilByEmail.set(mail, parsed)
-          else unreadable.push(`${mail}: “${raw}”`)
+          if (raw != null && raw.trim() !== '') {
+            const parsed = parsePaidUntil(raw)
+            if (parsed) paidUntilByEmail.set(mail, parsed)
+            else unreadable.push(`${mail}: “${raw}”`)
+          }
+          const rawType = cell(row, 'membership_type', 'membership type', 'membershiptype', 'member type', 'type')
+          if (rawType != null && rawType.trim() !== '') {
+            const parsed = parseMembershipType(rawType)
+            if (parsed) typeByEmail.set(mail, parsed)
+            else unreadableType.push(`${mail}: “${rawType}”`)
+          }
         }
 
         const toInsert = rows.map((row) => {
@@ -203,28 +214,42 @@ export default function MembersPage() {
           }
         }
 
-        let paidSet = 0
-        let notInApp = 0
-        if (paidUntilByEmail.size > 0) {
-          const membershipByEmail = new Map(
-            members.filter(m => m.user_profiles?.email).map(m => [m.user_profiles!.email.toLowerCase(), m]),
-          )
-          const idsByDate = new Map<string, string[]>()
-          for (const [mail, date] of paidUntilByEmail) {
+        // One update per distinct value, so a 600-member roster is a handful
+        // of requests, not 600.
+        const membershipByEmail = new Map(
+          members.filter(m => m.user_profiles?.email).map(m => [m.user_profiles!.email.toLowerCase(), m]),
+        )
+        const notInAppEmails = new Set<string>()
+        const applyToMembers = async (
+          byEmail: Map<string, string>,
+          column: 'renewal_date' | 'membership_type',
+          describe: (value: string, count: number) => string,
+        ) => {
+          const idsByValue = new Map<string, string[]>()
+          for (const [mail, value] of byEmail) {
             const m = membershipByEmail.get(mail)
-            if (!m) { notInApp++; continue }
-            idsByDate.set(date, [...(idsByDate.get(date) ?? []), m.id])
+            if (!m) { notInAppEmails.add(mail); continue }
+            idsByValue.set(value, [...(idsByValue.get(value) ?? []), m.id])
           }
-          for (const [date, ids] of idsByDate) {
-            const { error } = await supabase.from('player_club_memberships').update({ renewal_date: date }).in('id', ids)
-            if (error) errors.push({ email: `${ids.length} member${ids.length === 1 ? '' : 's'} paid until ${date}`, error: error.message })
-            else paidSet += ids.length
+          let set = 0
+          for (const [value, ids] of idsByValue) {
+            const { error } = await supabase.from('player_club_memberships').update({ [column]: value }).in('id', ids)
+            if (error) errors.push({ email: describe(value, ids.length), error: error.message })
+            else set += ids.length
           }
+          return set
         }
+        const plural = (n: number) => `${n} member${n === 1 ? '' : 's'}`
+        const paidSet = await applyToMembers(paidUntilByEmail, 'renewal_date', (d, n) => `${plural(n)} paid until ${d}`)
+        const typeSet = await applyToMembers(typeByEmail, 'membership_type', (t, n) => `${plural(n)} set to ${MEMBERSHIP_TYPE_LABEL[t] ?? t}`)
 
-        setUploadStats({ success: successCount, failed: errors.length, errors, paidUntil: { set: paidSet, notInApp, unreadable } })
+        setUploadStats({
+          success: successCount, failed: errors.length, errors,
+          paidUntil: { set: paidSet, notInApp: notInAppEmails.size, unreadable },
+          membershipType: { set: typeSet, unreadable: unreadableType },
+        })
         setIsUploading(false)
-        if (paidSet > 0) fetchAppMembers(clubId)
+        if (paidSet > 0 || typeSet > 0) fetchAppMembers(clubId)
         fetchRoster(clubId)
         if (event.target) event.target.value = ''
       },
@@ -275,7 +300,7 @@ export default function MembersPage() {
   }
 
   const downloadDemoCSV = () => {
-    const csvContent = "data:text/csv;charset=utf-8,Name,Email,Member ID,Handicap,Paid Until\nJohn Doe,john@example.com,M-1234,12.5,2027-03-31\nJane Smith,jane@example.com,M-5678,8.2,31/03/2027"
+    const csvContent = "data:text/csv;charset=utf-8,Name,Email,Member ID,Handicap,Membership Type,Paid Until\nJohn Doe,john@example.com,M-1234,12.5,Full,2027-03-31\nJane Smith,jane@example.com,M-5678,8.2,Junior,31/03/2027"
     const encodedUri = encodeURI(csvContent)
     const link = document.createElement("a")
     link.setAttribute("href", encodedUri)
@@ -435,12 +460,14 @@ export default function MembersPage() {
                       ? `${uploadStats.failed} row${uploadStats.failed === 1 ? '' : 's'} skipped. Fix ${uploadStats.failed === 1 ? 'it' : 'them'} in the file and import it again.`
                       : 'Every row went in.'}
                   </p>
-                  {(uploadStats.paidUntil.set > 0 || uploadStats.paidUntil.notInApp > 0 || uploadStats.paidUntil.unreadable.length > 0) && (
+                  {(uploadStats.paidUntil.set > 0 || uploadStats.membershipType.set > 0 || uploadStats.paidUntil.notInApp > 0 || uploadStats.paidUntil.unreadable.length > 0 || uploadStats.membershipType.unreadable.length > 0) && (
                     <p className="text-sm text-muted-foreground">
                       {[
                         uploadStats.paidUntil.set > 0 && `Paid until set for ${uploadStats.paidUntil.set} app member${uploadStats.paidUntil.set === 1 ? '' : 's'}.`,
+                        uploadStats.membershipType.set > 0 && `Membership type set for ${uploadStats.membershipType.set} app member${uploadStats.membershipType.set === 1 ? '' : 's'}.`,
                         uploadStats.paidUntil.notInApp > 0 && `${uploadStats.paidUntil.notInApp} ${uploadStats.paidUntil.notInApp === 1 ? 'isn’t' : 'aren’t'} in the app yet; import again after they join.`,
                         uploadStats.paidUntil.unreadable.length > 0 && `Couldn’t read the date for ${uploadStats.paidUntil.unreadable.join(', ')}. Use 2027-03-31 or 31/03/2027.`,
+                        uploadStats.membershipType.unreadable.length > 0 && `Didn’t recognise the membership type for ${uploadStats.membershipType.unreadable.join(', ')}. Use Full, Social, Junior, Guest or Honorary.`,
                       ].filter(Boolean).join(' ')}
                     </p>
                   )}

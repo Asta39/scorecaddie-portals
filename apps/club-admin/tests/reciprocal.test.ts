@@ -4,7 +4,7 @@ import { createDemoClient } from '../lib/demo/client'
 import { buildDemoDb, DEMO_CLUB } from '../lib/demo/fixtures'
 import { DEMO_PASS_CODE } from '../lib/demo/reciprocal'
 import {
-  kmBetween, lastMonths, parsePaidUntil, parsePassInput, reportCsv, totalsByPartner, inGoodStanding, describeWeekdays,
+  kmBetween, lastMonths, parseMembershipType, parsePaidUntil, parsePassInput, reportCsv, totalsByPartner, inGoodStanding, describeWeekdays,
 } from '../lib/reciprocal'
 
 // The demo's own clock is the real one (the fake rpcs check "today"), so
@@ -22,6 +22,15 @@ test('parsePassInput takes a code, a QR url or a bare token', () => {
   assert.equal(parsePassInput('SGNO42'), null)
   assert.equal(parsePassInput('ABC'), null)
   assert.equal(parsePassInput(''), null)
+})
+
+test('parseMembershipType reads the five types and the names clubs use for them', () => {
+  for (const [raw, want] of [
+    ['full', 'full'], ['Full', 'full'], ['FULL MEMBER', 'full'], ['Ordinary', 'full'], ['Playing member', 'full'],
+    ['social', 'social'], ['Non-playing', 'social'], ['non_playing membership', 'social'],
+    ['Junior', 'junior'], [' guest ', 'guest'], ['Honorary', 'honorary'], ['Honourary member', 'honorary'],
+  ] as const) assert.equal(parseMembershipType(raw), want, raw)
+  for (const raw of ['', '   ', null, undefined, 'Platinum', 'corporate', 'full-ish']) assert.equal(parseMembershipType(raw), null, String(raw))
 })
 
 test('parsePaidUntil reads ISO and day-first dates and rejects the rest', () => {

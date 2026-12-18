@@ -296,6 +296,28 @@ export function parsePaidUntil(raw: unknown): string | null {
   return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
 }
 
+/**
+ * A roster CSV's membership type cell as a membership_type value. Takes the
+ * five types in any case, with or without "member" or "membership" after
+ * them, plus the names Kenyan clubs commonly use for them: Ordinary or
+ * Playing for full, Non-playing for social, and the British Honourary.
+ * Null for empty or unrecognised cells.
+ */
+export function parseMembershipType(raw: unknown): (typeof MEMBERSHIP_TYPES)[number] | null {
+  if (raw == null) return null
+  const s = String(raw).trim().toLowerCase()
+    .replace(/[\s_-]+/g, ' ')
+    .replace(/\s+(member|members|membership)$/, '')
+  if (!s) return null
+  const synonyms: Record<string, (typeof MEMBERSHIP_TYPES)[number]> = {
+    ordinary: 'full', playing: 'full', 'full playing': 'full',
+    'non playing': 'social', nonplaying: 'social',
+    honourary: 'honorary',
+  }
+  if ((MEMBERSHIP_TYPES as readonly string[]).includes(s)) return s as (typeof MEMBERSHIP_TYPES)[number]
+  return synonyms[s] ?? null
+}
+
 /** Good standing as reciprocal_good_standing defines it. */
 export function inGoodStanding(m: { status: string; renewal_date: string | null }, today: string = todayYmd()): boolean {
   return m.status === 'active' && (m.renewal_date == null || m.renewal_date >= today)
