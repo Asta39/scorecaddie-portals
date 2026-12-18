@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Camera, CameraOff, CircleAlert, CircleCheck, QrCode, ScanLine } from 'lucide-react'
 import { createClient } from '@/lib/supabase-client'
-import { toast } from '@/components/mascot-toast'
+import { toast } from '@/components/toast'
 import {
   MEMBERSHIP_TYPE_LABEL, PROBLEM_TITLE, formatDay, formatKes, parsePassInput, problemMessage, todayYmd,
   type PassPreview, type PassProblem, type Visit,

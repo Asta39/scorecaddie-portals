@@ -1,6 +1,6 @@
 'use client'
 
-import { MascotState } from '@/components/mascot'
+import { EmptyState } from '@/components/empty-state'
 import { useState, useEffect, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase-client'
@@ -332,7 +332,7 @@ export default function RosterPage() {
               {filteredCaddies.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="p-0">
-                    <MascotState title="No caddies found" />
+                    <EmptyState title="No caddies found" />
                   </td>
                 </tr>
               ) : (

@@ -1,7 +1,7 @@
 'use client'
 
-import { MascotState } from '@/components/mascot'
-import { toast } from '@/components/mascot-toast'
+import { EmptyState } from '@/components/empty-state'
+import { toast } from '@/components/toast'
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase-client'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -192,7 +192,7 @@ export default function NewsFeedPage() {
       <div className="space-y-4">
         {posts.length === 0 ? (
           <div className="card">
-            <MascotState title="No posts yet">Publish an announcement and members see it in the app.</MascotState>
+            <EmptyState title="No posts yet">Publish an announcement and members see it in the app.</EmptyState>
           </div>
         ) : (
           posts.map(post => (

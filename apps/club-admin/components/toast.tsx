@@ -1,8 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { X } from 'lucide-react'
-import { ClubMascot } from '@/components/mascot'
+import { AlertCircle, CheckCircle2, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 type Toast = { id: number; kind: 'success' | 'error'; title: string; body?: string }
@@ -16,15 +15,14 @@ function push(kind: Toast['kind'], title: string, body?: string) {
 }
 
 /**
- * Save and error messages, told by the club's mascot: happy when something
- * saved, asleep when it didn't. Replaces the browser's alert().
+ * Save and error messages in the bottom corner. Replaces the browser's alert().
  */
 export const toast = {
   success: (title: string, body?: string) => push('success', title, body),
   error: (title: string, body?: string) => push('error', title, body),
 }
 
-export function MascotToaster() {
+export function Toaster() {
   const [items, setItems] = useState<Toast[]>([])
 
   useEffect(() => {
@@ -43,11 +41,13 @@ export function MascotToaster() {
           key={t.id}
           role={t.kind === 'error' ? 'alert' : 'status'}
           className={cn(
-            'pointer-events-auto flex items-center gap-3 rounded-xl border bg-card p-2 pr-3 shadow-lg animate-in fade-in slide-in-from-bottom-2',
+            'pointer-events-auto flex items-center gap-3 rounded-xl border bg-card p-3 shadow-lg animate-in fade-in slide-in-from-bottom-2',
             t.kind === 'error' ? 'border-destructive/40' : 'border-emerald-500/30',
           )}
         >
-          <ClubMascot mood={t.kind === 'error' ? 'sleep' : 'work'} size={44} />
+          {t.kind === 'error'
+            ? <AlertCircle aria-hidden className="size-5 shrink-0 text-destructive" />
+            : <CheckCircle2 aria-hidden className="size-5 shrink-0 text-emerald-600" />}
           <div className="min-w-0 flex-1 text-sm">
             <p className="font-semibold text-foreground">{t.title}</p>
             {t.body && <p className="text-muted-foreground break-words">{t.body}</p>}

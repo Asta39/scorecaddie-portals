@@ -3,9 +3,8 @@
 import { useState, useRef, useEffect } from 'react'
 import { Plus, X, ChevronDown, Search, Check } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import MascotPicker from '@/components/clubs/MascotPicker'
 
-export default function AddClubButton({ courses = [], takenMascots = [] }: { courses?: any[]; takenMascots?: string[] }) {
+export default function AddClubButton({ courses = [] }: { courses?: any[] }) {
   const [open, setOpen] = useState(false)
 
   // The sidebar's "Add Club" quick action links to /clubs?new=1.
@@ -27,7 +26,7 @@ export default function AddClubButton({ courses = [], takenMascots = [] }: { cou
 
   const [form, setForm] = useState({
     location: '', region: '', contact_name: '', contact_phone: '',
-    course_id: '', name: '', mascot: '',
+    course_id: '', name: '',
   })
 
   const selectedCourse = courses.find(c => c.id === form.course_id)
@@ -78,13 +77,13 @@ export default function AddClubButton({ courses = [], takenMascots = [] }: { cou
     }
 
     setOpen(false)
-    setForm({ location: '', region: '', contact_name: '', contact_phone: '', course_id: '', name: '', mascot: '' })
+    setForm({ location: '', region: '', contact_name: '', contact_phone: '', course_id: '', name: '' })
     router.refresh()
   }
 
   const handleClose = () => {
     setOpen(false)
-    setForm({ location: '', region: '', contact_name: '', contact_phone: '', course_id: '', name: '', mascot: '' })
+    setForm({ location: '', region: '', contact_name: '', contact_phone: '', course_id: '', name: '' })
     setError('')
     setSearch('')
     setDropdownOpen(false)
@@ -225,8 +224,6 @@ export default function AddClubButton({ courses = [], takenMascots = [] }: { cou
                 <input className="input" placeholder="+254 7XX XXX XXX"
                   value={form.contact_phone} onChange={e => setForm(f => ({ ...f, contact_phone: e.target.value }))} />
               </div>
-
-              <MascotPicker value={form.mascot} onChange={mascot => setForm(f => ({ ...f, mascot }))} taken={takenMascots} />
 
               {error && (
                 <div className="text-sm text-red-600 bg-red-50 p-3 rounded-lg border border-red-100">{error}</div>

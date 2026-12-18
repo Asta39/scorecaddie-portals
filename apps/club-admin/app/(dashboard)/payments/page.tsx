@@ -1,6 +1,6 @@
 'use client'
 
-import { MascotState } from '@/components/mascot'
+import { EmptyState } from '@/components/empty-state'
 import { useState, useEffect, useMemo } from 'react'
 import { createClient } from '@/lib/supabase-client'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
@@ -267,7 +267,7 @@ export default function PaymentsPage() {
 
               {activeBatches.length === 0 ? (
                 <div className="card">
-                  <MascotState title="No active subscriptions">Caddies show up here once their monthly fee is paid.</MascotState>
+                  <EmptyState title="No active subscriptions">Caddies show up here once their monthly fee is paid.</EmptyState>
                 </div>
               ) : (
                 <div className="space-y-4">

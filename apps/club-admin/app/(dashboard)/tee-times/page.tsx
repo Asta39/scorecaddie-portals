@@ -1,7 +1,7 @@
 'use client'
-import { ClubMascot, MascotState } from '@/components/mascot'
+import { EmptyState } from '@/components/empty-state'
 import { FeatureTip } from '@/components/feature-tip'
-import { toast } from '@/components/mascot-toast'
+import { toast } from '@/components/toast'
 
 import React, { useState, useEffect, Fragment } from 'react'
 import { createClient } from '@/lib/supabase-client'
@@ -431,12 +431,10 @@ export default function TeeTimesPage() {
           {!loading && timeSlots.length > 0 && (
             timeSlots.every(s => s.remaining_capacity === 0) ? (
               <div className="card flex items-center gap-3 px-4 py-3 mb-4">
-                <ClubMascot mood="work" size={44} hop />
                 <p className="font-semibold text-foreground">Fully booked. Every slot is taken.</p>
               </div>
             ) : bookings.length === 0 ? (
               <div className="card flex items-center gap-3 px-4 py-3 mb-4">
-                <ClubMascot mood="sleep" size={44} />
                 <p className="text-sm text-muted-foreground"><span className="font-semibold text-foreground">No bookings yet for this day.</span> Members book from the app.</p>
               </div>
             ) : null
@@ -446,7 +444,7 @@ export default function TeeTimesPage() {
           ) : sheetView === 'grid' ? (
             <div className="space-y-2">
               {timeSlots.length === 0 && (
-                <MascotState title="No tee times set up">Add the first and last tee time under Settings &amp; Configuration.</MascotState>
+                <EmptyState title="No tee times set up">Add the first and last tee time under Settings &amp; Configuration.</EmptyState>
               )}
               {timeSlots.map((slot, index) => {
                 const players = bookings
@@ -601,7 +599,7 @@ export default function TeeTimesPage() {
                   {timeSlots.length === 0 && (
                     <tr>
                       <td colSpan={4} className="p-0">
-                        <MascotState title="No tee times set up">Add the first and last tee time under Settings &amp; Configuration.</MascotState>
+                        <EmptyState title="No tee times set up">Add the first and last tee time under Settings &amp; Configuration.</EmptyState>
                       </td>
                     </tr>
                   )}

@@ -3,8 +3,8 @@
 import { useState } from 'react'
 import { Save } from 'lucide-react'
 import { createClient } from '@/lib/supabase-client'
-import { toast } from '@/components/mascot-toast'
-import { MascotState } from '@/components/mascot'
+import { toast } from '@/components/toast'
+import { EmptyState } from '@/components/empty-state'
 import {
   CERTIFICATE_LABEL, MEMBERSHIP_TYPES, MEMBERSHIP_TYPE_LABEL, WEEKDAYS, describeWeekdays, formatKes, partnerOf,
   type Agreement, type CertificateRule, type HostTermsInput, type Terms,
@@ -23,7 +23,7 @@ export function TermsTab({ data, reload, selected, onSelect }: {
   if (open.length === 0) {
     return (
       <div className="card">
-        <MascotState title="No agreements yet">Terms appear here once you propose an agreement or accept one on the Partners tab.</MascotState>
+        <EmptyState title="No agreements yet">Terms appear here once you propose an agreement or accept one on the Partners tab.</EmptyState>
       </div>
     )
   }

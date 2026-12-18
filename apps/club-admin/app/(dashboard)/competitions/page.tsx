@@ -1,5 +1,5 @@
 'use client'
-import { MascotState } from '@/components/mascot'
+import { EmptyState } from '@/components/empty-state'
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
@@ -167,11 +167,11 @@ export default function CompetitionsPage() {
               {filteredCompetitions.length === 0 ? (
                 <tr>
                   <td colSpan={activeTab === 'template' ? 5 : 6} className="p-0">
-                    <MascotState title={`No ${activeTab === 'template' ? 'templates' : 'competitions'} found`}>
+                    <EmptyState title={`No ${activeTab === 'template' ? 'templates' : 'competitions'} found`}>
                       {activeTab === 'template'
                         ? 'Create a template for a competition that repeats, like the monthly medal.'
                         : 'Try a different search, or create a competition.'}
-                    </MascotState>
+                    </EmptyState>
                   </td>
                 </tr>
               ) : filteredCompetitions.map(c => {

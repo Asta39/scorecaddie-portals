@@ -1,6 +1,6 @@
 'use client'
-import { ClubMascot, MascotState } from '@/components/mascot'
-import { toast } from '@/components/mascot-toast'
+import { EmptyState } from '@/components/empty-state'
+import { toast } from '@/components/toast'
 
 import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
@@ -878,7 +878,7 @@ export default function CompetitionDetailsPage() {
                 {entries.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="p-0">
-                      <MascotState title="No entries yet">Players enter from the Competitions tab in the app.</MascotState>
+                      <EmptyState title="No entries yet">Players enter from the Competitions tab in the app.</EmptyState>
                     </td>
                   </tr>
                 ) : entries.map(entry => (
@@ -1258,7 +1258,7 @@ export default function CompetitionDetailsPage() {
 
           {startList.length === 0 && generatedGroups.length === 0 && !saveSuccess && (
             <div className="card">
-              <MascotState title="No starting sheet yet">Use the generator above to create and publish one.</MascotState>
+              <EmptyState title="No starting sheet yet">Use the generator above to create and publish one.</EmptyState>
             </div>
           )}
         </div>
@@ -1269,7 +1269,6 @@ export default function CompetitionDetailsPage() {
         <div className="card p-6 space-y-6">
           <div className="flex items-center justify-between border-b border-border pb-4">
             <h2 className="text-lg font-semibold flex items-center gap-3 text-foreground">
-              <ClubMascot mood={leaderboard.length > 0 ? 'work' : 'idle'} size={44} />
               Live Leaderboard
             </h2>
             <button
@@ -1298,7 +1297,7 @@ export default function CompetitionDetailsPage() {
                 {leaderboard.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="p-0">
-                      <MascotState title="No scores yet">Scores appear here live as players finish holes.</MascotState>
+                      <EmptyState title="No scores yet">Scores appear here live as players finish holes.</EmptyState>
                     </td>
                   </tr>
                 ) : leaderboard.map((lb, i) => (

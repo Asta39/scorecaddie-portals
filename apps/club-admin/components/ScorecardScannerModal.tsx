@@ -1,5 +1,5 @@
 'use client'
-import { MascotState } from '@/components/mascot'
+import { EmptyState } from '@/components/empty-state'
 
 import React, { useState, useRef } from 'react'
 import { Camera, X, Check, Loader2, AlertTriangle } from 'lucide-react'
@@ -214,9 +214,9 @@ export function ScorecardScannerModal({
           )}
 
           {isScanning && (
-            <MascotState mood="work" title="Reading your scorecard…">
+            <EmptyState busy title="Reading your scorecard…">
               Finding each hole&apos;s par, stroke index and yardage. This takes a few seconds.
-            </MascotState>
+            </EmptyState>
           )}
 
           {scanResult && !isScanning && (

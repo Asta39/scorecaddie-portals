@@ -1,10 +1,10 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { Check, X } from 'lucide-react'
+import { Check, X, CheckCircle2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase-client'
-import { toast } from '@/components/mascot-toast'
-import { MascotState } from '@/components/mascot'
+import { toast } from '@/components/toast'
+import { EmptyState } from '@/components/empty-state'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { MEMBERSHIP_TYPE_LABEL, formatDay, formatKes, inGoodStanding, todayYmd, type Pass } from '@/lib/reciprocal'
 import { rpcErrorText, type ReciprocalData } from './data'
@@ -80,9 +80,9 @@ export function RequestsTab({ data, onChanged }: { data: ReciprocalData; onChang
         <SectionTitle count={pending.length}>Waiting for your approval</SectionTitle>
         <div className="card">
           {pending.length === 0 ? (
-            <MascotState mood="work" title="Nothing to approve">
+            <EmptyState icon={CheckCircle2} title="Nothing to approve">
               When a member asks for a pass at a club where you approve each one, it appears here and in the bell.
-            </MascotState>
+            </EmptyState>
           ) : (
             <div className="divide-y">
               {pending.map(p => {

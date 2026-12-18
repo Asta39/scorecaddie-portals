@@ -1,7 +1,7 @@
 'use client'
 
-import { ClubMascot, MascotState } from '@/components/mascot'
-import { toast } from '@/components/mascot-toast'
+import { EmptyState } from '@/components/empty-state'
+import { toast } from '@/components/toast'
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase-client'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
@@ -420,7 +420,6 @@ export default function MembersPage() {
           {uploadStats && (
             <div className="card mb-6 p-4">
               <div className="flex items-center gap-4">
-                <ClubMascot mood={uploadStats.failed > 0 ? 'idle' : 'work'} size={60} hop={uploadStats.failed === 0} />
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-foreground">
                     Imported {uploadStats.success} member{uploadStats.success === 1 ? '' : 's'}.
@@ -513,7 +512,7 @@ export default function MembersPage() {
                   </thead>
                   <tbody>
                     {rosterPlayers.length === 0 ? (
-                      <tr><td colSpan={6} className="p-0"><MascotState title="No players on the roster">Import your members with a CSV, or add them one by one.</MascotState></td></tr>
+                      <tr><td colSpan={6} className="p-0"><EmptyState title="No players on the roster">Import your members with a CSV, or add them one by one.</EmptyState></td></tr>
                     ) : (
                       playersPage.pageItems.map(m => (
                         <tr key={m.id}>
@@ -634,7 +633,7 @@ export default function MembersPage() {
                     {activeMembers.length === 0 ? (
                       <tr>
                         <td colSpan={8} className="p-0">
-                          <MascotState title="No active members found">Members appear here once they sign in to the app.</MascotState>
+                          <EmptyState title="No active members found">Members appear here once they sign in to the app.</EmptyState>
                         </td>
                       </tr>
                     ) : (

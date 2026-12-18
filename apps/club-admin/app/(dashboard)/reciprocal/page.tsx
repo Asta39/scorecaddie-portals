@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { MascotState } from '@/components/mascot'
+import { EmptyState } from '@/components/empty-state'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { useReciprocal } from '@/components/reciprocal/data'
 import { PartnersTab } from '@/components/reciprocal/partners-tab'
@@ -85,13 +85,13 @@ function ReciprocalView() {
         <TableSkeleton />
       ) : state.status === 'missing' ? (
         <div className="card">
-          <MascotState title="Reciprocal play isn’t switched on yet">
+          <EmptyState title="Reciprocal play isn’t switched on yet">
             The reciprocal tables aren’t in this database yet. They arrive with the next ScoreCaddie update.
-          </MascotState>
+          </EmptyState>
         </div>
       ) : state.status === 'error' ? (
         <div className="card">
-          <MascotState title="Couldn’t load reciprocal play">{state.message}</MascotState>
+          <EmptyState title="Couldn’t load reciprocal play">{state.message}</EmptyState>
         </div>
       ) : tab === 'partners' ? (
         <PartnersTab data={state.data} reload={reload} onEditTerms={id => go('terms', id)} />

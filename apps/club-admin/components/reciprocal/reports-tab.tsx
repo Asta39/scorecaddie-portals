@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { FileDown } from 'lucide-react'
 import { createClient } from '@/lib/supabase-client'
-import { toast } from '@/components/mascot-toast'
-import { MascotState } from '@/components/mascot'
+import { toast } from '@/components/toast'
+import { EmptyState } from '@/components/empty-state'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { formatKes, lastMonths, reportCsv, totalsByPartner, type MonthlyReportRow, type ReportRow } from '@/lib/reciprocal'
 import type { ReciprocalData } from './data'
@@ -80,7 +80,7 @@ export function ReportsTab({ data }: { data: ReciprocalData }) {
         <TableSkeleton />
       ) : totals.every(t => !t.visits_in && !t.visits_out) ? (
         <div className="card">
-          <MascotState title="No reciprocal visits in this period">Visits show here once visitors are checked in, or your members are checked in at a partner club.</MascotState>
+          <EmptyState title="No reciprocal visits in this period">Visits show here once visitors are checked in, or your members are checked in at a partner club.</EmptyState>
         </div>
       ) : (
         <>

@@ -1,6 +1,6 @@
 'use client'
 
-import { ClubMascot, MascotState } from '@/components/mascot'
+import { EmptyState } from '@/components/empty-state'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
@@ -451,7 +451,7 @@ export default function CaddiesPage() {
               {filteredCaddies.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="p-0">
-                    <MascotState title="No caddies found">Try a different search, or register a caddie.</MascotState>
+                    <EmptyState title="No caddies found">Try a different search, or register a caddie.</EmptyState>
                   </td>
                 </tr>
               ) : caddiesPage.pageItems.map(c => {
@@ -465,9 +465,9 @@ export default function CaddiesPage() {
                             className="w-10 h-10 rounded-full object-cover"
                             style={{ border: '1px solid var(--color-light)' }} />
                         ) : (
-                          <div className="w-10 h-10 rounded-full flex items-center justify-center overflow-hidden"
+                          <div className="w-10 h-10 rounded-full flex items-center justify-center overflow-hidden text-sm font-bold text-primary"
                             style={{ background: 'var(--color-lighter)' }}>
-                            <ClubMascot mood={isPaid ? 'idle' : 'sleep'} size={38} />
+                            {c.name.charAt(0).toUpperCase()}
                           </div>
                         )}
                         <div className="flex flex-col">

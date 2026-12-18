@@ -1,7 +1,7 @@
 'use client'
 
-import { MascotState } from '@/components/mascot'
-import { toast } from '@/components/mascot-toast'
+import { EmptyState } from '@/components/empty-state'
+import { toast } from '@/components/toast'
 import React, { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase-client'
 import { MapPin, UtensilsCrossed, Grid3x3, Plus, Trash2, Pencil, X, Check, FileText, Upload, CalendarCheck } from 'lucide-react'
@@ -379,7 +379,7 @@ function LocationsTab({ clubId, locations, onChange }: { clubId: string, locatio
           </div>
         ))}
         {locations.length === 0 && (
-          <MascotState title="No locations yet">Add your first one above, like the Terrace or the Sports Bar.</MascotState>
+          <EmptyState title="No locations yet">Add your first one above, like the Terrace or the Sports Bar.</EmptyState>
         )}
       </div>
     </div>
@@ -498,7 +498,7 @@ function TablesTab({ locations, tables, onChange }: { locations: Location[], tab
           </div>
         ))}
         {tablesForLocation.length === 0 && (
-          <MascotState className="col-span-full" title="No tables here yet">Add a table and its seats so members can book it.</MascotState>
+          <EmptyState className="col-span-full" title="No tables here yet">Add a table and its seats so members can book it.</EmptyState>
         )}
       </div>
     </div>
@@ -622,7 +622,7 @@ function MenuTab({ clubId, menu, onChange, menuDocs, onDocsChange }: {
           </div>
         ))}
         {menuDocs.length === 0 && (
-          <MascotState size={64} title="No menus uploaded yet" />
+          <EmptyState title="No menus uploaded yet" />
         )}
       </div>
     </div>
@@ -700,7 +700,7 @@ function MenuTab({ clubId, menu, onChange, menuDocs, onDocsChange }: {
           )
         })}
         {menu.length === 0 && (
-          <MascotState title="No dishes yet">Add your first one above.</MascotState>
+          <EmptyState title="No dishes yet">Add your first one above.</EmptyState>
         )}
       </div>
     </div>

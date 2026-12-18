@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Check, Handshake, MapPin, Pause, Play, Plus, Search, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase-client'
-import { toast } from '@/components/mascot-toast'
-import { MascotState } from '@/components/mascot'
+import { toast } from '@/components/toast'
+import { EmptyState } from '@/components/empty-state'
 import { formatDay, formatKm, todayYmd, kmBetween, partnerOf, summariseTerms, type Agreement, type PartnerClub } from '@/lib/reciprocal'
 import { partnerName, rpcErrorText, termsFor, type ReciprocalData } from './data'
 import { AgreementBadge, Initials, Modal, SectionTitle } from './ui'
@@ -96,7 +96,7 @@ export function PartnersTab({ data, reload, onEditTerms }: { data: ReciprocalDat
         <SectionTitle count={partners.length}>Partner clubs</SectionTitle>
         <div className="card">
           {partners.length === 0 ? (
-            <MascotState title="No partner clubs yet">Propose an agreement to a club your members visit, or accept one sent to you.</MascotState>
+            <EmptyState title="No partner clubs yet">Propose an agreement to a club your members visit, or accept one sent to you.</EmptyState>
           ) : (
             <div className="table-responsive-wrapper">
               <table className="data-table">

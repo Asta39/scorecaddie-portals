@@ -116,7 +116,6 @@ export function addReciprocalDemo(db: DemoDb, now: Date, home: { id: string; cou
     region: c.location.split(', ').pop(),
     course_id: `demo-course-${c.id.replace('demo-club-', '')}`,
     brand_color: c.brand,
-    mascot: null,
     created_at: '2025-03-01T08:00:00.000Z',
   })))
   const karenCourse = db.Course.find(c => c.id === home.course_id)

@@ -1,7 +1,7 @@
 'use client'
-import { ClubMascot, MascotState } from '@/components/mascot'
+import { EmptyState } from '@/components/empty-state'
 import { FeatureTip } from '@/components/feature-tip'
-import { toast } from '@/components/mascot-toast'
+import { toast } from '@/components/toast'
 
 import React, { useState, useEffect, useCallback, Fragment } from 'react'
 import { createClient } from '@/lib/supabase-client'
@@ -283,7 +283,6 @@ export default function ScorecardPage() {
 
       {!dataVerified && (
         <div className="card p-4 mb-6 flex items-center gap-4 border-l-4 border-amber-400">
-          <ClubMascot mood="idle" size={60} />
           <div className="text-sm">
             <span className="font-semibold">This card isn&apos;t checked yet.</span>{' '}
             The scorecard players see was filled in from public sources, and the stroke
@@ -317,7 +316,7 @@ export default function ScorecardPage() {
         </div>
 
         {tees.length === 0 ? (
-          <MascotState title="No tees yet">Add a tee to start entering the card.</MascotState>
+          <EmptyState title="No tees yet">Add a tee to start entering the card.</EmptyState>
         ) : (
           <div className="space-y-2">
             {tees.map((t, i) => (

@@ -165,7 +165,6 @@ export function buildDemoDb(now: Date = new Date()): DemoDb {
     contact_phone: '+254 700 000 000',
     course_id: courseId,
     brand_color: '#2e7d32',
-    mascot: 'lion',
     caddies_about: `Caddies at ${DEMO_CLUB.name} carry your bag, clean your clubs, read greens and keep you on pace. Book through the caddie master or call your caddie.`,
     created_at: '2025-01-06T08:00:00.000Z',
   }]
