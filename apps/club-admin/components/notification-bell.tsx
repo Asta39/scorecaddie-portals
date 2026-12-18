@@ -25,22 +25,22 @@ export function NotificationBell() {
   const [clubId, setClubId] = useState<string | null>(null)
   
   useEffect(() => {
-    loadData()
-  }, [])
+    let channel: ReturnType<typeof supabase.channel> | null = null
+    let cancelled = false
 
-  const loadData = async () => {
-    try {
-      const user = await getCurrentUser()
-      if (!user) return
+    const loadData = async () => {
+      try {
+        const user = await getCurrentUser()
+        if (!user) return
 
-      const { data: admin } = await getCurrentAdminRow()
-      
-      if (admin && admin.club_id) {
+        const { data: admin } = await getCurrentAdminRow()
+        if (cancelled || !admin?.club_id) return
+
         setClubId(admin.club_id)
         fetchNotifications(admin.club_id)
-        
-        // Subscribe to real-time notifications
-        supabase
+
+        // New notifications arrive live.
+        channel = supabase
           .channel('admin_notifications_changes')
           .on(
             'postgres_changes',
@@ -50,11 +50,19 @@ export function NotificationBell() {
             }
           )
           .subscribe()
+      } catch (err) {
+        console.error(err)
       }
-    } catch (err) {
-      console.error(err)
     }
-  }
+
+    loadData()
+    // Close the channel on unmount; before, every mount opened another one.
+    return () => {
+      cancelled = true
+      if (channel) supabase.removeChannel(channel)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the client is recreated each render
+  }, [])
 
   const fetchNotifications = async (cId: string) => {
     const { data } = await supabase
