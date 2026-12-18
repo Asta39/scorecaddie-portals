@@ -3,8 +3,14 @@
 import { useState, useEffect } from 'react'
 import { Download, X } from 'lucide-react'
 
+/** Chromium's install prompt event; not in the DOM typings. */
+type BeforeInstallPromptEvent = Event & {
+  prompt: () => Promise<void>
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
+}
+
 export function InstallPrompt() {
-  const [deferredPrompt, setDeferredPrompt] = useState<any>(null)
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const [isVisible, setIsVisible] = useState(false)
   const [isIOS, setIsIOS] = useState(false)
 
@@ -17,12 +23,12 @@ export function InstallPrompt() {
       })
     }
 
-    const isIosDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as any).MSStream
-    setIsIOS(isIosDevice)
+    const isIosDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as Window & { MSStream?: unknown }).MSStream
+    queueMicrotask(() => setIsIOS(isIosDevice))
 
-    const handler = (e: any) => {
+    const handler = (e: Event) => {
       e.preventDefault()
-      setDeferredPrompt(e)
+      setDeferredPrompt(e as BeforeInstallPromptEvent)
       const dismissed = localStorage.getItem('pwa-prompt-dismissed')
       if (!dismissed || Date.now() - parseInt(dismissed) > 7 * 24 * 60 * 60 * 1000) {
         setIsVisible(true)
@@ -32,7 +38,7 @@ export function InstallPrompt() {
     window.addEventListener('beforeinstallprompt', handler)
 
     // iOS doesn't have beforeinstallprompt, so we simulate it
-    if (isIosDevice && !window.matchMedia('(display-mode: standalone)').matches && !(navigator as any).standalone) {
+    if (isIosDevice && !window.matchMedia('(display-mode: standalone)').matches && !(navigator as Navigator & { standalone?: boolean }).standalone) {
       const dismissed = localStorage.getItem('pwa-prompt-dismissed')
       if (!dismissed || Date.now() - parseInt(dismissed) > 7 * 24 * 60 * 60 * 1000) {
         setTimeout(() => setIsVisible(true), 2000)

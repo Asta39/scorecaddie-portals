@@ -87,8 +87,8 @@ export default function ConfirmPage() {
         const data = await res.json().catch(() => ({}))
         throw new Error(data.error || 'Failed to activate account')
       }
-    } catch (activateError: any) {
-      setError(`Password set, but activation failed: ${activateError.message}. Contact your administrator.`)
+    } catch (activateError) {
+      setError(`Password set, but activation failed: ${(activateError as { message?: string }).message}. Contact your administrator.`)
       setLoading(false)
       return
     }
@@ -113,7 +113,7 @@ export default function ConfirmPage() {
             {club?.name ? `Welcome to ${club.name}!` : 'Welcome aboard!'}
           </h1>
           <p className="text-lg" style={{ color: 'rgba(255,255,255,0.75)' }}>
-            Set your password to activate your club secretary account and start managing your club's caddies.
+            Set your password to activate your club secretary account and start managing your club&apos;s caddies.
           </p>
         </div>
       </div>

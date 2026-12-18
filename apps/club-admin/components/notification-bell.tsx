@@ -24,6 +24,17 @@ export function NotificationBell() {
   const [notifications, setNotifications] = useState<AdminNotification[]>([])
   const [clubId, setClubId] = useState<string | null>(null)
   
+  const fetchNotifications = async (cId: string) => {
+    const { data } = await supabase
+      .from('admin_notifications')
+      .select('*')
+      .eq('club_id', cId)
+      .order('created_at', { ascending: false })
+      .limit(20)
+    
+    if (data) setNotifications(data)
+  }
+
   useEffect(() => {
     let channel: ReturnType<typeof supabase.channel> | null = null
     let cancelled = false
@@ -63,17 +74,6 @@ export function NotificationBell() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the client is recreated each render
   }, [])
-
-  const fetchNotifications = async (cId: string) => {
-    const { data } = await supabase
-      .from('admin_notifications')
-      .select('*')
-      .eq('club_id', cId)
-      .order('created_at', { ascending: false })
-      .limit(20)
-    
-    if (data) setNotifications(data)
-  }
 
   const markAsRead = async (id: string, link: string | null) => {
     await supabase

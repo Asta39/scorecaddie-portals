@@ -26,6 +26,24 @@ type Caddie = {
   is_present: boolean
 }
 
+type CaddieInsert = {
+  club_id: string | null
+  name: string
+  phone: string
+  id_number: string | null
+  experience_level: string
+  photo_url: null
+  is_active: boolean
+  is_marketplace_visible: boolean
+}
+
+type AttendanceRow = {
+  caddie_id: string
+  time_in: string | null
+  time_out: string | null
+  is_absent: boolean
+}
+
 export default function CaddiesPage() {
   const supabase = createClient()
   const router = useRouter()
@@ -52,7 +70,7 @@ export default function CaddiesPage() {
   const [isImportModalOpen, setIsImportModalOpen] = useState(false)
   const [importing, setImporting] = useState(false)
   const [importError, setImportError] = useState('')
-  const [parsedCaddies, setParsedCaddies] = useState<any[]>([])
+  const [parsedCaddies, setParsedCaddies] = useState<CaddieInsert[]>([])
   const [duplicateErrors, setDuplicateErrors] = useState<{row: number, phone: string}[]>([])
   const [validationErrors, setValidationErrors] = useState<string[]>([])
 
@@ -99,12 +117,12 @@ export default function CaddiesPage() {
     ])
 
     if (caddiesRes.data) {
-      const attendanceMap = new Map<string, any>()
+      const attendanceMap = new Map<string, AttendanceRow>()
       ;(attendanceRes.data ?? []).forEach(att => {
         attendanceMap.set(att.caddie_id, att)
       })
 
-      const mappedCaddies = caddiesRes.data.map((c: any) => {
+      const mappedCaddies = caddiesRes.data.map((c: Omit<Caddie, 'is_present'>) => {
         const att = attendanceMap.get(c.id)
         const isPresent = att 
           ? att.time_in !== null && att.time_out === null && !att.is_absent
@@ -121,7 +139,7 @@ export default function CaddiesPage() {
 
   useEffect(() => {
     if (clubId) {
-      fetchCaddies()
+      queueMicrotask(fetchCaddies)
     }
   }, [clubId])
 
@@ -141,27 +159,29 @@ export default function CaddiesPage() {
   // and pre-fill search query if ?search=... is provided
   useEffect(() => {
     if (!clubId) return
-    const searchParams = new URLSearchParams(window.location.search)
-    let shouldReplaceUrl = false
+    queueMicrotask(() => {
+      const searchParams = new URLSearchParams(window.location.search)
+      let shouldReplaceUrl = false
 
-    if (searchParams.get('register') === 'true') {
-      openAddModal()
-      searchParams.delete('register')
-      shouldReplaceUrl = true
-    }
+      if (searchParams.get('register') === 'true') {
+        openAddModal()
+        searchParams.delete('register')
+        shouldReplaceUrl = true
+      }
 
-    const searchQ = searchParams.get('search')
-    if (searchQ) {
-      setSearchQuery(searchQ)
-      searchParams.delete('search')
-      shouldReplaceUrl = true
-    }
+      const searchQ = searchParams.get('search')
+      if (searchQ) {
+        setSearchQuery(searchQ)
+        searchParams.delete('search')
+        shouldReplaceUrl = true
+      }
 
-    if (shouldReplaceUrl) {
-      const newUrl = window.location.pathname + (searchParams.toString() ? `?${searchParams.toString()}` : '')
-      router.replace(newUrl)
-    }
-  }, [clubId])
+      if (shouldReplaceUrl) {
+        const newUrl = window.location.pathname + (searchParams.toString() ? `?${searchParams.toString()}` : '')
+        router.replace(newUrl)
+      }
+    })
+  }, [clubId, router])
 
   const openImportModal = () => {
     setIsImportModalOpen(true)
@@ -194,8 +214,8 @@ export default function CaddiesPage() {
       header: true,
       skipEmptyLines: true,
       complete: (results) => {
-        const rows = results.data as any[]
-        const validCaddies: any[] = []
+        const rows = results.data as Record<string, string>[]
+        const validCaddies: CaddieInsert[] = []
         const vErrors: string[] = []
         const duplicates: {row: number, phone: string}[] = []
         
@@ -269,9 +289,9 @@ export default function CaddiesPage() {
       setParsedCaddies([])
       setDuplicateErrors([])
       setValidationErrors([])
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error importing caddies:', err)
-      setImportError(err.message || 'Error importing caddies')
+      setImportError((err as { message?: string }).message || 'Error importing caddies')
     } finally {
       setImporting(false)
     }
@@ -360,9 +380,9 @@ export default function CaddiesPage() {
 
       fetchCaddies()
       setIsModalOpen(false)
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error saving caddie:', err)
-      setFormError(err.message || 'An error occurred while saving.')
+      setFormError((err as { message?: string }).message || 'An error occurred while saving.')
     } finally {
       setSaving(false)
     }
@@ -591,7 +611,7 @@ export default function CaddiesPage() {
                 <label className="block text-sm font-semibold mb-1 text-text">Experience Level</label>
                 <select
                   value={experienceLevel}
-                  onChange={e => setExperienceLevel(e.target.value as any)}
+                  onChange={e => setExperienceLevel(e.target.value as Caddie['experience_level'])}
                   className="input"
                 >
                   <option value="beginner">Beginner</option>

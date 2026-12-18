@@ -26,6 +26,13 @@ const emptyHole = (holeNumber: number): HoleRow => ({
 
 const numOrNull = (v: string) => (v === '' ? null : parseInt(v))
 
+/** A copy of a per-tee map without one tee's entry. */
+const withoutTee = <T,>(byTee: Record<string, T>, teeId: string): Record<string, T> => {
+  const copy = { ...byTee }
+  delete copy[teeId]
+  return copy
+}
+
 export default function ScorecardPage() {
   const supabase = createClient()
   const [loading, setLoading] = useState(true)
@@ -39,8 +46,6 @@ export default function ScorecardPage() {
 
   const [tees, setTees] = useState<TeeRow[]>([])
   const [holes, setHoles] = useState<HoleRow[]>([])
-
-  useEffect(() => { load() }, [])
 
   const load = async () => {
     setLoading(true)
@@ -126,6 +131,8 @@ export default function ScorecardPage() {
     }
   }
 
+  useEffect(() => { queueMicrotask(load) }, [])
+
   const issues: Issue[] = holes.length ? validateScorecard(holes, tees) : []
   const blocked = hasBlockingErrors(issues)
 
@@ -171,10 +178,7 @@ export default function ScorecardPage() {
     if (!confirm('Remove this tee and its yardages?')) return
     setTees(prev => prev.filter(t => t.id !== id))
     setHoles(prev => prev.map(h => {
-      const { [id]: _y, ...yardages } = h.yardages
-      const { [id]: _s, ...si } = h.si
-      const { [id]: _n, ...si9 } = h.si9
-      return { ...h, yardages, si, si9 }
+      return { ...h, yardages: withoutTee(h.yardages, id), si: withoutTee(h.si, id), si9: withoutTee(h.si9, id) }
     }))
   }
 
@@ -235,9 +239,9 @@ export default function ScorecardPage() {
       setDataVerified(true)
       setDataSource('official-card')
       toast.success('Scorecard saved and verified.', 'Players see it on their next round.')
-    } catch (err: any) {
+    } catch (err) {
       console.error(err)
-      toast.error('Couldn\'t save the scorecard.', String(err.message ?? err))
+      toast.error('Couldn\'t save the scorecard.', String((err as { message?: unknown }).message ?? err))
     } finally {
       setSaving(false)
     }

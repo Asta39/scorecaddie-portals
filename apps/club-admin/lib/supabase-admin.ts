@@ -19,7 +19,7 @@ export const supabaseAdmin = supabaseUrl && supabaseServiceKey
         persistSession: false,
       },
     })
-  : new Proxy({} as any, {
+  : new Proxy({} as ReturnType<typeof createClient>, {
       get(target, prop) {
         if (prop === 'then') return undefined // Prevent issues if runtime checks for thenable
         throw new Error('Missing Supabase environment variables for admin client')

@@ -173,9 +173,9 @@ export default function EditCompetitionPage() {
       if (updateError) throw updateError
 
       router.push(`/competitions/${params.id as string}`)
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error updating competition:', err)
-      setError(err.message || 'Failed to update competition')
+      setError((err as { message?: string }).message || 'Failed to update competition')
     } finally {
       setSaving(false)
     }

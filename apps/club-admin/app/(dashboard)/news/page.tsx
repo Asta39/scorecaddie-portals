@@ -35,10 +35,6 @@ export default function NewsFeedPage() {
     post_type: 'announcement'
   })
 
-  useEffect(() => {
-    loadData()
-  }, [])
-
   const loadData = async () => {
     setLoading(true)
     try {
@@ -67,6 +63,10 @@ export default function NewsFeedPage() {
     
     if (data) setPosts(data)
   }
+
+  useEffect(() => {
+    queueMicrotask(loadData)
+  }, [])
 
   const handleCreatePost = async () => {
     if (!clubId || !newPost.title || !newPost.content) return

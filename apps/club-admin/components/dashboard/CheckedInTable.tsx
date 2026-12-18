@@ -17,7 +17,7 @@ type Caddie = {
   paid_until: string | null
 }
 
-export function CheckedInTable({ initialCaddies, clubId }: { initialCaddies: Caddie[]; clubId: string }) {
+export function CheckedInTable({ initialCaddies }: { initialCaddies: Caddie[]; clubId: string }) {
   const supabase = createClient()
   const [caddies, setCaddies] = useState<Caddie[]>(initialCaddies)
   const [loadingId, setLoadingId] = useState<string | null>(null)

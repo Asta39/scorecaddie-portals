@@ -66,14 +66,16 @@ export default function RosterPage() {
   // Read ?search query param on load
   useEffect(() => {
     if (!clubId) return
-    const searchParams = new URLSearchParams(window.location.search)
-    const searchQ = searchParams.get('search')
-    if (searchQ) {
-      setSearchQuery(searchQ)
-      searchParams.delete('search')
-      const newUrl = window.location.pathname + (searchParams.toString() ? `?${searchParams.toString()}` : '')
-      router.replace(newUrl)
-    }
+    queueMicrotask(() => {
+      const searchParams = new URLSearchParams(window.location.search)
+      const searchQ = searchParams.get('search')
+      if (searchQ) {
+        setSearchQuery(searchQ)
+        searchParams.delete('search')
+        const newUrl = window.location.pathname + (searchParams.toString() ? `?${searchParams.toString()}` : '')
+        router.replace(newUrl)
+      }
+    })
   }, [clubId, router])
 
   // 2. Fetch caddies and attendance records for the current week
@@ -112,7 +114,7 @@ export default function RosterPage() {
 
   useEffect(() => {
     if (clubId) {
-      fetchRosterData()
+      queueMicrotask(fetchRosterData)
     }
   }, [clubId, currentWeekStart])
 

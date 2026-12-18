@@ -33,7 +33,7 @@ export function AppSidebar() {
 				if (user) {
 					const { data: admin } = await getCurrentAdminRow()
 					if (admin) {
-						setClubName((admin.clubs as any)?.name || 'Score Caddie')
+						setClubName(admin.clubs?.name || 'Score Caddie')
 					}
 				}
 			} catch (err) {

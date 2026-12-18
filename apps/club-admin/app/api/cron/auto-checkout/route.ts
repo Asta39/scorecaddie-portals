@@ -62,8 +62,8 @@ export async function GET(request: Request) {
       message: `Auto-checked out ${data?.length || 0} caddies.` 
     });
 
-  } catch (err: any) {
+  } catch (err) {
     console.error('Cron job failed:', err);
-    return NextResponse.json({ error: err.message || 'Unknown error' }, { status: 500 });
+    return NextResponse.json({ error: (err as { message?: string }).message || 'Unknown error' }, { status: 500 });
   }
 }

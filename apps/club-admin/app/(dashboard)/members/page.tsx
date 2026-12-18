@@ -34,6 +34,12 @@ type Member = {
   } | null
 }
 
+type MembershipRow = Omit<Member, 'user_profiles'> & {
+  user_profiles: { name: string; handicap: number } | null
+}
+
+type UploadError = { email?: string; error: string }
+
 type RosterMember = {
   id: string
   email: string
@@ -58,7 +64,7 @@ export default function MembersPage() {
   const [roster, setRoster] = useState<RosterMember[]>([])
   const [searchQuery, setSearchQuery] = useState('')
   const [isUploading, setIsUploading] = useState(false)
-  const [uploadStats, setUploadStats] = useState<{ success: number; failed: number; errors: any[]; paidUntil: { set: number; notInApp: number; unreadable: string[] } } | null>(null)
+  const [uploadStats, setUploadStats] = useState<{ success: number; failed: number; errors: UploadError[]; paidUntil: { set: number; notInApp: number; unreadable: string[] } } | null>(null)
   const [editing, setEditing] = useState<Member | null>(null)
 
   // Modals state
@@ -70,6 +76,45 @@ export default function MembersPage() {
     membership_number: '',
     handicap_index: ''
   })
+
+  const fetchAppMembers = async (cId: string) => {
+    const { data } = await fetchAll((from, to) => supabase
+      .from('player_club_memberships')
+      .select('id, player_id, status, joined_at, membership_type, renewal_date, user_profiles:User!player_club_memberships_player_id_fkey(name, handicap:handicapIndex)')
+      .eq('club_id', cId)
+      .order('joined_at', { ascending: false })
+      .order('id')
+      .range(from, to))
+
+    if (data) {
+      // Emails are private on User; club admins get their own members'
+      // emails through club_member_emails.
+      const { data: emails } = await supabase.rpc('club_member_emails', { p_club_id: cId })
+      const emailOf = new Map<string, string | null>(
+        (emails ?? []).map((e: { player_id: string; email: string | null }) => [e.player_id, e.email]),
+      )
+      setMembers((data as unknown as MembershipRow[]).map(m => ({
+        ...m,
+        user_profiles: m.user_profiles ? { ...m.user_profiles, email: emailOf.get(String(m.player_id)) ?? null } : m.user_profiles,
+      })) as Member[])
+    }
+  }
+
+  const fetchRoster = async (cId: string) => {
+    setLoading(true)
+    const { data } = await fetchAll((from, to) => supabase
+      .from('club_member_roster')
+      .select('*')
+      .eq('club_id', cId)
+      .order('uploaded_at', { ascending: false })
+      .order('id')
+      .range(from, to))
+
+    if (data) {
+      setRoster(data as RosterMember[])
+    }
+    setLoading(false)
+  }
 
   useEffect(() => {
     const loadClubAndData = async () => {
@@ -89,45 +134,6 @@ export default function MembersPage() {
     loadClubAndData()
   }, [])
 
-  const fetchAppMembers = async (cId: string) => {
-    const { data } = await fetchAll((from, to) => supabase
-      .from('player_club_memberships')
-      .select('id, player_id, status, joined_at, membership_type, renewal_date, user_profiles:User!player_club_memberships_player_id_fkey(name, handicap:handicapIndex)')
-      .eq('club_id', cId)
-      .order('joined_at', { ascending: false })
-      .order('id')
-      .range(from, to))
-
-    if (data) {
-      // Emails are private on User; club admins get their own members'
-      // emails through club_member_emails.
-      const { data: emails } = await supabase.rpc('club_member_emails', { p_club_id: cId })
-      const emailOf = new Map<string, string | null>(
-        (emails ?? []).map((e: { player_id: string; email: string | null }) => [e.player_id, e.email]),
-      )
-      setMembers((data as any[]).map(m => ({
-        ...m,
-        user_profiles: m.user_profiles ? { ...m.user_profiles, email: emailOf.get(String(m.player_id)) ?? null } : m.user_profiles,
-      })) as any)
-    }
-  }
-
-  const fetchRoster = async (cId: string) => {
-    setLoading(true)
-    const { data } = await fetchAll((from, to) => supabase
-      .from('club_member_roster')
-      .select('*')
-      .eq('club_id', cId)
-      .order('uploaded_at', { ascending: false })
-      .order('id')
-      .range(from, to))
-
-    if (data) {
-      setRoster(data as any)
-    }
-    setLoading(false)
-  }
-
   // ==== Roster Handlers ====
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
@@ -140,9 +146,9 @@ export default function MembersPage() {
       header: true,
       skipEmptyLines: true,
       complete: async (results) => {
-        const rows = results.data as any[]
+        const rows = results.data as Record<string, string>[]
         let successCount = 0
-        const errors: any[] = []
+        const errors: UploadError[] = []
 
         // paid_until goes on the member's app membership (renewal_date), which
         // the reciprocal good-standing check reads. Rows for people not in
@@ -307,9 +313,9 @@ export default function MembersPage() {
           throw error
         }
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error updating status:', err)
-      toast.error('Couldn\'t update the member.', err?.message)
+      toast.error('Couldn\'t update the member.', (err as { message?: string } | null)?.message)
       fetchAppMembers(clubId)
     }
   }

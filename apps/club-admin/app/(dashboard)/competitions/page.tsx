@@ -62,7 +62,7 @@ export default function CompetitionsPage() {
 
   useEffect(() => {
     if (clubId) {
-      fetchCompetitions()
+      queueMicrotask(fetchCompetitions)
     }
   }, [clubId])
 

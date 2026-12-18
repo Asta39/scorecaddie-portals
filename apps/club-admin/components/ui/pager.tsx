@@ -8,7 +8,7 @@ export function usePaged<T>(items: T[], pageSize = 50) {
   const [page, setPage] = useState(1)
   const pageCount = Math.max(1, Math.ceil(items.length / pageSize))
 
-  useEffect(() => { setPage(1) }, [items.length, pageSize])
+  useEffect(() => { queueMicrotask(() => setPage(1)) }, [items.length, pageSize])
 
   const pageItems = useMemo(
     () => items.slice((page - 1) * pageSize, page * pageSize),

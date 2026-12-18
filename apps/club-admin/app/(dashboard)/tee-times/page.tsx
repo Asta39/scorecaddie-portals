@@ -7,7 +7,7 @@ import { useState, useEffect, Fragment } from 'react'
 import { createClient } from '@/lib/supabase-client'
 import { FileDown } from 'lucide-react'
 import jsPDF from 'jspdf'
-import autoTable from 'jspdf-autotable'
+import autoTable, { type CellDef } from 'jspdf-autotable'
 import { computeHandicaps, formatHandicaps, type HandicapTee } from '@/lib/handicap'
 import { RowsSkeleton } from '@/components/ui/page-skeletons'
 import { getCurrentUser, getCurrentAdminRow } from '@/lib/current-admin'
@@ -17,6 +17,12 @@ import { clubToday } from '@/lib/dates'
 /** A booking made at the reciprocal rate: whose pass it is, their home club, the fee. */
 type ReciprocalBooking = { playerId: string | null; homeClub: string; fee: number | null }
 type SheetPlayer = { user_id: string | null; custom_name: string | null; booking_id?: string }
+type SheetMembership = { club_id: string; status: string }
+type BookedPlayer = SheetPlayer & {
+  User: { name: string | null; handicap: number | null; player_club_memberships: SheetMembership[] | null } | null
+}
+type SheetBooking = { id: string; tee_time: string; casual_tee_time_players: BookedPlayer[] }
+type TimeSlot = { time_slot: string; remaining_capacity: number; is_blocked: boolean; block_reason: string | null }
 
 function ReciprocalBadge({ r, compact }: { r: ReciprocalBooking; compact?: boolean }) {
   return (
@@ -56,8 +62,8 @@ export default function TeeTimesPage() {
 
   // Sheet State
   const [selectedDate, setSelectedDate] = useState(clubToday())
-  const [timeSlots, setTimeSlots] = useState<any[]>([])
-  const [bookings, setBookings] = useState<any[]>([])
+  const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([])
+  const [bookings, setBookings] = useState<SheetBooking[]>([])
   const [reciprocal, setReciprocal] = useState<Map<string, ReciprocalBooking>>(new Map())
   const [expandedRow, setExpandedRow] = useState<string | null>(null)
   const [sheetView, setSheetView] = useState<'grid' | 'list'>('grid')
@@ -78,18 +84,6 @@ export default function TeeTimesPage() {
     }
     loadClub()
   }, [])
-
-  useEffect(() => {
-    if (courseId) {
-      loadSettings()
-    }
-  }, [courseId])
-
-  useEffect(() => {
-    if (courseId && activeTab === 'sheet') {
-      loadTeeSheet()
-    }
-  }, [courseId, activeTab, selectedDate])
 
   const loadSettings = async () => {
     const { data } = await supabase
@@ -122,7 +116,7 @@ export default function TeeTimesPage() {
     return { courseRating: t.courseRating, slopeRating: t.slopeRating, par: t.par }
   })()
 
-  const playerHandicapText = (p: any) =>
+  const playerHandicapText = (p: BookedPlayer) =>
     p.custom_name ? '' : formatHandicaps(p.User?.handicap, computeHandicaps(p.User?.handicap, handicapTee, allowance))
 
   // Only the player whose pass it is gets the badge; their own guests don't.
@@ -132,9 +126,9 @@ export default function TeeTimesPage() {
     return r.playerId == null || r.playerId === p.user_id ? r : null
   }
 
-  const isAway = (p: any) =>
+  const isAway = (p: BookedPlayer) =>
     !p.custom_name &&
-    !(p.User?.player_club_memberships ?? []).some((m: any) => m.club_id === clubId && m.status === 'active')
+    !(p.User?.player_club_memberships ?? []).some(m => m.club_id === clubId && m.status === 'active')
 
   const saveSettings = async () => {
     if (!courseId) return
@@ -188,7 +182,7 @@ export default function TeeTimesPage() {
     if (slots) setTimeSlots(slots)
     if (bookingsData) {
       // Players carry their booking's id, so each one can be matched to its rate.
-      setBookings(bookingsData.map(b => ({
+      setBookings((bookingsData as unknown as SheetBooking[]).map(b => ({
         ...b,
         casual_tee_time_players: (b.casual_tee_time_players ?? []).map(p => ({ ...p, booking_id: b.id })),
       })))
@@ -229,6 +223,18 @@ export default function TeeTimesPage() {
     return out
   }
 
+  useEffect(() => {
+    if (courseId) {
+      queueMicrotask(loadSettings)
+    }
+  }, [courseId])
+
+  useEffect(() => {
+    if (courseId && activeTab === 'sheet') {
+      queueMicrotask(loadTeeSheet)
+    }
+  }, [courseId, activeTab, selectedDate])
+
   const exportTeeSheetPdf = () => {
     const doc = new jsPDF()
     const pageWidth = doc.internal.pageSize.getWidth()
@@ -250,7 +256,7 @@ export default function TeeTimesPage() {
     doc.text(`Daily Tee Sheet — ${formattedDate}`, 14, 24)
     doc.setTextColor(0, 0, 0)
 
-    const rows: (string | { content: string; colSpan: number; styles: any })[][] = []
+    const rows: (string | (CellDef & { content: string; colSpan: number }))[][] = []
 
     const sortedSlots = [...timeSlots].sort((a, b) => a.time_slot.localeCompare(b.time_slot))
     for (const slot of sortedSlots) {
@@ -267,7 +273,7 @@ export default function TeeTimesPage() {
         },
       ])
 
-      players.forEach((p: any, idx: number) => {
+      players.forEach((p, idx) => {
         const name = p.custom_name || p.User?.name || 'Unknown'
         const recip = reciprocalOf(p)
         const type = p.custom_name ? 'Guest' : recip ? 'Reciprocal' : isAway(p) ? 'Away' : 'Member'
@@ -284,7 +290,7 @@ export default function TeeTimesPage() {
       autoTable(doc, {
         startY: 40,
         head: [['#', 'Player', 'Type', 'Handicap', 'Present']],
-        body: rows as any,
+        body: rows,
         theme: 'grid',
         headStyles: { fillColor: brand, textColor: 255, fontStyle: 'bold' },
         styles: { fontSize: 10, cellPadding: 4, lineColor: [220, 220, 220] },
@@ -365,7 +371,7 @@ export default function TeeTimesPage() {
 
       {!loading && !courseId ? (
         <div className="card py-10 text-center text-text-muted">
-          This club isn't linked to a course yet, so casual tee times can't be managed here.
+          This club isn&apos;t linked to a course yet, so casual tee times can&apos;t be managed here.
           Ask the platform admin to link a course to this club.
         </div>
       ) : (
@@ -557,7 +563,7 @@ export default function TeeTimesPage() {
                                 <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Booked Players</h4>
                                 {players.map((p, idx) => {
                                   const memberships = p.User?.player_club_memberships || []
-                                  const isMember = memberships.some((m: any) => m.club_id === clubId && m.status === 'active')
+                                  const isMember = memberships.some(m => m.club_id === clubId && m.status === 'active')
                                   const homeClub = memberships.length > 0 ? memberships[0].club_id : 'Unknown'
 
                                   return (

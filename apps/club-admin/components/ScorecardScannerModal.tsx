@@ -80,15 +80,15 @@ export function ScorecardScannerModal({
           if (data.error) throw new Error(data.error)
 
           setScanResult(data.result)
-        } catch (err: any) {
-          setError(err.message || 'Failed to scan scorecard')
+        } catch (err) {
+          setError((err as { message?: string }).message || 'Failed to scan scorecard')
         } finally {
           setIsScanning(false)
         }
       }
       reader.readAsDataURL(file)
-    } catch (err: any) {
-      setError(err.message)
+    } catch (err) {
+      setError((err as Error).message)
       setIsScanning(false)
     }
   }
@@ -165,8 +165,8 @@ export function ScorecardScannerModal({
 
       onScanSuccess()
       onClose()
-    } catch (err: any) {
-      setError(err.message || 'Failed to save scores')
+    } catch (err) {
+      setError((err as { message?: string }).message || 'Failed to save scores')
     } finally {
       setIsSaving(false)
     }
@@ -208,7 +208,7 @@ export function ScorecardScannerModal({
                 Open Camera / Upload
               </button>
               <p className="text-sm text-gray-500 mt-4">
-                Take a clear photo of the physical scorecard. Ensure the player's name and scores are legible.
+                Take a clear photo of the physical scorecard. Ensure the player&apos;s name and scores are legible.
               </p>
             </div>
           )}

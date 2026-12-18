@@ -98,7 +98,7 @@ export function SubscriptionMixChart({ data }: { data: SubscriptionMixDatum[] })
 								dataKey="count"
 								fill="currentColor"
 								fontWeight={500}
-								formatter={(label: any) => {
+								formatter={(label: unknown) => {
 									const n = Number(label);
 									if (!Number.isFinite(n) || n === 0) return "";
 									return `${n} (${Math.round((n / total) * 100)}%)`;

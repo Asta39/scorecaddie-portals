@@ -50,7 +50,7 @@ export function CaddieStatsDrawer({ caddie, isOpen, onClose }: CaddieStatsDrawer
             try {
               const parsed = JSON.parse(clubSettings)
               if (parsed.standardStartTime) standardTime = parsed.standardStartTime
-            } catch (_) {}
+            } catch {}
           }
         }
 

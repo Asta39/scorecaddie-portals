@@ -10,12 +10,15 @@ export function FeatureTip({ id, title, children }: { id: string; title: string;
   const key = `tip-dismissed:${id}`
   const [show, setShow] = useState(false)
 
+  // Read after mount: the server render has no localStorage.
   useEffect(() => {
-    try {
-      setShow(localStorage.getItem(key) !== '1')
-    } catch {
-      setShow(true)
-    }
+    queueMicrotask(() => {
+      try {
+        setShow(localStorage.getItem(key) !== '1')
+      } catch {
+        setShow(true)
+      }
+    })
   }, [key])
 
   if (!show) return null

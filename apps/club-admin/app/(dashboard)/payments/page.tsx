@@ -66,7 +66,7 @@ export default function PaymentsPage() {
 
   useEffect(() => {
     if (clubId) {
-      fetchCaddiesData()
+      queueMicrotask(fetchCaddiesData)
     }
   }, [clubId])
 
@@ -521,7 +521,7 @@ export default function PaymentsPage() {
               <div className="mt-4 p-3 bg-amber-50 rounded-lg border border-amber-200 flex gap-2">
                 <Sparkles size={16} className="text-amber-600 flex-shrink-0 mt-0.5" />
                 <p className="text-[11px] leading-relaxed text-amber-800">
-                  <strong>Sandbox Integration:</strong> Tapping "Pay Now" simulates the Paystack checkout webhook, immediately updating your caddies' subscriptions for 30 days.
+                  <strong>Sandbox Integration:</strong> Tapping &quot;Pay Now&quot; simulates the Paystack checkout webhook, immediately updating your caddies&apos; subscriptions for 30 days.
                 </p>
               </div>
             </div>

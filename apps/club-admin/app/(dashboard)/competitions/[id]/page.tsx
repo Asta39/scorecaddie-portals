@@ -109,7 +109,7 @@ export default function CompetitionDetailsPage() {
   const [scannerData, setScannerData] = useState<{playerId: string, playerName: string, entryId: string} | null>(null)
 
   // Scorecard entry and course holes state
-  const [courseHoles, setCourseHoles] = useState<any[]>([])
+  const [courseHoles, setCourseHoles] = useState<{ holeNumber: number; par: number; handicapIndex: number }[]>([])
   const [isScorecardModalOpen, setIsScorecardModalOpen] = useState(false)
   const [selectedEntry, setSelectedEntry] = useState<Entry | null>(null)
   const [scorecardInputs, setScorecardInputs] = useState<Record<number, number | string>>({})
@@ -457,7 +457,7 @@ export default function CompetitionDetailsPage() {
 
     if (resData?.scorecard && Array.isArray(resData.scorecard)) {
       const inputs: Record<number, number> = {}
-      resData.scorecard.forEach((h: any) => {
+      resData.scorecard.forEach((h: { hole?: number; strokes?: number }) => {
         if (h.hole && h.strokes) {
           inputs[h.hole] = h.strokes
         }
@@ -709,9 +709,10 @@ export default function CompetitionDetailsPage() {
 
       setSaveSuccess(true)
       setGeneratedGroups([])
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error saving start sheet:', err)
-      toast.error('Couldn\'t save the start sheet.', err?.message || err?.details || String(err))
+      const e = err as { message?: string; details?: string } | null
+      toast.error('Couldn\'t save the start sheet.', e?.message || e?.details || String(err))
     } finally {
       setIsSaving(false)
     }
@@ -958,7 +959,7 @@ export default function CompetitionDetailsPage() {
             {confirmedEntries.length === 0 && (
               <div className="flex items-center gap-3 p-4 bg-destructive/10 border border-destructive/20 rounded-xl mb-6 text-sm text-destructive">
                 <AlertTriangle size={18} className="shrink-0" />
-                No confirmed entries yet. Approve entries in the "Entries & Payments" tab first.
+                No confirmed entries yet. Approve entries in the &quot;Entries &amp; Payments&quot; tab first.
               </div>
             )}
 

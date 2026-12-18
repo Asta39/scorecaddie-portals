@@ -34,7 +34,7 @@ export default function LoginPage() {
 
     // Show expired-link error if redirected back from /auth/callback
     if (params.get('error') === 'link_expired') {
-      setError('Your activation link has expired or was already used. Please ask your administrator to resend the invitation.')
+      queueMicrotask(() => setError('Your activation link has expired or was already used. Please ask your administrator to resend the invitation.'))
     }
 
     // Handle errors passed in the hash fragment (e.g., expired token)
@@ -43,9 +43,9 @@ export default function LoginPage() {
       const hashParams = new URLSearchParams(hash.substring(1))
       const errorDesc = hashParams.get('error_description')
       if (errorDesc) {
-        setError(errorDesc.replace(/\+/g, ' '))
+        queueMicrotask(() => setError(errorDesc.replace(/\+/g, ' ')))
       } else {
-        setError('Your activation link is invalid or has expired. Please ask your administrator to resend the invitation.')
+        queueMicrotask(() => setError('Your activation link is invalid or has expired. Please ask your administrator to resend the invitation.'))
       }
       // Clear the hash so it doesn't persist
       window.history.replaceState(null, '', window.location.pathname)
@@ -58,7 +58,7 @@ export default function LoginPage() {
       hash.includes('type=signup') ||
       hash.includes('access_token=')
     ) {
-      setIsRecoveryMode(true)
+      queueMicrotask(() => setIsRecoveryMode(true))
 
       // Manually extract and set the session so updateUser doesn't fail
       // if the automatic detection is delayed or blocked

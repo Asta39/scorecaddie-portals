@@ -177,9 +177,9 @@ function NewCompetitionForm() {
       if (insertError) throw insertError
 
       router.push('/competitions')
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error creating competition:', err)
-      setError(err.message || 'Failed to create competition')
+      setError((err as { message?: string }).message || 'Failed to create competition')
     } finally {
       setLoading(false)
     }
