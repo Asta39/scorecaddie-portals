@@ -153,6 +153,15 @@ a, button, input, select, textarea {
 }
 .btn-secondary:hover { color: var(--foreground); }
 
+/* A disabled button must look it: dimmed, no hover change, no pointer. */
+.btn-primary:disabled,
+.btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-primary:disabled:hover { background: var(--color-accent-500); }
+.btn-secondary:disabled:hover { background: transparent; color: var(--color-ink-600); }
+
 /* ═══════════════════════════════════════════════════════════════════
    INPUTS
    ═══════════════════════════════════════════════════════════════════ */
