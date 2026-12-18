@@ -111,39 +111,54 @@ export function ScorecardScannerModal({
     setError(null)
 
     try {
-      // 1. Create a Round for this player
-      const { data: roundData, error: roundError } = await supabase
+      // Saved the same way the app saves a certified competition card
+      // (competition_providers.dart): one Round per player per competition,
+      // with stable ids, so scanning a card again updates it instead of
+      // adding a second round. competitions.club_id holds the Course id.
+      const roundId = `comp_${competitionId}_${playerId}`
+      const now = new Date().toISOString()
+      const scored = scanResult.holes.filter(h => h.score !== null)
+      const coursePar = scanResult.holes.reduce((sum, h) => sum + (h.par ?? 4), 0)
+      const gross = scanResult.gross_total ?? scored.reduce((sum, h) => sum + (h.score ?? 0), 0)
+
+      const { data: course } = await supabase
+        .from('Course')
+        .select('name')
+        .eq('id', clubId)
+        .maybeSingle()
+
+      const { error: roundError } = await supabase
         .from('Round')
-        .insert({
-          playerId,
+        .upsert({
+          id: roundId,
+          userId: playerId,
           courseId: clubId,
-          teeTime: new Date().toISOString(),
-          isGroup: false,
-          source: 'scanned',
+          courseName: course?.name ?? clubName,
+          coursePar,
+          playedAt: now,
+          totalScore: gross,
+          scoreVsPar: gross - coursePar,
+          holesPlayed: scored.length,
+          source: 'COMPETITION_SCANNED',
           scannerConfidence: scanResult.confidence,
           scannerPlayerSlot: scanResult.player_slot,
-          totalScore: scanResult.gross_total ?? 0
-        })
-        .select()
-        .single()
+          createdAt: now,
+          updatedAt: now,
+        }, { onConflict: 'id' })
 
       if (roundError) throw roundError
 
-      // 2. Insert HoleScores
-      const holeScoresToInsert = scanResult.holes
-        .filter(h => h.score !== null)
-        .map(h => ({
-          roundId: roundData.id,
-          holeNumber: h.hole,
-          score: h.score,
-          par: h.par,
-          isLive: true
-        }))
-
-      if (holeScoresToInsert.length > 0) {
+      if (scored.length > 0) {
         const { error: hsError } = await supabase
           .from('HoleScore')
-          .insert(holeScoresToInsert)
+          .upsert(scored.map(h => ({
+            id: `hs_${roundId}_${h.hole}`,
+            roundId,
+            holeNumber: h.hole,
+            score: h.score,
+            par: h.par ?? 4,
+            putts: 0,
+          })), { onConflict: 'id' })
 
         if (hsError) throw hsError
       }
