@@ -106,6 +106,25 @@ test('demo: one pending request, approved with one call', async () => {
   assert.equal(again.error?.message, 'not_requested')
 })
 
+test('demo: a desk scanner typing the whole QR link finds the pass, case intact', async () => {
+  const db = buildDemoDb()
+  const supabase = createDemoClient(db)
+  const pass = (db.reciprocal_passes as { code: string; token: string; id: string }[]).find(p => p.code === DEMO_PASS_CODE)!
+  const scanned = `scorecaddie://pass/${pass.token}`
+  assert.ok(scanned.length > 7, 'longer than a typed code')
+  assert.notEqual(pass.token, pass.token.toUpperCase(), 'the demo token has lower case, like a real one')
+
+  const key = parsePassInput(scanned)
+  assert.equal(key, pass.token)
+  const { data } = await supabase.rpc('preview_reciprocal_pass', { p_token_or_code: key })
+  assert.equal(data.pass_id, pass.id)
+  assert.equal(data.problem, null)
+
+  // What the box used to do (uppercase the input) loses the pass.
+  const { data: upper } = await supabase.rpc('preview_reciprocal_pass', { p_token_or_code: parsePassInput(scanned.toUpperCase()) })
+  assert.notEqual(upper?.pass_id, pass.id)
+})
+
 test('demo: the check-in code previews clean and checks in once', async () => {
   const supabase = client()
   const { data: preview } = await supabase.rpc('preview_reciprocal_pass', { p_token_or_code: DEMO_PASS_CODE })

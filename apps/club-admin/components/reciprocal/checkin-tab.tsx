@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Camera, CameraOff, CircleAlert, CircleCheck, QrCode, ScanLine } from 'lucide-react'
 import { createClient } from '@/lib/supabase-client'
+import { cn } from '@/lib/utils'
 import { toast } from '@/components/toast'
 import {
   MEMBERSHIP_TYPE_LABEL, PROBLEM_TITLE, formatDay, formatKes, parsePassInput, problemMessage, todayYmd,
@@ -109,16 +110,25 @@ export function CheckInTab({ data }: { data: ReciprocalData }) {
           >
             <label htmlFor="pass-code" className="block text-sm font-medium text-foreground mb-1">Or type the code under the QR</label>
             <div className="flex gap-2">
+              {/*
+                A USB desk scanner types the whole QR text here
+                (scorecaddie://pass/<token>, about 83 characters) and presses
+                Enter, so the box takes long input and keeps its case: the
+                token is case-sensitive. parsePassInput uppercases short
+                codes itself; only the display is uppercased, and only for a
+                short code.
+              */}
               <input
                 id="pass-code"
                 ref={codeRef}
-                className="input font-mono text-lg tracking-[0.3em] uppercase"
-                maxLength={7}
+                className={cn('input font-mono', code.length <= 8 ? 'text-lg tracking-[0.3em] uppercase' : 'text-sm')}
+                maxLength={200}
                 autoComplete="off"
+                autoCapitalize="characters"
                 spellCheck={false}
                 placeholder="ABC123"
                 value={code}
-                onChange={e => setCode(e.target.value.toUpperCase())}
+                onChange={e => setCode(e.target.value)}
               />
               <button type="submit" className="btn-primary whitespace-nowrap" disabled={code.replace(/[\s-]/g, '').length < 6}>Look up</button>
             </div>
