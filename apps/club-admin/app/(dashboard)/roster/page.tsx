@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase-client'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { startOfWeek, addDays, format, isSameDay, parseISO } from 'date-fns'
-import { Calendar as CalendarIcon, Check, X, Clock, AlertCircle, ChevronLeft, ChevronRight, User, Search, Download } from 'lucide-react'
+import { Check, X, Clock, ChevronLeft, ChevronRight, Search, Download } from 'lucide-react'
 import { getCurrentUser, getCurrentAdminRow } from '@/lib/current-admin'
 import { fetchAll } from '@/lib/fetch-all'
 import { usePaged, Pager } from '@/components/ui/pager'
@@ -48,8 +48,6 @@ export default function RosterPage() {
     date: Date
     record?: Attendance
   } | null>(null)
-  const [customTimeIn, setCustomTimeIn] = useState('')
-  const [customTimeOut, setCustomTimeOut] = useState('')
 
   // 1. Fetch user club details
   useEffect(() => {
@@ -184,11 +182,7 @@ export default function RosterPage() {
   const handleCellClick = (caddie: Caddie, date: Date) => {
     const dateStr = format(date, 'yyyy-MM-dd')
     const record = attendance.find(a => a.caddie_id === caddie.id && a.date === dateStr)
-    
-    // Prefill custom inputs
-    setCustomTimeIn(record?.time_in ? format(parseISO(record.time_in), 'HH:mm') : '08:00')
-    setCustomTimeOut(record?.time_out ? format(parseISO(record.time_out), 'HH:mm') : '16:00')
-    
+
     setSelectedCell({ caddie, date, record })
   }
 

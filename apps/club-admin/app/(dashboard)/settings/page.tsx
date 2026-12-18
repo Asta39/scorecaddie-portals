@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase-client'
 import { DashboardSkeleton } from '@/components/dashboard-skeleton'
-import { Shield, Settings as SettingsIcon, Check, AlertCircle, Building, Key, FileText, Sun, Moon, Laptop } from 'lucide-react'
+import { Check, AlertCircle, Key, FileText, Sun, Moon, Laptop } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { getCurrentUser } from '@/lib/current-admin'
 

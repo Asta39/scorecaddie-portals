@@ -3,7 +3,7 @@ import { EmptyState } from '@/components/empty-state'
 import { FeatureTip } from '@/components/feature-tip'
 import { toast } from '@/components/toast'
 
-import React, { useState, useEffect, useCallback, Fragment } from 'react'
+import { useState, useEffect, useCallback, Fragment } from 'react'
 import { createClient } from '@/lib/supabase-client'
 import { Plus, Trash2, Save, AlertTriangle, CheckCircle2, Info } from 'lucide-react'
 import {

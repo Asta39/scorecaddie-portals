@@ -6,10 +6,8 @@ import { DashboardSkeleton } from '@/components/dashboard-skeleton'
 import {
   format,
   subDays,
-  parseISO,
   eachDayOfInterval,
   startOfWeek,
-  addDays,
   startOfMonth,
   endOfMonth,
   endOfWeek,
@@ -36,7 +34,6 @@ import {
   AlertCircle,
   Settings,
   CheckCircle2,
-  Calendar,
   ChevronLeft,
   ChevronRight
 } from 'lucide-react'
@@ -104,15 +101,11 @@ export default function AnalyticsClient() {
   })
 
   // Streaks & Turnout (180-day window)
-  const [totalTurnout180, setTotalTurnout180] = useState(0)
-  const [longestStreak, setLongestStreak] = useState(0)
   const [currentStreak, setCurrentStreak] = useState(0)
 
   // Chart Data
   const [trendData, setTrendData] = useState<{ date: string; present: number }[]>([])
   const [calendarDays, setCalendarDays] = useState<CalendarDay[]>([])
-  const [monthLabels, setMonthLabels] = useState<string[]>([])
-  const [heatmapStartDate, setHeatmapStartDate] = useState<Date>(new Date())
   const [selectedMonth, setSelectedMonth] = useState<Date>(new Date())
   const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>([])
   const [caddiesList, setCaddiesList] = useState<Caddie[]>([])
@@ -193,12 +186,9 @@ export default function AnalyticsClient() {
           absenteeismRate: 0,
           utilizationRate: 0,
         })
-        setTotalTurnout180(0)
-        setLongestStreak(0)
         setCurrentStreak(0)
         setTrendData([])
         setCalendarDays([])
-        setMonthLabels([])
         setReviewsCount(0)
         setAverageRating(5.0)
         setStarPercentages({ 5: 100, 4: 0, 3: 0, 2: 0, 1: 0 })
@@ -338,38 +328,14 @@ export default function AnalyticsClient() {
 
       // ─── 180-DAY METRICS & STREAKS ──────────────────────────────────
       const presentRecords180 = attendanceRecords.filter(r => !r.is_absent && r.time_in)
-      const totalTurnout180 = presentRecords180.length
 
       const presentDates = Array.from(
         new Set(presentRecords180.map(r => r.date))
       ).sort()
 
-      let longestStreak = 0
       let currentStreak = 0
 
       if (presentDates.length > 0) {
-        let tempStreak = 1
-        let lastDate = new Date(presentDates[0])
-
-        for (let i = 1; i < presentDates.length; i++) {
-          const currentDate = new Date(presentDates[i])
-          const diffTime = Math.abs(currentDate.getTime() - lastDate.getTime())
-          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
-
-          if (diffDays === 1) {
-            tempStreak++
-          } else if (diffDays > 1) {
-            if (tempStreak > longestStreak) {
-              longestStreak = tempStreak
-            }
-            tempStreak = 1
-          }
-          lastDate = currentDate
-        }
-        if (tempStreak > longestStreak) {
-          longestStreak = tempStreak
-        }
-
         // Current Streak
         const todayStr = format(today, 'yyyy-MM-dd')
         const yesterdayStr = format(subDays(today, 1), 'yyyy-MM-dd')
@@ -399,8 +365,6 @@ export default function AnalyticsClient() {
         absenteeismRate,
         utilizationRate,
       })
-      setTotalTurnout180(totalTurnout180)
-      setLongestStreak(longestStreak)
       setCurrentStreak(currentStreak)
       setTrendData(dailyTrend)
       setReviewsCount(totalReviews)
@@ -515,9 +479,6 @@ export default function AnalyticsClient() {
       setTimeout(() => setSettingsSuccess(false), 2500)
     }
   }
-
-  // Find max count in 4-month calendar for color grading
-  const maxCalCount = Math.max(...calendarDays.map(d => d.count)) || 1
 
   return (
     <div className="portal-content">

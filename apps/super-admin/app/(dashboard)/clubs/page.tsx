@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase'
 import { format } from 'date-fns'
-import { Plus, MapPin } from 'lucide-react'
+import { MapPin } from 'lucide-react'
 import AddClubButton from '@/components/clubs/AddClubButton'
 import Link from 'next/link'
 import { DeleteClubButton } from '@/components/clubs/DeleteClubButton'

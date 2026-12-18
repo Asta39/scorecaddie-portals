@@ -2,9 +2,9 @@
 
 import { EmptyState } from '@/components/empty-state'
 import { toast } from '@/components/toast'
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase-client'
-import { MapPin, UtensilsCrossed, Grid3x3, Plus, Trash2, Pencil, X, Check, FileText, Upload, CalendarCheck } from 'lucide-react'
+import { MapPin, UtensilsCrossed, Grid3x3, Plus, Trash2, X, Check, FileText, Upload, CalendarCheck } from 'lucide-react'
 import { HeaderSkeleton, TabsSkeleton, CardSkeleton } from '@/components/ui/page-skeletons'
 import { getCurrentUser, getCurrentAdminRow } from '@/lib/current-admin'
 import { clubToday } from '@/lib/dates'

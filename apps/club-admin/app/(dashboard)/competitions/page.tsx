@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { createClient } from '@/lib/supabase-client'
-import { Plus, Search, Trophy, Edit2, Eye } from 'lucide-react'
+import { Plus, Search, Edit2, Eye } from 'lucide-react'
 import { getCurrentUser, getCurrentAdminRow } from '@/lib/current-admin'
 
 type Competition = {

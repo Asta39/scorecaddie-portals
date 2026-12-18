@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { createClient } from '@/lib/supabase-client'
-import { Plus, Search, User, Check, X, Camera, Edit2, AlertTriangle, Upload, Download, BarChart3 } from 'lucide-react'
+import { Plus, Search, User, X, Camera, Edit2, AlertTriangle, Upload, Download, BarChart3 } from 'lucide-react'
 import Papa from 'papaparse'
 import { CaddieStatsDrawer } from '@/components/caddies/CaddieStatsDrawer'
 import { getCurrentUser, getCurrentAdminRow } from '@/lib/current-admin'
@@ -313,7 +313,7 @@ export default function CaddiesPage() {
         const caddieId = editingCaddie ? editingCaddie.id : crypto.randomUUID()
         const filePath = `${clubId}/${caddieId}_${Date.now()}.${fileExt}`
 
-        const { data: uploadData, error: uploadError } = await supabase.storage
+        const { error: uploadError } = await supabase.storage
           .from('caddie-photos')
           .upload(filePath, photoFile)
 

@@ -4,11 +4,10 @@ import { EmptyState } from '@/components/empty-state'
 import { useState, useEffect, useMemo } from 'react'
 import { createClient } from '@/lib/supabase-client'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
-import { format, differenceInDays, parseISO } from 'date-fns'
+import { format, differenceInDays } from 'date-fns'
 import { 
-  CreditCard, Check, ShieldAlert, Sparkles, CheckSquare, 
-  Square, RefreshCw, Calendar, AlertTriangle, Search, 
-  HelpCircle, Clock, X 
+  Check, Sparkles, CheckSquare, 
+  Square, RefreshCw, Calendar, AlertTriangle, Search 
 } from 'lucide-react'
 import { getCurrentUser, getCurrentAdminRow } from '@/lib/current-admin'
 import { fetchAll } from '@/lib/fetch-all'

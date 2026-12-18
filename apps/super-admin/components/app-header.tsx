@@ -5,25 +5,15 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { AppBreadcrumbs } from "@/components/app-breadcrumbs";
 import { CustomSidebarTrigger } from "@/components/custom-sidebar-trigger";
-import { navLinks } from "@/components/app-shared";
 import { NavUser } from "@/components/nav-user";
 import { SendIcon, BellIcon, Sun, Moon } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 
-import { usePathname } from "next/navigation";
 
 export function AppHeader() {
-	const { theme, setTheme, resolvedTheme } = useTheme();
+	const { setTheme, resolvedTheme } = useTheme();
 	const [mounted, setMounted] = useState(false);
-	const pathname = usePathname();
-
-	const activeItem = navLinks.find(
-		(item) =>
-			item.path &&
-			(pathname === item.path ||
-				(item.path !== "/" && pathname.startsWith(item.path)))
-	);
 
 	useEffect(() => {
 		setMounted(true);

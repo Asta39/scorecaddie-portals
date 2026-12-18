@@ -17,7 +17,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
-import { ArrowRightIcon, FlagIcon, AlertTriangleIcon } from "lucide-react";
+import { ArrowRightIcon } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 
 export function RecentConversations({

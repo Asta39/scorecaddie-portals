@@ -24,7 +24,6 @@ export function AppSidebar() {
 	const router = useRouter();
 	const [clubName, setClubName] = useState("Score Caddie");
 	const [isSearchOpen, setIsSearchOpen] = useState(false);
-	const [secretaryName, setSecretaryName] = useState("Secretary");
 	const supabase = createClient();
 
 	useEffect(() => {
@@ -34,7 +33,6 @@ export function AppSidebar() {
 				if (user) {
 					const { data: admin } = await getCurrentAdminRow()
 					if (admin) {
-						setSecretaryName(admin.name || 'Secretary')
 						setClubName((admin.clubs as any)?.name || 'Score Caddie')
 					}
 				}

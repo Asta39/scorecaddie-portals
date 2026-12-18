@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { LabelList, Pie, PieChart, Cell } from "recharts";
+import { LabelList, Pie, PieChart } from "recharts";
 import {
 	Card,
 	CardContent,

@@ -151,7 +151,6 @@ export function buildDemoDb(now: Date = new Date()): DemoDb {
   const at = (days: number, h = 0, m = 0) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + days, h, m)
   const iso = (days: number, h = 0, m = 0) => at(days, h, m).toISOString()
   const date = (days: number) => ymd(at(days))
-  const today = date(0)
   const clubId = DEMO_CLUB.id
   const courseId = DEMO_CLUB.course_id
 

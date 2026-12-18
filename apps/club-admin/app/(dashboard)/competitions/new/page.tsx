@@ -149,7 +149,7 @@ function NewCompetitionForm() {
         finalPosterUrl = publicUrlData.publicUrl
       }
 
-      const { data, error: insertError } = await supabase
+      const { error: insertError } = await supabase
         .from('competitions')
         .insert({
           club_id: clubId,
