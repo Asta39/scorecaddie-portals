@@ -352,7 +352,7 @@ export default function RosterPage() {
                       let cellContent = (
                         <span className="text-xs font-medium" style={{ color: 'var(--color-light)' }}>—</span>
                       )
-                      let cellClass = "cursor-pointer hover:bg-lighter/30 text-center py-4"
+                      const cellClass = "cursor-pointer hover:bg-lighter/30 text-center py-4"
                       
                       if (record) {
                         if (record.is_absent) {

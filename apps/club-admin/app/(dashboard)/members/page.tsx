@@ -142,7 +142,7 @@ export default function MembersPage() {
       complete: async (results) => {
         const rows = results.data as any[]
         let successCount = 0
-        let errors: any[] = []
+        const errors: any[] = []
 
         // paid_until goes on the member's app membership (renewal_date), which
         // the reciprocal good-standing check reads. Rows for people not in
