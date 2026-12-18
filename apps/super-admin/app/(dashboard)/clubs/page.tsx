@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase'
+import type { ClubRow } from '@/lib/types'
 import { format } from 'date-fns'
 import { MapPin } from 'lucide-react'
 import AddClubButton from '@/components/clubs/AddClubButton'
@@ -25,7 +26,7 @@ export default async function ClubsPage() {
     .select('club_id')
     .eq('is_active', true)
 
-  const countByClub = (caddieCounts ?? []).reduce((acc: Record<string, number>, c: any) => {
+  const countByClub = (caddieCounts ?? []).reduce((acc: Record<string, number>, c: { club_id: string }) => {
     acc[c.club_id] = (acc[c.club_id] ?? 0) + 1
     return acc
   }, {})
@@ -68,7 +69,7 @@ export default async function ClubsPage() {
                   </div>
                 </td>
               </tr>
-            ) : clubs.map((club: any) => (
+            ) : clubs.map((club: ClubRow) => (
               <tr key={club.id}>
                 <td>
                   <div className="flex items-center gap-3">

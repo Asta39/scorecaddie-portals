@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase'
+import type { ClubCaddieRow } from '@/lib/types'
 import { format } from 'date-fns'
 import AddSecretaryButton from '@/components/clubs/AddSecretaryButton'
 import EditClubButton from '@/components/clubs/EditClubButton'
@@ -22,7 +23,7 @@ export default async function ClubDetailPage({ params }: { params: { clubId: str
 
   if (!club) return notFound()
 
-  const activeCount = caddies?.filter((c: any) => c.is_active && c.paid_until && new Date(c.paid_until) > new Date()).length ?? 0
+  const activeCount = caddies?.filter((c: ClubCaddieRow) => c.is_active && c.paid_until && new Date(c.paid_until) > new Date()).length ?? 0
   const expiredCount = (caddies?.length ?? 0) - activeCount
 
   return (
@@ -94,7 +95,7 @@ export default async function ClubDetailPage({ params }: { params: { clubId: str
             <tbody>
                {(!caddies || caddies.length === 0) ? (
                 <tr><td colSpan={5} className="text-center py-8 text-muted-foreground">No caddies registered</td></tr>
-              ) : caddies.map((c: any) => {
+              ) : caddies.map((c: ClubCaddieRow) => {
                 const active = c.paid_until && new Date(c.paid_until) > new Date()
                 return (
                    <tr key={c.id}>

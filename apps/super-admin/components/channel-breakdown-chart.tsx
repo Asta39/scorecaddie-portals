@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import type { DashboardData } from "@/lib/types";
 import type { ComponentProps } from "react";
 import { LabelList, Pie, PieChart } from "recharts";
 import {
@@ -39,7 +40,7 @@ export function ChannelBreakdownChart({
 	className,
 	data,
 	...props
-}: ComponentProps<typeof Card> & { data?: any }) {
+}: ComponentProps<typeof Card> & { data?: DashboardData }) {
 	const totalUsers = (data?.totalClubs || 0) + (data?.totalCaddies || 0) + (data?.totalGolfers || 0);
 
 	const chartData = [
@@ -51,7 +52,7 @@ export function ChannelBreakdownChart({
 	return (
 		<Card
 			className={cn("flex flex-col shadow-none dark:ring-0", className)}
-			{...(props as any)}
+			{...props}
 		>
 			<CardHeader className="items-center space-y-1 pb-0 sm:items-start">
 				<div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">

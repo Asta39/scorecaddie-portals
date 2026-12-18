@@ -3,19 +3,22 @@
 import { useState, useRef, useEffect } from 'react'
 import { Plus, X, ChevronDown, Search, Check } from 'lucide-react'
 import { useRouter } from 'next/navigation'
+import type { CourseOption } from '@/lib/types'
 
-export default function AddClubButton({ courses = [] }: { courses?: any[] }) {
+export default function AddClubButton({ courses = [] }: { courses?: CourseOption[] }) {
   const [open, setOpen] = useState(false)
 
   // The sidebar's "Add Club" quick action links to /clubs?new=1.
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    if (params.get('new') === '1') {
-      setOpen(true)
-      params.delete('new')
-      const rest = params.toString()
-      window.history.replaceState(null, '', window.location.pathname + (rest ? `?${rest}` : ''))
-    }
+    queueMicrotask(() => {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('new') === '1') {
+        setOpen(true)
+        params.delete('new')
+        const rest = params.toString()
+        window.history.replaceState(null, '', window.location.pathname + (rest ? `?${rest}` : ''))
+      }
+    })
   }, [])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -47,7 +50,7 @@ export default function AddClubButton({ courses = [] }: { courses?: any[] }) {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  const handleCourseSelect = (course: any) => {
+  const handleCourseSelect = (course: CourseOption) => {
     setForm(f => ({ ...f, course_id: course.id, name: course.name }))
     setDropdownOpen(false)
     setSearch('')

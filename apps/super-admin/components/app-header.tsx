@@ -8,16 +8,15 @@ import { CustomSidebarTrigger } from "@/components/custom-sidebar-trigger";
 import { NavUser } from "@/components/nav-user";
 import { SendIcon, BellIcon, Sun, Moon } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+
+const subscribeNoop = () => () => {};
 
 
 export function AppHeader() {
 	const { setTheme, resolvedTheme } = useTheme();
-	const [mounted, setMounted] = useState(false);
-
-	useEffect(() => {
-		setMounted(true);
-	}, []);
+	// false during SSR and hydration, true afterwards.
+	const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
 
 	return (
 		<header

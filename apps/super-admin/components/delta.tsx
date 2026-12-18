@@ -59,7 +59,7 @@ function Delta({
 						className
 					)}
 					data-slot="delta"
-					{...(props as any)}
+					{...props}
 				/>
 			)}
 		</DeltaContext.Provider>
@@ -109,42 +109,42 @@ function DeltaIcon({
 
 	if (!resolvedValue || resolvedValue === 0) {
 		return shell(
-			<MinusIcon {...slotProps} className={mergedClassName} {...(props as any)} />
+			<MinusIcon {...slotProps} className={mergedClassName} {...props} />
 		);
 	}
 
 	if (resolvedValue > 0) {
 		if (variant === "trend") {
 			return shell(
-				<TrendingUpIcon {...slotProps} className={mergedClassName} {...(props as any)} />
+				<TrendingUpIcon {...slotProps} className={mergedClassName} {...props} />
 			);
 		}
 
 		if (variant === "arrow") {
 			return shell(
-				<ArrowUpIcon {...slotProps} className={mergedClassName} {...(props as any)} />
+				<ArrowUpIcon {...slotProps} className={mergedClassName} {...props} />
 			);
 		}
 
 		return shell(
-			<ChevronUpIcon {...slotProps} className={mergedClassName} {...(props as any)} />
+			<ChevronUpIcon {...slotProps} className={mergedClassName} {...props} />
 		);
 	}
 
 	if (variant === "trend") {
 		return shell(
-			<TrendingDownIcon {...slotProps} className={mergedClassName} {...(props as any)} />
+			<TrendingDownIcon {...slotProps} className={mergedClassName} {...props} />
 		);
 	}
 
 	if (variant === "arrow") {
 		return shell(
-			<ArrowDownIcon {...slotProps} className={mergedClassName} {...(props as any)} />
+			<ArrowDownIcon {...slotProps} className={mergedClassName} {...props} />
 		);
 	}
 
 	return shell(
-		<ChevronDownIcon {...slotProps} className={mergedClassName} {...(props as any)} />
+		<ChevronDownIcon {...slotProps} className={mergedClassName} {...props} />
 	);
 }
 
@@ -169,7 +169,7 @@ function DeltaValue({
 		<span
 			className={cn("tabular-nums", className)}
 			data-slot="delta-value"
-			{...(props as any)}
+			{...props}
 		>
 			{formattedValue}
 			{suffix}

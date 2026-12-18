@@ -22,13 +22,13 @@ export async function proxy(request: NextRequest) {
         setAll(cookiesToSet) {
           try {
             cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
-          } catch (_) {}
+          } catch {}
           supabaseResponse = NextResponse.next({ request })
           try {
             cookiesToSet.forEach(({ name, value, options }) =>
               supabaseResponse.cookies.set(name, value, options)
             )
-          } catch (_) {}
+          } catch {}
         },
       },
     }
@@ -94,7 +94,7 @@ export async function proxy(request: NextRequest) {
       forgetAccess(user.id)
       try {
         await supabase.auth.signOut()
-      } catch (_) {}
+      } catch {}
       if (request.nextUrl.pathname.startsWith('/api/')) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
       }

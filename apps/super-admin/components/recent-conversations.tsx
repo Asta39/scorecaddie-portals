@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import type { DashboardData } from "@/lib/types";
 import type { ComponentProps } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,13 +25,13 @@ export function RecentConversations({
 	className,
 	data,
 	...props
-}: ComponentProps<typeof Card> & { data?: any }) {
+}: ComponentProps<typeof Card> & { data?: DashboardData }) {
 	const flags = data?.flags || [];
 
 	return (
 		<Card
 			className={cn("gap-0 shadow-none md:col-span-2 dark:ring-0 flex flex-col", className)}
-			{...(props as any)}
+			{...props}
 		>
 			<CardHeader className="border-b">
 				<CardTitle>Unresolved Flags</CardTitle>
@@ -47,7 +48,7 @@ export function RecentConversations({
 						</TableRow>
 					</TableHeader>
 					<TableBody>
-						{flags.map((f: any) => (
+						{flags.map((f) => (
 							<TableRow
 								className="h-14 hover:bg-transparent"
 								key={f.id}
@@ -61,7 +62,7 @@ export function RecentConversations({
 									</Badge>
 								</TableCell>
 								<TableCell className="hidden max-w-40 sm:table-cell">
-									<span className="line-clamp-1 text-muted-foreground text-sm" title={f.details}>
+									<span className="line-clamp-1 text-muted-foreground text-sm" title={f.details ?? undefined}>
 										{f.details}
 									</span>
 								</TableCell>

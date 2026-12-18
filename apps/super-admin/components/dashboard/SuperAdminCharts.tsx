@@ -32,7 +32,7 @@ export function PlatformRevenueChart({ data }: { data: RevenuePoint[] }) {
             fontSize: 12, boxShadow: '0 4px 16px rgba(0,0,0,0.08)',
             color: 'var(--card-foreground)'
           }}
-          formatter={(value: any) => [`KES ${Number(value).toLocaleString()}`, 'Revenue']}
+          formatter={(value) => [`KES ${Number(value).toLocaleString()}`, 'Revenue']}
           labelStyle={{ fontWeight: 700, color: 'var(--foreground)' }}
         />
         <Area
