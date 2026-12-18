@@ -1,16 +1,41 @@
 'use client'
-import { ClubMascot, MascotState } from '@/components/mascot'
+import { EmptyState } from '@/components/empty-state'
 import { FeatureTip } from '@/components/feature-tip'
-import { toast } from '@/components/mascot-toast'
+import { toast } from '@/components/toast'
 
-import React, { useState, useEffect, Fragment } from 'react'
+import { useState, useEffect, Fragment } from 'react'
 import { createClient } from '@/lib/supabase-client'
-import { Calendar, Settings, FileDown, Search, Plus, Trash2 } from 'lucide-react'
+import { FileDown } from 'lucide-react'
 import jsPDF from 'jspdf'
-import autoTable from 'jspdf-autotable'
+import autoTable, { type CellDef } from 'jspdf-autotable'
 import { computeHandicaps, formatHandicaps, type HandicapTee } from '@/lib/handicap'
 import { RowsSkeleton } from '@/components/ui/page-skeletons'
 import { getCurrentUser, getCurrentAdminRow } from '@/lib/current-admin'
+import { formatKes } from '@/lib/reciprocal'
+import { clubToday } from '@/lib/dates'
+
+/** A booking made at the reciprocal rate: whose pass it is, their home club, the fee. */
+type ReciprocalBooking = { playerId: string | null; homeClub: string; fee: number | null }
+type SheetPlayer = { user_id: string | null; custom_name: string | null; booking_id?: string }
+type SheetMembership = { club_id: string; status: string }
+type BookedPlayer = SheetPlayer & {
+  User: { name: string | null; handicap: number | null; player_club_memberships: SheetMembership[] | null } | null
+}
+type SheetBooking = { id: string; tee_time: string; casual_tee_time_players: BookedPlayer[] }
+type TimeSlot = { time_slot: string; remaining_capacity: number; is_blocked: boolean; block_reason: string | null }
+
+function ReciprocalBadge({ r, compact }: { r: ReciprocalBooking; compact?: boolean }) {
+  return (
+    <span
+      className={compact
+        ? 'block text-[11px] font-medium leading-tight mt-0.5 text-amber-800'
+        : 'px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 whitespace-nowrap'}
+      title="Reciprocal visitor: check them in on the Reciprocal page"
+    >
+      Reciprocal · {r.homeClub}{r.fee != null ? ` · ${formatKes(r.fee)}` : ''}
+    </span>
+  )
+}
 
 export default function TeeTimesPage() {
   const supabase = createClient()
@@ -36,9 +61,10 @@ export default function TeeTimesPage() {
   const [tees, setTees] = useState<{ id: string; name: string; courseRating: number | null; slopeRating: number | null; par: number | null }[]>([])
 
   // Sheet State
-  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0])
-  const [timeSlots, setTimeSlots] = useState<any[]>([])
-  const [bookings, setBookings] = useState<any[]>([])
+  const [selectedDate, setSelectedDate] = useState(clubToday())
+  const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([])
+  const [bookings, setBookings] = useState<SheetBooking[]>([])
+  const [reciprocal, setReciprocal] = useState<Map<string, ReciprocalBooking>>(new Map())
   const [expandedRow, setExpandedRow] = useState<string | null>(null)
   const [sheetView, setSheetView] = useState<'grid' | 'list'>('grid')
 
@@ -58,18 +84,6 @@ export default function TeeTimesPage() {
     }
     loadClub()
   }, [])
-
-  useEffect(() => {
-    if (courseId) {
-      loadSettings()
-    }
-  }, [courseId])
-
-  useEffect(() => {
-    if (courseId && activeTab === 'sheet') {
-      loadTeeSheet()
-    }
-  }, [courseId, activeTab, selectedDate])
 
   const loadSettings = async () => {
     const { data } = await supabase
@@ -102,12 +116,19 @@ export default function TeeTimesPage() {
     return { courseRating: t.courseRating, slopeRating: t.slopeRating, par: t.par }
   })()
 
-  const playerHandicapText = (p: any) =>
+  const playerHandicapText = (p: BookedPlayer) =>
     p.custom_name ? '' : formatHandicaps(p.User?.handicap, computeHandicaps(p.User?.handicap, handicapTee, allowance))
 
-  const isAway = (p: any) =>
+  // Only the player whose pass it is gets the badge; their own guests don't.
+  const reciprocalOf = (p: SheetPlayer): ReciprocalBooking | null => {
+    const r = p.booking_id ? reciprocal.get(p.booking_id) : undefined
+    if (!r || p.custom_name) return null
+    return r.playerId == null || r.playerId === p.user_id ? r : null
+  }
+
+  const isAway = (p: BookedPlayer) =>
     !p.custom_name &&
-    !(p.User?.player_club_memberships ?? []).some((m: any) => m.club_id === clubId && m.status === 'active')
+    !(p.User?.player_club_memberships ?? []).some(m => m.club_id === clubId && m.status === 'active')
 
   const saveSettings = async () => {
     if (!courseId) return
@@ -159,10 +180,60 @@ export default function TeeTimesPage() {
     if (bookingsError) console.error('Failed to load tee sheet bookings:', bookingsError)
 
     if (slots) setTimeSlots(slots)
-    if (bookingsData) setBookings(bookingsData)
+    if (bookingsData) {
+      // Players carry their booking's id, so each one can be matched to its rate.
+      setBookings((bookingsData as unknown as SheetBooking[]).map(b => ({
+        ...b,
+        casual_tee_time_players: (b.casual_tee_time_players ?? []).map(p => ({ ...p, booking_id: b.id })),
+      })))
+    }
+    setReciprocal(await loadReciprocalBookings())
 
     setLoading(false)
   }
+
+  // Reciprocal bookings (rate_type, fee_kes and pass_id come with reciprocal
+  // play). Asked for separately so the tee sheet still loads in a database
+  // that doesn't have those columns yet.
+  const loadReciprocalBookings = async (): Promise<Map<string, ReciprocalBooking>> => {
+    const out = new Map<string, ReciprocalBooking>()
+    const { data: rows, error } = await supabase
+      .from('casual_tee_time_bookings')
+      .select('id, fee_kes, pass_id')
+      .eq('course_id', courseId)
+      .eq('booking_date', selectedDate)
+      .eq('rate_type', 'reciprocal')
+    if (error || !rows?.length) return out
+    type PassRow = { id: string; player_id: string; home_club_id: string }
+    const bookingRows = rows as { id: string; fee_kes: number | null; pass_id: string | null }[]
+    const passIds = bookingRows.map(r => r.pass_id).filter((id): id is string => !!id)
+    const { data: passes } = passIds.length
+      ? await supabase.from('reciprocal_passes').select('id, player_id, home_club_id').in('id', passIds)
+      : { data: [] as PassRow[] }
+    const clubIds = [...new Set(((passes ?? []) as PassRow[]).map(p => p.home_club_id))]
+    const { data: clubs } = clubIds.length
+      ? await supabase.from('clubs').select('id, name').in('id', clubIds)
+      : { data: [] as { id: string; name: string }[] }
+    const passOf = new Map(((passes ?? []) as PassRow[]).map(p => [p.id, p]))
+    const clubOf = new Map(((clubs ?? []) as { id: string; name: string }[]).map(c => [c.id, c.name]))
+    for (const r of bookingRows) {
+      const pass = r.pass_id ? passOf.get(r.pass_id) : undefined
+      out.set(r.id, { playerId: pass?.player_id ?? null, homeClub: (pass && clubOf.get(pass.home_club_id)) || 'partner club', fee: r.fee_kes ?? null })
+    }
+    return out
+  }
+
+  useEffect(() => {
+    if (courseId) {
+      queueMicrotask(loadSettings)
+    }
+  }, [courseId])
+
+  useEffect(() => {
+    if (courseId && activeTab === 'sheet') {
+      queueMicrotask(loadTeeSheet)
+    }
+  }, [courseId, activeTab, selectedDate])
 
   const exportTeeSheetPdf = () => {
     const doc = new jsPDF()
@@ -185,7 +256,7 @@ export default function TeeTimesPage() {
     doc.text(`Daily Tee Sheet — ${formattedDate}`, 14, 24)
     doc.setTextColor(0, 0, 0)
 
-    const rows: (string | { content: string; colSpan: number; styles: any })[][] = []
+    const rows: (string | (CellDef & { content: string; colSpan: number }))[][] = []
 
     const sortedSlots = [...timeSlots].sort((a, b) => a.time_slot.localeCompare(b.time_slot))
     for (const slot of sortedSlots) {
@@ -202,11 +273,13 @@ export default function TeeTimesPage() {
         },
       ])
 
-      players.forEach((p: any, idx: number) => {
+      players.forEach((p, idx) => {
         const name = p.custom_name || p.User?.name || 'Unknown'
-        const type = p.custom_name ? 'Guest' : isAway(p) ? 'Away' : 'Member'
+        const recip = reciprocalOf(p)
+        const type = p.custom_name ? 'Guest' : recip ? 'Reciprocal' : isAway(p) ? 'Away' : 'Member'
+        const label = recip ? `${name} (${recip.homeClub}${recip.fee != null ? `, ${formatKes(recip.fee)}` : ''})` : name
         const handicap = playerHandicapText(p) || '—'
-        rows.push([String(idx + 1), name, type, handicap, ''])
+        rows.push([String(idx + 1), label, type, handicap, ''])
       })
     }
 
@@ -217,13 +290,13 @@ export default function TeeTimesPage() {
       autoTable(doc, {
         startY: 40,
         head: [['#', 'Player', 'Type', 'Handicap', 'Present']],
-        body: rows as any,
+        body: rows,
         theme: 'grid',
         headStyles: { fillColor: brand, textColor: 255, fontStyle: 'bold' },
         styles: { fontSize: 10, cellPadding: 4, lineColor: [220, 220, 220] },
         columnStyles: {
           0: { halign: 'center', cellWidth: 10 },
-          2: { halign: 'center', cellWidth: 22 },
+          2: { halign: 'center', cellWidth: 26 },
           3: { halign: 'center', cellWidth: 48 },
           4: { halign: 'center', cellWidth: 26, minCellHeight: 12 },
         },
@@ -298,7 +371,7 @@ export default function TeeTimesPage() {
 
       {!loading && !courseId ? (
         <div className="card py-10 text-center text-text-muted">
-          This club isn't linked to a course yet, so casual tee times can't be managed here.
+          This club isn&apos;t linked to a course yet, so casual tee times can&apos;t be managed here.
           Ask the platform admin to link a course to this club.
         </div>
       ) : (
@@ -364,12 +437,10 @@ export default function TeeTimesPage() {
           {!loading && timeSlots.length > 0 && (
             timeSlots.every(s => s.remaining_capacity === 0) ? (
               <div className="card flex items-center gap-3 px-4 py-3 mb-4">
-                <ClubMascot mood="work" size={44} hop />
                 <p className="font-semibold text-foreground">Fully booked. Every slot is taken.</p>
               </div>
             ) : bookings.length === 0 ? (
               <div className="card flex items-center gap-3 px-4 py-3 mb-4">
-                <ClubMascot mood="sleep" size={44} />
                 <p className="text-sm text-muted-foreground"><span className="font-semibold text-foreground">No bookings yet for this day.</span> Members book from the app.</p>
               </div>
             ) : null
@@ -379,7 +450,7 @@ export default function TeeTimesPage() {
           ) : sheetView === 'grid' ? (
             <div className="space-y-2">
               {timeSlots.length === 0 && (
-                <MascotState title="No tee times set up">Add the first and last tee time under Settings &amp; Configuration.</MascotState>
+                <EmptyState title="No tee times set up">Add the first and last tee time under Settings &amp; Configuration.</EmptyState>
               )}
               {timeSlots.map((slot, index) => {
                 const players = bookings
@@ -415,6 +486,7 @@ export default function TeeTimesPage() {
                                   {p.custom_name && '(GUEST)'}
                                 </div>
                               )}
+                              {reciprocalOf(p) && <ReciprocalBadge r={reciprocalOf(p)!} compact />}
                             </div>
                           )
                         })}
@@ -491,7 +563,7 @@ export default function TeeTimesPage() {
                                 <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Booked Players</h4>
                                 {players.map((p, idx) => {
                                   const memberships = p.User?.player_club_memberships || []
-                                  const isMember = memberships.some((m: any) => m.club_id === clubId && m.status === 'active')
+                                  const isMember = memberships.some(m => m.club_id === clubId && m.status === 'active')
                                   const homeClub = memberships.length > 0 ? memberships[0].club_id : 'Unknown'
 
                                   return (
@@ -507,7 +579,7 @@ export default function TeeTimesPage() {
                                           <p className="text-xs text-gray-500 font-medium">{playerHandicapText(p)}</p>
                                         )}
                                         {!p.custom_name && !isMember && (
-                                          <p className="text-xs text-gray-500">Home Club: <span className="font-medium">{homeClub.replace('-', ' ').toUpperCase()}</span></p>
+                                          <p className="text-xs text-gray-500">Home Club: <span className="font-medium">{reciprocalOf(p)?.homeClub ?? homeClub.replace('-', ' ').toUpperCase()}</span></p>
                                         )}
                                       </div>
                                       <div className="flex items-center gap-2">
@@ -518,6 +590,7 @@ export default function TeeTimesPage() {
                                         ) : (
                                           <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">Visitor</span>
                                         )}
+                                        {reciprocalOf(p) && <ReciprocalBadge r={reciprocalOf(p)!} />}
                                       </div>
                                     </div>
                                   )
@@ -532,7 +605,7 @@ export default function TeeTimesPage() {
                   {timeSlots.length === 0 && (
                     <tr>
                       <td colSpan={4} className="p-0">
-                        <MascotState title="No tee times set up">Add the first and last tee time under Settings &amp; Configuration.</MascotState>
+                        <EmptyState title="No tee times set up">Add the first and last tee time under Settings &amp; Configuration.</EmptyState>
                       </td>
                     </tr>
                   )}

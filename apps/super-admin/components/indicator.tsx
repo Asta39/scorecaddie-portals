@@ -41,7 +41,7 @@ export function StatusIndicator({
 	return (
 		<span
 			className={cn(statusIndicatorVariants({ color, pulse }), className)}
-			{...(props as any)}
+			{...props}
 		>
 			<span aria-hidden data-slot="indicator-ping" />
 			<span aria-hidden data-slot="indicator-dot" />

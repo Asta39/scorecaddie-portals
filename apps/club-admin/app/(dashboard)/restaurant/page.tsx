@@ -1,12 +1,13 @@
 'use client'
 
-import { MascotState } from '@/components/mascot'
-import { toast } from '@/components/mascot-toast'
-import React, { useState, useEffect } from 'react'
+import { EmptyState } from '@/components/empty-state'
+import { toast } from '@/components/toast'
+import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase-client'
-import { MapPin, UtensilsCrossed, Grid3x3, Plus, Trash2, Pencil, X, Check, FileText, Upload, CalendarCheck } from 'lucide-react'
+import { MapPin, UtensilsCrossed, Grid3x3, Plus, Trash2, X, Check, FileText, Upload, CalendarCheck } from 'lucide-react'
 import { HeaderSkeleton, TabsSkeleton, CardSkeleton } from '@/components/ui/page-skeletons'
 import { getCurrentUser, getCurrentAdminRow } from '@/lib/current-admin'
+import { clubToday } from '@/lib/dates'
 
 type Location = {
   id: string
@@ -71,8 +72,6 @@ export default function RestaurantPage() {
   const [menuDocs, setMenuDocs] = useState<MenuDocument[]>([])
   const [reservations, setReservations] = useState<Reservation[]>([])
 
-  useEffect(() => { loadClub() }, [])
-
   const loadClub = async () => {
     setLoading(true)
     const user = await getCurrentUser()
@@ -131,7 +130,7 @@ export default function RestaurantPage() {
   }
 
   const fetchReservations = async (cId: string) => {
-    const today = new Date().toISOString().split('T')[0]
+    const today = clubToday()
     const { data, error } = await supabase
       .from('club_restaurant_reservations')
       .select(`
@@ -146,14 +145,16 @@ export default function RestaurantPage() {
     if (error) console.error('Failed to load reservations:', error)
     if (!data) return
 
-    const playerIds = [...new Set(data.map((r: any) => r.player_id))]
+    const playerIds = [...new Set(data.map((r: { player_id: string }) => r.player_id))]
     const { data: players } = playerIds.length
       ? await supabase.from('User').select('id, name').in('id', playerIds)
       : { data: [] as { id: string; name: string }[] }
     const nameById = new Map((players ?? []).map(p => [p.id, p.name]))
 
-    setReservations((data as any[]).map(r => ({ ...r, playerName: nameById.get(r.player_id) ?? 'Unknown' })))
+    setReservations((data as unknown as Reservation[]).map(r => ({ ...r, playerName: nameById.get(r.player_id) ?? 'Unknown' })))
   }
+
+  useEffect(() => { queueMicrotask(loadClub) }, [])
 
   if (loading) {
     return (
@@ -378,7 +379,7 @@ function LocationsTab({ clubId, locations, onChange }: { clubId: string, locatio
           </div>
         ))}
         {locations.length === 0 && (
-          <MascotState title="No locations yet">Add your first one above, like the Terrace or the Sports Bar.</MascotState>
+          <EmptyState title="No locations yet">Add your first one above, like the Terrace or the Sports Bar.</EmptyState>
         )}
       </div>
     </div>
@@ -394,8 +395,8 @@ function TablesTab({ locations, tables, onChange }: { locations: Location[], tab
   const [seatCount, setSeatCount] = useState(4)
 
   useEffect(() => {
-    if (!selectedLocation && locations.length > 0) setSelectedLocation(locations[0].id)
-  }, [locations])
+    if (!selectedLocation && locations.length > 0) queueMicrotask(() => setSelectedLocation(locations[0].id))
+  }, [locations, selectedLocation])
 
   const create = async () => {
     if (!selectedLocation || !tableNumber.trim()) return
@@ -462,7 +463,7 @@ function TablesTab({ locations, tables, onChange }: { locations: Location[], tab
             onChange={e => setTableNumber(e.target.value)}
             className="w-28 bg-background border rounded-xl px-4 py-2 outline-none text-sm"
           />
-          <select value={shape} onChange={e => setShape(e.target.value as any)} className="bg-background border rounded-xl px-4 py-2 outline-none text-sm">
+          <select value={shape} onChange={e => setShape(e.target.value as TableRow['shape'])} className="bg-background border rounded-xl px-4 py-2 outline-none text-sm">
             <option value="round">Round</option>
             <option value="rectangular">Rectangular</option>
           </select>
@@ -497,7 +498,7 @@ function TablesTab({ locations, tables, onChange }: { locations: Location[], tab
           </div>
         ))}
         {tablesForLocation.length === 0 && (
-          <MascotState className="col-span-full" title="No tables here yet">Add a table and its seats so members can book it.</MascotState>
+          <EmptyState className="col-span-full" title="No tables here yet">Add a table and its seats so members can book it.</EmptyState>
         )}
       </div>
     </div>
@@ -523,6 +524,7 @@ function MenuTab({ clubId, menu, onChange, menuDocs, onDocsChange }: {
     }
     setIsUploading(true)
     try {
+      // eslint-disable-next-line react-hooks/purity -- runs only from the file input's onChange, never during render
       const path = `${clubId}/${Date.now()}-${file.name}`
       const { error: uploadError } = await supabase.storage.from('menu-pdfs').upload(path, file, {
         contentType: 'application/pdf',
@@ -621,14 +623,14 @@ function MenuTab({ clubId, menu, onChange, menuDocs, onDocsChange }: {
           </div>
         ))}
         {menuDocs.length === 0 && (
-          <MascotState size={64} title="No menus uploaded yet" />
+          <EmptyState title="No menus uploaded yet" />
         )}
       </div>
     </div>
 
     <div className="card p-6">
       <div className="flex justify-between items-center mb-6">
-        <p className="text-sm text-text-muted">Dishes shown to players in the mobile app's Restaurant tab.</p>
+        <p className="text-sm text-text-muted">Dishes shown to players in the mobile app&apos;s Restaurant tab.</p>
         {!isCreating && (
           <button
             className="flex items-center gap-1.5 bg-primary text-white rounded-xl px-4 py-2 text-sm font-medium"
@@ -699,7 +701,7 @@ function MenuTab({ clubId, menu, onChange, menuDocs, onDocsChange }: {
           )
         })}
         {menu.length === 0 && (
-          <MascotState title="No dishes yet">Add your first one above.</MascotState>
+          <EmptyState title="No dishes yet">Add your first one above.</EmptyState>
         )}
       </div>
     </div>

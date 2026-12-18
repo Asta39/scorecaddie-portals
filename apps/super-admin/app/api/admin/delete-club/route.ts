@@ -21,7 +21,7 @@ export async function DELETE(req: NextRequest) {
     }
 
     return NextResponse.json({ success: true })
-  } catch (err: any) {
+  } catch (err) {
     console.error('Unexpected delete club error:', err)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }

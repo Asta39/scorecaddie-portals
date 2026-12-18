@@ -1,6 +1,6 @@
 'use client'
-import { ClubMascot, MascotState } from '@/components/mascot'
-import { toast } from '@/components/mascot-toast'
+import { EmptyState } from '@/components/empty-state'
+import { toast } from '@/components/toast'
 
 import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
@@ -11,9 +11,10 @@ import {
   Printer, Save, RefreshCw, AlertTriangle, X, Camera
 } from 'lucide-react'
 import jsPDF from 'jspdf'
-import 'jspdf-autotable'
+import autoTable from 'jspdf-autotable'
 import { ScorecardScannerModal } from '../../../../components/ScorecardScannerModal'
 import { HeaderSkeleton, StatGridSkeleton, TabsSkeleton, RowsSkeleton } from '@/components/ui/page-skeletons'
+import { courseIdFor } from '@/lib/course-id'
 
 type Competition = {
   id: string
@@ -109,15 +110,18 @@ export default function CompetitionDetailsPage() {
   const [scannerData, setScannerData] = useState<{playerId: string, playerName: string, entryId: string} | null>(null)
 
   // Scorecard entry and course holes state
-  const [courseHoles, setCourseHoles] = useState<any[]>([])
+  const [courseHoles, setCourseHoles] = useState<{ holeNumber: number; par: number; handicapIndex: number }[]>([])
   const [isScorecardModalOpen, setIsScorecardModalOpen] = useState(false)
   const [selectedEntry, setSelectedEntry] = useState<Entry | null>(null)
   const [scorecardInputs, setScorecardInputs] = useState<Record<number, number | string>>({})
   const [isSavingScorecard, setIsSavingScorecard] = useState(false)
 
   useEffect(() => {
+    if (!competitionId) return
+    let channel: ReturnType<typeof supabase.channel> | null = null
+    let cancelled = false
+
     const fetchDetails = async () => {
-      if (!competitionId) return
 
       const { data: compData } = await supabase
         .from('competitions')
@@ -132,7 +136,7 @@ export default function CompetitionDetailsPage() {
         const { data: holesData } = await supabase
           .from('CourseHole')
           .select('*')
-          .eq('courseId', compData.club_id)
+          .eq('courseId', await courseIdFor(supabase, compData.club_id))
           .order('holeNumber', { ascending: true })
         
         if (holesData) {
@@ -155,8 +159,8 @@ export default function CompetitionDetailsPage() {
         .eq('competition_id', competitionId)
 
       if (entriesData) {
-        // @ts-ignore
-        setEntries(entriesData)
+        // PostgREST types the embedded user as an array; it is one row.
+        setEntries(entriesData as unknown as Entry[])
       }
 
       const { data: slData } = await supabase
@@ -176,9 +180,10 @@ export default function CompetitionDetailsPage() {
       if (lbData) setLeaderboard(lbData)
 
       setLoading(false)
+      if (cancelled) return
 
-      // Setup Realtime Subscription for Live Scoring
-      const channel = supabase
+      // Live scoring: refetch the leaderboard when results change.
+      channel = supabase
         .channel('admin-leaderboard')
         .on(
           'postgres_changes',
@@ -199,13 +204,17 @@ export default function CompetitionDetailsPage() {
           }
         )
         .subscribe()
-
-      return () => {
-        supabase.removeChannel(channel)
-      }
     }
 
     fetchDetails()
+    // The cleanup has to be returned from the effect itself: returned from
+    // fetchDetails (an async function) React never saw it, and the channel
+    // stayed open after leaving the page.
+    return () => {
+      cancelled = true
+      if (channel) supabase.removeChannel(channel)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the client is recreated each render
   }, [competitionId])
 
   const handleUpdatePaymentStatus = async (entryId: string, newStatus: string) => {
@@ -275,8 +284,7 @@ export default function CompetitionDetailsPage() {
 
     const headers = [["Pos", "Player Name", "H.I.", "P.H.", "Status", "Gross", "Net", "Points"]]
 
-    // @ts-ignore
-    doc.autoTable({
+    autoTable(doc, {
       head: headers,
       body: tableRows,
       startY: 50,
@@ -313,8 +321,7 @@ export default function CompetitionDetailsPage() {
 
     const headers = [["Player Name", "H.I.", "Entry Status", "Payment Status"]]
 
-    // @ts-ignore
-    doc.autoTable({
+    autoTable(doc, {
       head: headers,
       body: tableRows,
       startY: 50,
@@ -353,8 +360,7 @@ export default function CompetitionDetailsPage() {
 
     const headers = [["Time", "Tee", "Group", "Player Name", "H.I.", "P.H."]]
 
-    // @ts-ignore
-    doc.autoTable({
+    autoTable(doc, {
       head: headers,
       body: tableRows,
       startY: 50,
@@ -393,8 +399,7 @@ export default function CompetitionDetailsPage() {
 
     const headers = [["Time", "Tee", "Group", "Player Name", "H.I.", "P.H."]]
 
-    // @ts-ignore
-    doc.autoTable({
+    autoTable(doc, {
       head: headers,
       body: tableRows,
       startY: 50,
@@ -453,7 +458,7 @@ export default function CompetitionDetailsPage() {
 
     if (resData?.scorecard && Array.isArray(resData.scorecard)) {
       const inputs: Record<number, number> = {}
-      resData.scorecard.forEach((h: any) => {
+      resData.scorecard.forEach((h: { hole?: number; strokes?: number }) => {
         if (h.hole && h.strokes) {
           inputs[h.hole] = h.strokes
         }
@@ -531,7 +536,7 @@ export default function CompetitionDetailsPage() {
 
     // Sort function based on selected method
     const sortPlayers = (players: Entry[]) => {
-      let sorted = [...players]
+      const sorted = [...players]
       if (sortMethod === 'handicap') {
         sorted.sort((a, b) => (a.user?.handicapIndex ?? 99) - (b.user?.handicapIndex ?? 99))
       } else if (sortMethod === 'entry_date') {
@@ -705,9 +710,10 @@ export default function CompetitionDetailsPage() {
 
       setSaveSuccess(true)
       setGeneratedGroups([])
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error saving start sheet:', err)
-      toast.error('Couldn\'t save the start sheet.', err?.message || err?.details || String(err))
+      const e = err as { message?: string; details?: string } | null
+      toast.error('Couldn\'t save the start sheet.', e?.message || e?.details || String(err))
     } finally {
       setIsSaving(false)
     }
@@ -874,7 +880,7 @@ export default function CompetitionDetailsPage() {
                 {entries.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="p-0">
-                      <MascotState title="No entries yet">Players enter from the Competitions tab in the app.</MascotState>
+                      <EmptyState title="No entries yet">Players enter from the Competitions tab in the app.</EmptyState>
                     </td>
                   </tr>
                 ) : entries.map(entry => (
@@ -954,7 +960,7 @@ export default function CompetitionDetailsPage() {
             {confirmedEntries.length === 0 && (
               <div className="flex items-center gap-3 p-4 bg-destructive/10 border border-destructive/20 rounded-xl mb-6 text-sm text-destructive">
                 <AlertTriangle size={18} className="shrink-0" />
-                No confirmed entries yet. Approve entries in the "Entries & Payments" tab first.
+                No confirmed entries yet. Approve entries in the &quot;Entries &amp; Payments&quot; tab first.
               </div>
             )}
 
@@ -1254,7 +1260,7 @@ export default function CompetitionDetailsPage() {
 
           {startList.length === 0 && generatedGroups.length === 0 && !saveSuccess && (
             <div className="card">
-              <MascotState title="No starting sheet yet">Use the generator above to create and publish one.</MascotState>
+              <EmptyState title="No starting sheet yet">Use the generator above to create and publish one.</EmptyState>
             </div>
           )}
         </div>
@@ -1265,7 +1271,6 @@ export default function CompetitionDetailsPage() {
         <div className="card p-6 space-y-6">
           <div className="flex items-center justify-between border-b border-border pb-4">
             <h2 className="text-lg font-semibold flex items-center gap-3 text-foreground">
-              <ClubMascot mood={leaderboard.length > 0 ? 'work' : 'idle'} size={44} />
               Live Leaderboard
             </h2>
             <button
@@ -1294,7 +1299,7 @@ export default function CompetitionDetailsPage() {
                 {leaderboard.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="p-0">
-                      <MascotState title="No scores yet">Scores appear here live as players finish holes.</MascotState>
+                      <EmptyState title="No scores yet">Scores appear here live as players finish holes.</EmptyState>
                     </td>
                   </tr>
                 ) : leaderboard.map((lb, i) => (

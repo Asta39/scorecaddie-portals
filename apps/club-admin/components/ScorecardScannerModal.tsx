@@ -1,9 +1,10 @@
 'use client'
-import { MascotState } from '@/components/mascot'
+import { EmptyState } from '@/components/empty-state'
 
 import React, { useState, useRef } from 'react'
 import { Camera, X, Check, Loader2, AlertTriangle } from 'lucide-react'
 import { createClient } from '@/lib/supabase-client'
+import { courseIdFor } from '@/lib/course-id'
 
 type HoleScore = {
   hole: number
@@ -80,15 +81,15 @@ export function ScorecardScannerModal({
           if (data.error) throw new Error(data.error)
 
           setScanResult(data.result)
-        } catch (err: any) {
-          setError(err.message || 'Failed to scan scorecard')
+        } catch (err) {
+          setError((err as { message?: string }).message || 'Failed to scan scorecard')
         } finally {
           setIsScanning(false)
         }
       }
       reader.readAsDataURL(file)
-    } catch (err: any) {
-      setError(err.message)
+    } catch (err) {
+      setError((err as Error).message)
       setIsScanning(false)
     }
   }
@@ -111,47 +112,63 @@ export function ScorecardScannerModal({
     setError(null)
 
     try {
-      // 1. Create a Round for this player
-      const { data: roundData, error: roundError } = await supabase
+      // Saved the same way the app saves a certified competition card
+      // (competition_providers.dart): one Round per player per competition,
+      // with stable ids, so scanning a card again updates it instead of
+      // adding a second round. courseIdFor accepts a club or a course id.
+      const roundId = `comp_${competitionId}_${playerId}`
+      const now = new Date().toISOString()
+      const scored = scanResult.holes.filter(h => h.score !== null)
+      const coursePar = scanResult.holes.reduce((sum, h) => sum + (h.par ?? 4), 0)
+      const gross = scanResult.gross_total ?? scored.reduce((sum, h) => sum + (h.score ?? 0), 0)
+
+      const courseId = await courseIdFor(supabase, clubId)
+      const { data: course } = await supabase
+        .from('Course')
+        .select('name')
+        .eq('id', courseId)
+        .maybeSingle()
+
+      const { error: roundError } = await supabase
         .from('Round')
-        .insert({
-          playerId,
-          courseId: clubId,
-          teeTime: new Date().toISOString(),
-          isGroup: false,
-          source: 'scanned',
+        .upsert({
+          id: roundId,
+          userId: playerId,
+          courseId,
+          courseName: course?.name ?? clubName,
+          coursePar,
+          playedAt: now,
+          totalScore: gross,
+          scoreVsPar: gross - coursePar,
+          holesPlayed: scored.length,
+          source: 'COMPETITION_SCANNED',
           scannerConfidence: scanResult.confidence,
           scannerPlayerSlot: scanResult.player_slot,
-          totalScore: scanResult.gross_total ?? 0
-        })
-        .select()
-        .single()
+          createdAt: now,
+          updatedAt: now,
+        }, { onConflict: 'id' })
 
       if (roundError) throw roundError
 
-      // 2. Insert HoleScores
-      const holeScoresToInsert = scanResult.holes
-        .filter(h => h.score !== null)
-        .map(h => ({
-          roundId: roundData.id,
-          holeNumber: h.hole,
-          score: h.score,
-          par: h.par,
-          isLive: true
-        }))
-
-      if (holeScoresToInsert.length > 0) {
+      if (scored.length > 0) {
         const { error: hsError } = await supabase
           .from('HoleScore')
-          .insert(holeScoresToInsert)
+          .upsert(scored.map(h => ({
+            id: `hs_${roundId}_${h.hole}`,
+            roundId,
+            holeNumber: h.hole,
+            score: h.score,
+            par: h.par ?? 4,
+            putts: 0,
+          })), { onConflict: 'id' })
 
         if (hsError) throw hsError
       }
 
       onScanSuccess()
       onClose()
-    } catch (err: any) {
-      setError(err.message || 'Failed to save scores')
+    } catch (err) {
+      setError((err as { message?: string }).message || 'Failed to save scores')
     } finally {
       setIsSaving(false)
     }
@@ -193,15 +210,15 @@ export function ScorecardScannerModal({
                 Open Camera / Upload
               </button>
               <p className="text-sm text-gray-500 mt-4">
-                Take a clear photo of the physical scorecard. Ensure the player's name and scores are legible.
+                Take a clear photo of the physical scorecard. Ensure the player&apos;s name and scores are legible.
               </p>
             </div>
           )}
 
           {isScanning && (
-            <MascotState mood="work" title="Reading your scorecard…">
+            <EmptyState busy title="Reading your scorecard…">
               Finding each hole&apos;s par, stroke index and yardage. This takes a few seconds.
-            </MascotState>
+            </EmptyState>
           )}
 
           {scanResult && !isScanning && (

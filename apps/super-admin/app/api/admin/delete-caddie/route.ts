@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
           .eq('userId', uid)
 
         if (userRounds && userRounds.length > 0) {
-          const roundIds = userRounds.map((r: any) => r.id)
+          const roundIds = userRounds.map((r: { id: string }) => r.id)
           await supabaseAdmin.from('HoleScore').delete().in('roundId', roundIds)
         }
 
@@ -81,14 +81,14 @@ export async function POST(req: NextRequest) {
         if (authDeleteError) {
           console.error('Delete caddie auth user error:', authDeleteError)
           // If user already deleted or doesn't exist, we can continue to clear the database row
-          const errStatus = (authDeleteError as any).status
+          const errStatus = authDeleteError.status
           if (errStatus !== 404 && errStatus !== 422) {
             return NextResponse.json({ error: authDeleteError.message }, { status: 500 })
           }
         }
-      } catch (err: any) {
+      } catch (err) {
         console.error('Cascading delete for user data failed:', err)
-        return NextResponse.json({ error: err.message || 'Failed to delete linked user data' }, { status: 500 })
+        return NextResponse.json({ error: (err instanceof Error && err.message) || 'Failed to delete linked user data' }, { status: 500 })
       }
     }
 

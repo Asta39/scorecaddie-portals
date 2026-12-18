@@ -77,9 +77,9 @@ export default function AuthCallbackPage() {
         // client on the next page must re-initialize from the cookies the
         // server just set, and middleware must see them immediately too.
         window.location.href = next
-      } catch (err: any) {
+      } catch (err) {
         console.error('Auth callback failed:', err)
-        setError(err?.message || 'This link is invalid or has expired.')
+        setError((err as { message?: string } | null)?.message || 'This link is invalid or has expired.')
       }
     }
 

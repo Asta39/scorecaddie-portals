@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import type { DashboardData } from "@/lib/types";
 import type { ComponentProps } from "react";
 import { CartesianGrid, LabelList, Line, LineChart, XAxis } from "recharts";
 import {
@@ -29,7 +30,7 @@ export function FirstReplyTimeChart({
 	className,
 	data,
 	...props
-}: ComponentProps<typeof Card> & { data?: any }) {
+}: ComponentProps<typeof Card> & { data?: DashboardData }) {
 	const chartRows = data?.monthlyRevenue || [];
 
 	const firstAmount = chartRows[0]?.amount ?? 0;
@@ -41,7 +42,7 @@ export function FirstReplyTimeChart({
 	return (
 		<Card
 			className={cn("shadow-none md:col-span-2 dark:ring-0", className)}
-			{...(props as any)}
+			{...props}
 		>
 			<CardHeader className="space-y-1">
 				<div className="flex flex-wrap items-center gap-2">

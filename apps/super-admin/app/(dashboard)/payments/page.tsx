@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase'
+import type { PaymentRow } from '@/lib/types'
 import { format, subMonths, startOfMonth, endOfMonth } from 'date-fns'
 import { TrendingUp, Wallet, AlertCircle } from 'lucide-react'
 import { PlatformRevenueChart } from '@/components/dashboard/SuperAdminCharts'
@@ -14,19 +15,19 @@ export default async function PaymentsPage() {
     .order('created_at', { ascending: false })
     .limit(100)
 
-  const allPayments = payments ?? []
+  const allPayments: PaymentRow[] = payments ?? []
 
-  const totalConfirmed = allPayments.filter((p: any) => p.status === 'confirmed')
-    .reduce((sum: number, p: any) => sum + p.amount_kes, 0)
+  const totalConfirmed = allPayments.filter((p: PaymentRow) => p.status === 'confirmed')
+    .reduce((sum: number, p: PaymentRow) => sum + p.amount_kes, 0)
 
-  const thisMonth = allPayments.filter((p: any) => {
+  const thisMonth = allPayments.filter((p: PaymentRow) => {
     const d = new Date(p.created_at)
     const now = new Date()
     return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()
   })
 
-  const monthTotal = thisMonth.filter((p: any) => p.status === 'confirmed')
-    .reduce((sum: number, p: any) => sum + p.amount_kes, 0)
+  const monthTotal = thisMonth.filter((p: PaymentRow) => p.status === 'confirmed')
+    .reduce((sum: number, p: PaymentRow) => sum + p.amount_kes, 0)
 
   // Calculate monthly revenue for chart
   const now = new Date()
@@ -76,7 +77,7 @@ export default async function PaymentsPage() {
         {/* Normal Cards */}
         {[
           { label: 'All Time Revenue', value: `KES ${totalConfirmed.toLocaleString()}`, sub: 'Confirmed payments only', icon: Wallet, color: '#10b981', bg: 'rgba(16,185,129,0.1)' },
-          { label: 'Pending / Failed', value: String(payments?.filter((p: any) => p.status !== 'confirmed').length ?? 0), sub: 'Needs investigation', icon: AlertCircle, color: '#ef4444', bg: 'rgba(239,68,68,0.1)' },
+          { label: 'Pending / Failed', value: String(payments?.filter((p: PaymentRow) => p.status !== 'confirmed').length ?? 0), sub: 'Needs investigation', icon: AlertCircle, color: '#ef4444', bg: 'rgba(239,68,68,0.1)' },
         ].map(card => (
           <div key={card.label} className="card p-5">
             <div className="flex items-start justify-between">
@@ -132,10 +133,10 @@ export default async function PaymentsPage() {
                   No payment records yet
                 </td>
               </tr>
-            ) : payments.map((p: any) => (
+            ) : payments.map((p: PaymentRow) => (
               <tr key={p.id}>
                 <td className="text-sm">{format(new Date(p.created_at), 'd MMM yyyy')}</td>
-                <td className="font-medium text-sm">{(p as any).clubs?.name ?? '—'}</td>
+                <td className="font-medium text-sm">{p.clubs?.name ?? '—'}</td>
                 <td className="font-mono text-xs text-muted-foreground">{p.paystack_reference}</td>
                 <td className="text-sm">{p.caddie_count}</td>
                 <td className="font-semibold text-sm">KES {p.amount_kes.toLocaleString()}</td>

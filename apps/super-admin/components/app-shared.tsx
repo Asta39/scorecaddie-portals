@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { LayoutGridIcon, BuildingIcon, UsersIcon, ShieldIcon, BarChart3Icon, CreditCardIcon, FlagIcon, SettingsIcon, UserCogIcon } from "lucide-react";
+import { LayoutGridIcon, BuildingIcon, UsersIcon, ShieldIcon, BarChart3Icon, CreditCardIcon, FlagIcon, SettingsIcon, UserCogIcon, HandshakeIcon } from "lucide-react";
 
 export type SidebarNavItem = {
 	title: string;
@@ -41,6 +41,11 @@ export const navGroups: SidebarNavGroup[] = [
 				title: "Admins",
 				path: "/admins",
 				icon: <ShieldIcon />,
+			},
+			{
+				title: "Reciprocal",
+				path: "/reciprocal",
+				icon: <HandshakeIcon />,
 			},
 		],
 	},

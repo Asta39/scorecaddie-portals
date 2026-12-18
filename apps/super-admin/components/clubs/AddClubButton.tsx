@@ -3,20 +3,22 @@
 import { useState, useRef, useEffect } from 'react'
 import { Plus, X, ChevronDown, Search, Check } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import MascotPicker from '@/components/clubs/MascotPicker'
+import type { CourseOption } from '@/lib/types'
 
-export default function AddClubButton({ courses = [], takenMascots = [] }: { courses?: any[]; takenMascots?: string[] }) {
+export default function AddClubButton({ courses = [] }: { courses?: CourseOption[] }) {
   const [open, setOpen] = useState(false)
 
   // The sidebar's "Add Club" quick action links to /clubs?new=1.
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    if (params.get('new') === '1') {
-      setOpen(true)
-      params.delete('new')
-      const rest = params.toString()
-      window.history.replaceState(null, '', window.location.pathname + (rest ? `?${rest}` : ''))
-    }
+    queueMicrotask(() => {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('new') === '1') {
+        setOpen(true)
+        params.delete('new')
+        const rest = params.toString()
+        window.history.replaceState(null, '', window.location.pathname + (rest ? `?${rest}` : ''))
+      }
+    })
   }, [])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -27,7 +29,7 @@ export default function AddClubButton({ courses = [], takenMascots = [] }: { cou
 
   const [form, setForm] = useState({
     location: '', region: '', contact_name: '', contact_phone: '',
-    course_id: '', name: '', mascot: '',
+    course_id: '', name: '',
   })
 
   const selectedCourse = courses.find(c => c.id === form.course_id)
@@ -48,7 +50,7 @@ export default function AddClubButton({ courses = [], takenMascots = [] }: { cou
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  const handleCourseSelect = (course: any) => {
+  const handleCourseSelect = (course: CourseOption) => {
     setForm(f => ({ ...f, course_id: course.id, name: course.name }))
     setDropdownOpen(false)
     setSearch('')
@@ -78,13 +80,13 @@ export default function AddClubButton({ courses = [], takenMascots = [] }: { cou
     }
 
     setOpen(false)
-    setForm({ location: '', region: '', contact_name: '', contact_phone: '', course_id: '', name: '', mascot: '' })
+    setForm({ location: '', region: '', contact_name: '', contact_phone: '', course_id: '', name: '' })
     router.refresh()
   }
 
   const handleClose = () => {
     setOpen(false)
-    setForm({ location: '', region: '', contact_name: '', contact_phone: '', course_id: '', name: '', mascot: '' })
+    setForm({ location: '', region: '', contact_name: '', contact_phone: '', course_id: '', name: '' })
     setError('')
     setSearch('')
     setDropdownOpen(false)
@@ -225,8 +227,6 @@ export default function AddClubButton({ courses = [], takenMascots = [] }: { cou
                 <input className="input" placeholder="+254 7XX XXX XXX"
                   value={form.contact_phone} onChange={e => setForm(f => ({ ...f, contact_phone: e.target.value }))} />
               </div>
-
-              <MascotPicker value={form.mascot} onChange={mascot => setForm(f => ({ ...f, mascot }))} taken={takenMascots} />
 
               {error && (
                 <div className="text-sm text-red-600 bg-red-50 p-3 rounded-lg border border-red-100">{error}</div>
