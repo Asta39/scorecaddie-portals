@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { clubToday } from '@/lib/dates'
 
 // Vercel cron endpoints can be triggered via GET request
 export async function GET(request: Request) {
@@ -30,7 +31,7 @@ export async function GET(request: Request) {
     // Auto check out today's caddies who have time_in but no time_out.
     // Scoped to today's date only — must not touch past open shifts (real
     // attendance history), which would corrupt them with a fabricated checkout time.
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = clubToday();
     const { data, error } = await supabaseAdmin
       .from('caddie_attendance')
       .update({ time_out: '23:00' })

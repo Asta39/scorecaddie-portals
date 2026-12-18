@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase-client'
 import { MapPin, UtensilsCrossed, Grid3x3, Plus, Trash2, Pencil, X, Check, FileText, Upload, CalendarCheck } from 'lucide-react'
 import { HeaderSkeleton, TabsSkeleton, CardSkeleton } from '@/components/ui/page-skeletons'
 import { getCurrentUser, getCurrentAdminRow } from '@/lib/current-admin'
+import { clubToday } from '@/lib/dates'
 
 type Location = {
   id: string
@@ -131,7 +132,7 @@ export default function RestaurantPage() {
   }
 
   const fetchReservations = async (cId: string) => {
-    const today = new Date().toISOString().split('T')[0]
+    const today = clubToday()
     const { data, error } = await supabase
       .from('club_restaurant_reservations')
       .select(`

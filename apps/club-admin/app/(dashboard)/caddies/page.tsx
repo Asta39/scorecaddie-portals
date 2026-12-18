@@ -11,6 +11,7 @@ import { CaddieStatsDrawer } from '@/components/caddies/CaddieStatsDrawer'
 import { getCurrentUser, getCurrentAdminRow } from '@/lib/current-admin'
 import { usePaged, Pager } from '@/components/ui/pager'
 import { fetchAll } from '@/lib/fetch-all'
+import { clubToday } from '@/lib/dates'
 
 type Caddie = {
   id: string
@@ -78,7 +79,7 @@ export default function CaddiesPage() {
     if (!clubId) return
     setLoading(true)
     
-    const todayStr = new Date().toISOString().split('T')[0]
+    const todayStr = clubToday()
     
     const [caddiesRes, attendanceRes] = await Promise.all([
       fetchAll((from, to) => supabase
@@ -205,7 +206,7 @@ export default function CaddiesPage() {
         rows.forEach((row, index) => {
           const rowNum = index + 2 // +2 because 1-indexed and header row
           const name = row['Name']?.trim()
-          let phone = row['Phone']?.trim()
+          const phone = row['Phone']?.trim()
           const idNumber = row['ID Number']?.trim()
           let exp = row['Experience']?.trim()?.toLowerCase()
 

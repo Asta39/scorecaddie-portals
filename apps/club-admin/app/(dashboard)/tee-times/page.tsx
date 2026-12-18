@@ -12,6 +12,7 @@ import { computeHandicaps, formatHandicaps, type HandicapTee } from '@/lib/handi
 import { RowsSkeleton } from '@/components/ui/page-skeletons'
 import { getCurrentUser, getCurrentAdminRow } from '@/lib/current-admin'
 import { formatKes } from '@/lib/reciprocal'
+import { clubToday } from '@/lib/dates'
 
 /** A booking made at the reciprocal rate: whose pass it is, their home club, the fee. */
 type ReciprocalBooking = { playerId: string | null; homeClub: string; fee: number | null }
@@ -54,7 +55,7 @@ export default function TeeTimesPage() {
   const [tees, setTees] = useState<{ id: string; name: string; courseRating: number | null; slopeRating: number | null; par: number | null }[]>([])
 
   // Sheet State
-  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0])
+  const [selectedDate, setSelectedDate] = useState(clubToday())
   const [timeSlots, setTimeSlots] = useState<any[]>([])
   const [bookings, setBookings] = useState<any[]>([])
   const [reciprocal, setReciprocal] = useState<Map<string, ReciprocalBooking>>(new Map())
