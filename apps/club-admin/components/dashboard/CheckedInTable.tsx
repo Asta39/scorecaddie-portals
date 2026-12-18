@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase-client'
 import { format, parseISO } from 'date-fns'
 import { UserCheck, LogOut, Clock } from 'lucide-react'
 import Link from 'next/link'
+import { clubToday } from '@/lib/dates'
 
 type Caddie = {
   id: string
@@ -24,7 +25,7 @@ export function CheckedInTable({ initialCaddies, clubId }: { initialCaddies: Cad
   const handleCheckOut = async (caddieId: string) => {
     if (loadingId) return
     setLoadingId(caddieId)
-    const todayStr = format(new Date(), 'yyyy-MM-dd')
+    const todayStr = clubToday()
     const nowIso = new Date().toISOString()
 
     try {
