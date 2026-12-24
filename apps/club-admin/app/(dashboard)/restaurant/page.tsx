@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase-client'
 import { MapPin, UtensilsCrossed, Grid3x3, Plus, Trash2, Pencil, X, Check, FileText, Upload, CalendarCheck } from 'lucide-react'
 import { HeaderSkeleton, TabsSkeleton, CardSkeleton } from '@/components/ui/page-skeletons'
 import { getCurrentUser, getCurrentAdminRow } from '@/lib/current-admin'
+import { firstBytes, isPdf, MAX_PDF_BYTES, menuPdfPath } from '@/lib/upload/file-checks'
 
 type Location = {
   id: string
@@ -517,13 +518,18 @@ function MenuTab({ clubId, menu, onChange, menuDocs, onDocsChange }: {
   const [isUploading, setIsUploading] = useState(false)
 
   const uploadDoc = async (file: File) => {
-    if (file.type !== 'application/pdf') {
+    // From the file's own bytes: a renamed file can claim any type.
+    if (!isPdf(await firstBytes(file))) {
       toast.error('Choose a PDF file.', 'Menus upload as PDFs.')
+      return
+    }
+    if (file.size > MAX_PDF_BYTES) {
+      toast.error('That PDF is too large.', 'Choose one under 25 MB.')
       return
     }
     setIsUploading(true)
     try {
-      const path = `${clubId}/${Date.now()}-${file.name}`
+      const path = menuPdfPath(clubId)
       const { error: uploadError } = await supabase.storage.from('menu-pdfs').upload(path, file, {
         contentType: 'application/pdf',
       })
