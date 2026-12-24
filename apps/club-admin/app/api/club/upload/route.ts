@@ -1,6 +1,6 @@
-import { createClient } from '@/lib/supabase'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import { handleUpload } from '@/lib/upload/handle-upload'
+import { uploadSession } from '@/lib/upload/session'
 
 /**
  * The only way posters and caddie photos reach storage. Club admins have no
@@ -11,20 +11,7 @@ import { handleUpload } from '@/lib/upload/handle-upload'
  */
 export async function POST(req: Request) {
   return handleUpload(req, {
-    userId: async () => {
-      const supabase = await createClient()
-      const { data: { user } } = await supabase.auth.getUser()
-      return user?.id ?? null
-    },
-    administers: async (userId, clubId) => {
-      const { data, error } = await supabaseAdmin
-        .from('club_admins')
-        .select('club_id, is_active')
-        .eq('user_id', userId)
-      if (error) throw error
-      return (data ?? []).some((a: { club_id: string; is_active: boolean | null }) =>
-        a.club_id === clubId && a.is_active !== false)
-    },
+    ...uploadSession,
     store: async (bucket, path, jpeg) => {
       const storage = supabaseAdmin.storage.from(bucket)
       const { error } = await storage.upload(path, jpeg, {
