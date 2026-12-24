@@ -4,6 +4,7 @@ import { MascotState } from '@/components/mascot'
 import React, { useState, useRef } from 'react'
 import { Camera, X, Check, Loader2, AlertTriangle } from 'lucide-react'
 import { createClient } from '@/lib/supabase-client'
+import { preparePhoto } from '@/lib/upload/client'
 
 type HoleScore = {
   hole: number
@@ -61,7 +62,9 @@ export function ScorecardScannerModal({
       setIsScanning(true)
       setError(null)
 
-      // Convert file to base64
+      // Checked, shrunk and stripped of its location before it leaves this
+      // computer; the function checks it again.
+      const photo = await preparePhoto(file, 2000)
       const reader = new FileReader()
       reader.onloadend = async () => {
         const base64String = reader.result as string
@@ -86,7 +89,7 @@ export function ScorecardScannerModal({
           setIsScanning(false)
         }
       }
-      reader.readAsDataURL(file)
+      reader.readAsDataURL(photo)
     } catch (err: any) {
       setError(err.message)
       setIsScanning(false)
