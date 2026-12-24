@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* The side gutter: content runs to the screen's sides on big displays, this far in. */
+  --gutter: 20px;
+}
+@media (min-width: 768px) {
+  :root { --gutter: 28px; }
+}
+@media (min-width: 1280px) {
+  :root { --gutter: 40px; }
+}
+
+html { -webkit-text-size-adjust: 100%; }
+/* Smooth only once the visitor has clicked an in-page link (it takes focus), so a
+   link from elsewhere to /coaches#money lands on the section at once. */
+html:focus-within { scroll-behavior: smooth; }
+body {
+  @apply bg-page text-ink font-sans antialiased;
+  font-size: 17px;
+  line-height: 1.47;
+}
+.num { font-feature-settings: "tnum"; font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid #2E7D1F; outline-offset: 3px; border-radius: 6px; }
+.sr-only-focusable:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  html, html:focus-within { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* The header pill: frosted white over the page, smoky glass over a hero photo; solid where transparency is reduced or unsupported. */
+.nav-pill { background: rgba(255, 255, 255, 0.78); box-shadow: 0 0 0 1px rgba(60,60,67,0.12), 0 8px 24px rgba(0,0,0,0.08); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+.nav-pill-photo { background: rgba(16, 24, 16, 0.32); box-shadow: 0 0 0 1px rgba(255,255,255,0.18); -webkit-backdrop-filter: saturate(160%) blur(16px); backdrop-filter: saturate(160%) blur(16px); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .nav-pill { background: #FFFFFF; } .nav-pill-photo { background: rgba(16, 24, 16, 0.6); } }
+@media (prefers-reduced-transparency: reduce) { .nav-pill { background: #FFFFFF; -webkit-backdrop-filter: none; backdrop-filter: none; } .nav-pill-photo { background: rgb(28, 36, 28); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* Hero fades: dark enough that every line of white hero text, the sign-up chips included, is at least
+   4.5:1 against the photo pixels behind it at 375, 640 and 1280 (text shadow not counted). The coach
+   photo is brighter (white paving behind the chips), so its page uses the deeper fade. */
+.hero-fade { background: linear-gradient(180deg, rgba(0,0,0,.60) 0%, rgba(0,0,0,.52) 45%, rgba(0,0,0,.55) 80%, rgba(255,255,255,.55) 93%, #FFFFFF 100%); }
+.hero-fade-deep { background: linear-gradient(180deg, rgba(0,0,0,.70) 0%, rgba(0,0,0,.68) 45%, rgba(0,0,0,.70) 84%, rgba(255,255,255,.55) 95%, #FFFFFF 100%); }
+.hero-shadow { text-shadow: 0 2px 18px rgba(0,0,0,.35); }
+
+/* Reveal: visible by default (no JS, reduced motion); hidden only once hydrated. */
+.reveal-armed { opacity: 0; transform: translateY(16px); }
+.reveal-armed.reveal-in { opacity: 1; transform: none; transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1); }
+@media (prefers-reduced-motion: reduce) { .reveal-armed { opacity: 1; transform: none; } }

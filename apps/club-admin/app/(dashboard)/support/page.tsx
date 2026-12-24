@@ -1,5 +1,4 @@
 'use client'
-import { ClubMascot } from '@/components/mascot'
 
 import { Mail, MessageCircle, BookOpen, ExternalLink, ChevronDown, ChevronUp } from 'lucide-react'
 import { useState } from 'react'
@@ -63,8 +62,7 @@ export default function SupportPage() {
   return (
     <div className="portal-content">
       {/* Header */}
-      <div className="mb-8 flex items-center gap-4">
-        <ClubMascot size={72} />
+      <div className="mb-8">
         <div>
           <h1 className="text-2xl font-bold text-foreground">What do you need help with?</h1>
           <p className="text-sm mt-0.5 text-muted-foreground">

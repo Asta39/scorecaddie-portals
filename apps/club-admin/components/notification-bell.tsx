@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase-client'
 import { BellIcon, Circle, CheckCircle2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useRouter } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import { getCurrentUser, getCurrentAdminRow } from '@/lib/current-admin'
@@ -24,38 +24,6 @@ export function NotificationBell() {
   const [notifications, setNotifications] = useState<AdminNotification[]>([])
   const [clubId, setClubId] = useState<string | null>(null)
   
-  useEffect(() => {
-    loadData()
-  }, [])
-
-  const loadData = async () => {
-    try {
-      const user = await getCurrentUser()
-      if (!user) return
-
-      const { data: admin } = await getCurrentAdminRow()
-      
-      if (admin && admin.club_id) {
-        setClubId(admin.club_id)
-        fetchNotifications(admin.club_id)
-        
-        // Subscribe to real-time notifications
-        supabase
-          .channel('admin_notifications_changes')
-          .on(
-            'postgres_changes',
-            { event: 'INSERT', schema: 'public', table: 'admin_notifications', filter: `club_id=eq.${admin.club_id}` },
-            (payload) => {
-              setNotifications((prev) => [payload.new as AdminNotification, ...prev])
-            }
-          )
-          .subscribe()
-      }
-    } catch (err) {
-      console.error(err)
-    }
-  }
-
   const fetchNotifications = async (cId: string) => {
     const { data } = await supabase
       .from('admin_notifications')
@@ -66,6 +34,46 @@ export function NotificationBell() {
     
     if (data) setNotifications(data)
   }
+
+  useEffect(() => {
+    let channel: ReturnType<typeof supabase.channel> | null = null
+    let cancelled = false
+
+    const loadData = async () => {
+      try {
+        const user = await getCurrentUser()
+        if (!user) return
+
+        const { data: admin } = await getCurrentAdminRow()
+        if (cancelled || !admin?.club_id) return
+
+        setClubId(admin.club_id)
+        fetchNotifications(admin.club_id)
+
+        // New notifications arrive live.
+        channel = supabase
+          .channel('admin_notifications_changes')
+          .on(
+            'postgres_changes',
+            { event: 'INSERT', schema: 'public', table: 'admin_notifications', filter: `club_id=eq.${admin.club_id}` },
+            (payload) => {
+              setNotifications((prev) => [payload.new as AdminNotification, ...prev])
+            }
+          )
+          .subscribe()
+      } catch (err) {
+        console.error(err)
+      }
+    }
+
+    loadData()
+    // Close the channel on unmount; before, every mount opened another one.
+    return () => {
+      cancelled = true
+      if (channel) supabase.removeChannel(channel)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the client is recreated each render
+  }, [])
 
   const markAsRead = async (id: string, link: string | null) => {
     await supabase
@@ -109,14 +117,15 @@ export function NotificationBell() {
         )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-80">
-        <div className="flex items-center justify-between px-2 py-2">
+        {/* Base UI needs a menu label inside a Menu.Group, or opening the menu throws. */}
+        <DropdownMenuGroup className="flex items-center justify-between px-2 py-2">
           <DropdownMenuLabel>Notifications</DropdownMenuLabel>
           {unreadCount > 0 && (
             <Button variant="ghost" size="sm" onClick={markAllAsRead} className="h-auto p-1 text-xs">
               Mark all as read
             </Button>
           )}
-        </div>
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <div className="max-h-96 overflow-y-auto">
           {notifications.length === 0 ? (

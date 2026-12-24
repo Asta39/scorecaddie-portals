@@ -1,3 +1,5 @@
+import type { DashboardData } from "@/lib/types";
+
 type Stat = {
 	label: string;
 	value: string;
@@ -6,7 +8,7 @@ type Stat = {
 	lowerIsBetter: boolean;
 };
 
-export function DashboardStats({ data }: { data: any }) {
+export function DashboardStats({ data }: { data: DashboardData }) {
 	const stats: Stat[] = [
 		{
 			label: "Pending Flags",

@@ -53,22 +53,26 @@ export function GlobalSearch({ open, onOpenChange }: GlobalSearchProps) {
 
   React.useEffect(() => {
     if (!open) {
-      setQuery("");
-      setClubs([]);
-      setCaddies([]);
+      queueMicrotask(() => {
+        setQuery("");
+        setClubs([]);
+        setCaddies([]);
+      });
     }
   }, [open]);
 
   React.useEffect(() => {
     const q = query.trim();
     if (q.length < 2) {
-      setClubs([]);
-      setCaddies([]);
+      queueMicrotask(() => {
+        setClubs([]);
+        setCaddies([]);
+      });
       return;
     }
 
     let cancelled = false;
-    setSearching(true);
+    queueMicrotask(() => setSearching(true));
 
     // Short debounce so each keystroke doesn't fire two queries.
     const timer = setTimeout(async () => {

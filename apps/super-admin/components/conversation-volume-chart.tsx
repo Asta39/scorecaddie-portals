@@ -1,7 +1,8 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { type ComponentProps, useId, useState, useMemo, useEffect } from "react";
+import type { DashboardData } from "@/lib/types";
+import { type ComponentProps, useId, useState, useMemo, useSyncExternalStore } from "react";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { format, subDays, subMonths, eachDayOfInterval, eachMonthOfInterval, isSameDay, startOfMonth, endOfMonth } from "date-fns";
 import {
@@ -19,6 +20,10 @@ import {
 } from "@/components/ui/chart";
 import { Skeleton } from "@/components/ui/skeleton";
 
+const subscribeNoop = () => () => {};
+
+type Timeframe = "7d" | "30d" | "6m" | "all";
+
 const chartConfig = {
 	amount: {
 		label: "Revenue",
@@ -30,16 +35,13 @@ export function ConversationVolumeChart({
 	className,
 	data,
 	...props
-}: ComponentProps<typeof Card> & { data?: any }) {
+}: ComponentProps<typeof Card> & { data?: DashboardData }) {
 	const chartUid = useId().replace(/:/g, "");
 	const idAreaGradient = `conversation-volume-area-grad-${chartUid}`;
 
-	const [timeframe, setTimeframe] = useState<"7d" | "30d" | "6m" | "all">("30d");
-	const [isMounted, setIsMounted] = useState(false);
-
-	useEffect(() => {
-		setIsMounted(true);
-	}, []);
+	const [timeframe, setTimeframe] = useState<Timeframe>("30d");
+	// false during SSR and hydration, true afterwards.
+	const isMounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
 
 	// Group raw Supabase payments list by timeframe
 	const chartRows = useMemo(() => {
@@ -52,8 +54,8 @@ export function ConversationVolumeChart({
 			return days.map(d => {
 				const label = format(d, "MMM dd");
 				const amount = rawPayments
-					.filter((p: any) => isSameDay(new Date(p.created_at), d))
-					.reduce((sum: number, p: any) => sum + p.amount_kes, 0);
+					.filter((p) => isSameDay(new Date(p.created_at), d))
+					.reduce((sum: number, p) => sum + p.amount_kes, 0);
 				return { date: label, amount };
 			});
 		} else if (timeframe === "30d") {
@@ -62,8 +64,8 @@ export function ConversationVolumeChart({
 			return days.map(d => {
 				const label = format(d, "MMM dd");
 				const amount = rawPayments
-					.filter((p: any) => isSameDay(new Date(p.created_at), d))
-					.reduce((sum: number, p: any) => sum + p.amount_kes, 0);
+					.filter((p) => isSameDay(new Date(p.created_at), d))
+					.reduce((sum: number, p) => sum + p.amount_kes, 0);
 				return { date: label, amount };
 			});
 		} else if (timeframe === "6m") {
@@ -74,11 +76,11 @@ export function ConversationVolumeChart({
 				const mStart = startOfMonth(m);
 				const mEnd = endOfMonth(m);
 				const amount = rawPayments
-					.filter((p: any) => {
+					.filter((p) => {
 						const date = new Date(p.created_at);
 						return date >= mStart && date <= mEnd;
 					})
-					.reduce((sum: number, p: any) => sum + p.amount_kes, 0);
+					.reduce((sum: number, p) => sum + p.amount_kes, 0);
 				return { date: label, amount };
 			});
 		} else { // "all"
@@ -91,11 +93,11 @@ export function ConversationVolumeChart({
 				const mStart = startOfMonth(m);
 				const mEnd = endOfMonth(m);
 				const amount = rawPayments
-					.filter((p: any) => {
+					.filter((p) => {
 						const date = new Date(p.created_at);
 						return date >= mStart && date <= mEnd;
 					})
-					.reduce((sum: number, p: any) => sum + p.amount_kes, 0);
+					.reduce((sum: number, p) => sum + p.amount_kes, 0);
 				return { date: label, amount };
 			});
 		}
@@ -112,38 +114,38 @@ export function ConversationVolumeChart({
 			const startCurr = subDays(now, 6);
 			const startPrev = subDays(now, 13);
 			currentSum = rawPayments
-				.filter((p: any) => new Date(p.created_at) >= startCurr)
-				.reduce((sum: number, p: any) => sum + p.amount_kes, 0);
+				.filter((p) => new Date(p.created_at) >= startCurr)
+				.reduce((sum: number, p) => sum + p.amount_kes, 0);
 			prevSum = rawPayments
-				.filter((p: any) => {
+				.filter((p) => {
 					const d = new Date(p.created_at);
 					return d >= startPrev && d < startCurr;
 				})
-				.reduce((sum: number, p: any) => sum + p.amount_kes, 0);
+				.reduce((sum: number, p) => sum + p.amount_kes, 0);
 		} else if (timeframe === "30d") {
 			const startCurr = subDays(now, 29);
 			const startPrev = subDays(now, 59);
 			currentSum = rawPayments
-				.filter((p: any) => new Date(p.created_at) >= startCurr)
-				.reduce((sum: number, p: any) => sum + p.amount_kes, 0);
+				.filter((p) => new Date(p.created_at) >= startCurr)
+				.reduce((sum: number, p) => sum + p.amount_kes, 0);
 			prevSum = rawPayments
-				.filter((p: any) => {
+				.filter((p) => {
 					const d = new Date(p.created_at);
 					return d >= startPrev && d < startCurr;
 				})
-				.reduce((sum: number, p: any) => sum + p.amount_kes, 0);
+				.reduce((sum: number, p) => sum + p.amount_kes, 0);
 		} else if (timeframe === "6m") {
 			const startCurr = subMonths(now, 5);
 			const startPrev = subMonths(now, 11);
 			currentSum = rawPayments
-				.filter((p: any) => new Date(p.created_at) >= startCurr)
-				.reduce((sum: number, p: any) => sum + p.amount_kes, 0);
+				.filter((p) => new Date(p.created_at) >= startCurr)
+				.reduce((sum: number, p) => sum + p.amount_kes, 0);
 			prevSum = rawPayments
-				.filter((p: any) => {
+				.filter((p) => {
 					const d = new Date(p.created_at);
 					return d >= startPrev && d < startCurr;
 				})
-				.reduce((sum: number, p: any) => sum + p.amount_kes, 0);
+				.reduce((sum: number, p) => sum + p.amount_kes, 0);
 		} else {
 			return null;
 		}
@@ -159,7 +161,7 @@ export function ConversationVolumeChart({
 					"shadow-none md:col-span-2 lg:col-span-3 dark:ring-0",
 					className
 				)}
-				{...(props as any)}
+				{...props}
 			>
 				<CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 					<div className="min-w-0 space-y-2">
@@ -180,7 +182,7 @@ export function ConversationVolumeChart({
 				"shadow-none md:col-span-2 lg:col-span-3 dark:ring-0",
 				className
 			)}
-			{...(props as any)}
+			{...props}
 		>
 			<CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 				<div className="min-w-0 space-y-2">
@@ -207,7 +209,7 @@ export function ConversationVolumeChart({
 				<div className="flex items-center gap-2">
 					<select
 						value={timeframe}
-						onChange={(e: any) => setTimeframe(e.target.value)}
+						onChange={(e) => setTimeframe(e.target.value as Timeframe)}
 						className="bg-muted text-foreground border border-border text-xs rounded-lg px-3 py-1.5 focus:outline-none cursor-pointer font-medium hover:bg-muted/80 transition-colors"
 					>
 						<option value="7d">Last 7 days</option>

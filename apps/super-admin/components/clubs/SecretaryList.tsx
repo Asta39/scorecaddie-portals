@@ -39,9 +39,9 @@ export default function SecretaryList({ admins }: { admins: Secretary[] | null }
       }
 
       router.refresh()
-    } catch (err: any) {
+    } catch (err) {
       console.error(err)
-      setError(err.message || 'An error occurred while deleting.')
+      setError((err instanceof Error && err.message) || 'An error occurred while deleting.')
     } finally {
       setDeletingId(null)
     }

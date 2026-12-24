@@ -1,11 +1,11 @@
 'use client'
-import { MascotState } from '@/components/mascot'
+import { EmptyState } from '@/components/empty-state'
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { createClient } from '@/lib/supabase-client'
-import { Plus, Search, Trophy, Edit2, Eye } from 'lucide-react'
+import { Plus, Search, Edit2, Eye } from 'lucide-react'
 import { getCurrentUser, getCurrentAdminRow } from '@/lib/current-admin'
 
 type Competition = {
@@ -62,7 +62,7 @@ export default function CompetitionsPage() {
 
   useEffect(() => {
     if (clubId) {
-      fetchCompetitions()
+      queueMicrotask(fetchCompetitions)
     }
   }, [clubId])
 
@@ -167,11 +167,11 @@ export default function CompetitionsPage() {
               {filteredCompetitions.length === 0 ? (
                 <tr>
                   <td colSpan={activeTab === 'template' ? 5 : 6} className="p-0">
-                    <MascotState title={`No ${activeTab === 'template' ? 'templates' : 'competitions'} found`}>
+                    <EmptyState title={`No ${activeTab === 'template' ? 'templates' : 'competitions'} found`}>
                       {activeTab === 'template'
                         ? 'Create a template for a competition that repeats, like the monthly medal.'
                         : 'Try a different search, or create a competition.'}
-                    </MascotState>
+                    </EmptyState>
                   </td>
                 </tr>
               ) : filteredCompetitions.map(c => {

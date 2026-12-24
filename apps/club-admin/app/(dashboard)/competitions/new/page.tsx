@@ -137,7 +137,7 @@ function NewCompetitionForm() {
         finalPosterUrl = await uploadClubImage('poster', clubId, posterFile)
       }
 
-      const { data, error: insertError } = await supabase
+      const { error: insertError } = await supabase
         .from('competitions')
         .insert({
           club_id: clubId,
@@ -165,9 +165,9 @@ function NewCompetitionForm() {
       if (insertError) throw insertError
 
       router.push('/competitions')
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error creating competition:', err)
-      setError(err.message || 'Failed to create competition')
+      setError((err as { message?: string }).message || 'Failed to create competition')
     } finally {
       setLoading(false)
     }

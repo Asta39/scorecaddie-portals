@@ -61,9 +61,9 @@ export default function CaddiesTable({ initialCaddies }: CaddiesTableProps) {
       setCaddies(prev => prev.filter(c => c.id !== deletingId))
       setDeletingId(null)
       setConfirmName(null)
-    } catch (err: any) {
+    } catch (err) {
       console.error('Delete caddie error:', err)
-      setError(err.message || 'An error occurred while deleting the caddie.')
+      setError((err instanceof Error && err.message) || 'An error occurred while deleting the caddie.')
     } finally {
       setLoading(null)
     }
@@ -90,7 +90,7 @@ export default function CaddiesTable({ initialCaddies }: CaddiesTableProps) {
               <div className="flex-1">
                 <h3 className="font-bold text-lg text-foreground mb-1">Delete Caddie?</h3>
                 <p className="text-sm text-muted-foreground mb-4">
-                  Are you sure you want to delete <strong>{confirmName}</strong>? This will permanently remove them from the system, their club's records, and delete all their attendance history. This action cannot be undone.
+                  Are you sure you want to delete <strong>{confirmName}</strong>? This will permanently remove them from the system, their club&apos;s records, and delete all their attendance history. This action cannot be undone.
                 </p>
                 <div className="flex gap-2 justify-end">
                   <button

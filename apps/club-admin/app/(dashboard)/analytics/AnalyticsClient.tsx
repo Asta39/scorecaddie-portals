@@ -6,10 +6,8 @@ import { DashboardSkeleton } from '@/components/dashboard-skeleton'
 import {
   format,
   subDays,
-  parseISO,
   eachDayOfInterval,
   startOfWeek,
-  addDays,
   startOfMonth,
   endOfMonth,
   endOfWeek,
@@ -36,7 +34,6 @@ import {
   AlertCircle,
   Settings,
   CheckCircle2,
-  Calendar,
   ChevronLeft,
   ChevronRight
 } from 'lucide-react'
@@ -71,7 +68,13 @@ type CalendarDay = {
   dayNum: string
 }
 
-const CustomTooltip = ({ active, payload, label }: any) => {
+type CustomTooltipProps = {
+  active?: boolean
+  payload?: { value?: number | string }[]
+  label?: string | number
+}
+
+const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) => {
   if (active && payload && payload.length) {
     return (
       <div className="bg-popover text-popover-foreground border border-border p-3 rounded-lg shadow-lg text-xs">
@@ -104,15 +107,11 @@ export default function AnalyticsClient() {
   })
 
   // Streaks & Turnout (180-day window)
-  const [totalTurnout180, setTotalTurnout180] = useState(0)
-  const [longestStreak, setLongestStreak] = useState(0)
   const [currentStreak, setCurrentStreak] = useState(0)
 
   // Chart Data
   const [trendData, setTrendData] = useState<{ date: string; present: number }[]>([])
   const [calendarDays, setCalendarDays] = useState<CalendarDay[]>([])
-  const [monthLabels, setMonthLabels] = useState<string[]>([])
-  const [heatmapStartDate, setHeatmapStartDate] = useState<Date>(new Date())
   const [selectedMonth, setSelectedMonth] = useState<Date>(new Date())
   const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>([])
   const [caddiesList, setCaddiesList] = useState<Caddie[]>([])
@@ -146,7 +145,7 @@ export default function AnalyticsClient() {
             if (parsed.standardStartTime) {
               setStandardStartTime(parsed.standardStartTime)
             }
-          } catch (_) {}
+          } catch {}
         }
       }
 
@@ -193,12 +192,9 @@ export default function AnalyticsClient() {
           absenteeismRate: 0,
           utilizationRate: 0,
         })
-        setTotalTurnout180(0)
-        setLongestStreak(0)
         setCurrentStreak(0)
         setTrendData([])
         setCalendarDays([])
-        setMonthLabels([])
         setReviewsCount(0)
         setAverageRating(5.0)
         setStarPercentages({ 5: 100, 4: 0, 3: 0, 2: 0, 1: 0 })
@@ -338,38 +334,14 @@ export default function AnalyticsClient() {
 
       // ─── 180-DAY METRICS & STREAKS ──────────────────────────────────
       const presentRecords180 = attendanceRecords.filter(r => !r.is_absent && r.time_in)
-      const totalTurnout180 = presentRecords180.length
 
       const presentDates = Array.from(
         new Set(presentRecords180.map(r => r.date))
       ).sort()
 
-      let longestStreak = 0
       let currentStreak = 0
 
       if (presentDates.length > 0) {
-        let tempStreak = 1
-        let lastDate = new Date(presentDates[0])
-
-        for (let i = 1; i < presentDates.length; i++) {
-          const currentDate = new Date(presentDates[i])
-          const diffTime = Math.abs(currentDate.getTime() - lastDate.getTime())
-          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
-
-          if (diffDays === 1) {
-            tempStreak++
-          } else if (diffDays > 1) {
-            if (tempStreak > longestStreak) {
-              longestStreak = tempStreak
-            }
-            tempStreak = 1
-          }
-          lastDate = currentDate
-        }
-        if (tempStreak > longestStreak) {
-          longestStreak = tempStreak
-        }
-
         // Current Streak
         const todayStr = format(today, 'yyyy-MM-dd')
         const yesterdayStr = format(subDays(today, 1), 'yyyy-MM-dd')
@@ -399,8 +371,6 @@ export default function AnalyticsClient() {
         absenteeismRate,
         utilizationRate,
       })
-      setTotalTurnout180(totalTurnout180)
-      setLongestStreak(longestStreak)
       setCurrentStreak(currentStreak)
       setTrendData(dailyTrend)
       setReviewsCount(totalReviews)
@@ -419,88 +389,90 @@ export default function AnalyticsClient() {
   useEffect(() => {
     if (attendanceRecords.length === 0) return
 
-    const startOfSelected = startOfMonth(selectedMonth)
-    const endOfSelected = endOfMonth(selectedMonth)
-    const gridStart = startOfWeek(startOfSelected, { weekStartsOn: 0 })
-    const gridEnd = endOfWeek(endOfSelected, { weekStartsOn: 0 })
+    queueMicrotask(() => {
+      const startOfSelected = startOfMonth(selectedMonth)
+      const endOfSelected = endOfMonth(selectedMonth)
+      const gridStart = startOfWeek(startOfSelected, { weekStartsOn: 0 })
+      const gridEnd = endOfWeek(endOfSelected, { weekStartsOn: 0 })
 
-    const days = eachDayOfInterval({ start: gridStart, end: gridEnd })
+      const days = eachDayOfInterval({ start: gridStart, end: gridEnd })
 
-    const calendarDaysData = days.map(day => {
-      const dateStr = format(day, 'yyyy-MM-dd')
-      const isCurrentMonth = isSameMonth(day, selectedMonth)
+      const calendarDaysData = days.map(day => {
+        const dateStr = format(day, 'yyyy-MM-dd')
+        const isCurrentMonth = isSameMonth(day, selectedMonth)
       
-      const dayAttendance = attendanceRecords.filter(
-        r => r.date === dateStr && !r.is_absent && r.time_in
-      )
+        const dayAttendance = attendanceRecords.filter(
+          r => r.date === dateStr && !r.is_absent && r.time_in
+        )
 
-      return {
-        dateStr,
-        formattedDate: format(day, 'EEEE, d MMM yyyy'),
-        count: dayAttendance.length,
-        dayOfWeek: day.getDay(),
-        isCurrentMonth,
-        dayNum: format(day, 'd')
-      }
-    })
+        return {
+          dateStr,
+          formattedDate: format(day, 'EEEE, d MMM yyyy'),
+          count: dayAttendance.length,
+          dayOfWeek: day.getDay(),
+          isCurrentMonth,
+          dayNum: format(day, 'd')
+        }
+      })
 
-    setCalendarDays(calendarDaysData as any)
+      setCalendarDays(calendarDaysData)
 
-    // Calculate selected month stats
-    const currentMonthRecords = attendanceRecords.filter(r => {
-      if (r.is_absent || !r.time_in) return false
-      return r.date.startsWith(format(selectedMonth, 'yyyy-MM'))
-    })
+      // Calculate selected month stats
+      const currentMonthRecords = attendanceRecords.filter(r => {
+        if (r.is_absent || !r.time_in) return false
+        return r.date.startsWith(format(selectedMonth, 'yyyy-MM'))
+      })
 
-    const totalTurnout = currentMonthRecords.length
-    const activeDatesSet = new Set(currentMonthRecords.map(r => r.date))
-    const activeDays = activeDatesSet.size
-    const avgTurnout = activeDays > 0 
-      ? parseFloat((totalTurnout / activeDays).toFixed(1))
-      : 0
+      const totalTurnout = currentMonthRecords.length
+      const activeDatesSet = new Set(currentMonthRecords.map(r => r.date))
+      const activeDays = activeDatesSet.size
+      const avgTurnout = activeDays > 0 
+        ? parseFloat((totalTurnout / activeDays).toFixed(1))
+        : 0
 
-    setSelectedMonthStats({
-      totalTurnout,
-      activeDays,
-      avgTurnout
-    })
+      setSelectedMonthStats({
+        totalTurnout,
+        activeDays,
+        avgTurnout
+      })
 
-    // Calculate punctuality breakdown for selected month
-    const [hThreshold, mThreshold] = standardStartTime.split(':').map(Number)
-    let onTimeCount = 0
-    let lateCount = 0
-    let unknownCount = 0
+      // Calculate punctuality breakdown for selected month
+      const [hThreshold, mThreshold] = standardStartTime.split(':').map(Number)
+      let onTimeCount = 0
+      let lateCount = 0
+      let unknownCount = 0
 
-    currentMonthRecords.forEach(r => {
-      if (r.time_in) {
-        const checkInTime = new Date(r.time_in)
-        if (isNaN(checkInTime.getTime())) {
-          unknownCount++
-        } else {
-          const h = checkInTime.getHours()
-          const m = checkInTime.getMinutes()
-          if (h < hThreshold || (h === hThreshold && m <= mThreshold)) {
-            onTimeCount++
+      currentMonthRecords.forEach(r => {
+        if (r.time_in) {
+          const checkInTime = new Date(r.time_in)
+          if (isNaN(checkInTime.getTime())) {
+            unknownCount++
           } else {
-            lateCount++
+            const h = checkInTime.getHours()
+            const m = checkInTime.getMinutes()
+            if (h < hThreshold || (h === hThreshold && m <= mThreshold)) {
+              onTimeCount++
+            } else {
+              lateCount++
+            }
           }
         }
-      }
+      })
+
+      const pieData = [
+        { name: 'On Time', value: onTimeCount },
+        { name: 'Late', value: lateCount },
+        { name: 'Unknown', value: unknownCount }
+      ].filter(entry => entry.value > 0)
+
+      setCaddieBreakdown(pieData)
     })
-
-    const pieData = [
-      { name: 'On Time', value: onTimeCount },
-      { name: 'Late', value: lateCount },
-      { name: 'Unknown', value: unknownCount }
-    ].filter(entry => entry.value > 0)
-
-    setCaddieBreakdown(pieData)
   }, [selectedMonth, attendanceRecords, caddiesList, standardStartTime])
 
   // Reload data when standardStartTime or clubId changes
   useEffect(() => {
     if (clubId) {
-      calculateAnalytics()
+      queueMicrotask(calculateAnalytics)
     }
   }, [clubId, standardStartTime])
 
@@ -515,9 +487,6 @@ export default function AnalyticsClient() {
       setTimeout(() => setSettingsSuccess(false), 2500)
     }
   }
-
-  // Find max count in 4-month calendar for color grading
-  const maxCalCount = Math.max(...calendarDays.map(d => d.count)) || 1
 
   return (
     <div className="portal-content">
@@ -996,7 +965,7 @@ export default function AnalyticsClient() {
                       className="input w-full font-mono text-sm py-2 px-3 bg-muted border border-border focus:outline-none"
                     />
                     <p className="text-[11px] text-text-muted mt-1 leading-relaxed">
-                      Caddies checking in after this threshold are marked "late" for punctuality ratios.
+                      Caddies checking in after this threshold are marked &quot;late&quot; for punctuality ratios.
                     </p>
                   </div>
 

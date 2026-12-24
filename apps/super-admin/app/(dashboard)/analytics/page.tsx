@@ -25,6 +25,11 @@ type ClubRow = {
   checkInCount30d: number
 }
 
+type MrrPoint = { month: string; MRR: number; Volume: number }
+type Slice = { name: string; value: number; color: string }
+type RoundsPoint = { date: string; 'Rounds Played': number }
+type RetentionPoint = { name: string; value: number; fill: string }
+
 export default function PlatformAnalyticsPage() {
   const supabase = createClient()
   const [loading, setLoading] = useState(true)
@@ -48,14 +53,14 @@ export default function PlatformAnalyticsPage() {
   })
 
   // Datasets for charts
-  const [mrrTrend, setMrrTrend] = useState<any[]>([])
-  const [userDistribution, setUserDistribution] = useState<any[]>([])
-  const [subStatusData, setSubStatusData] = useState<any[]>([])
-  const [roundsTrendData, setRoundsTrendData] = useState<any[]>([])
+  const [mrrTrend, setMrrTrend] = useState<MrrPoint[]>([])
+  const [userDistribution, setUserDistribution] = useState<Slice[]>([])
+  const [subStatusData, setSubStatusData] = useState<Slice[]>([])
+  const [roundsTrendData, setRoundsTrendData] = useState<RoundsPoint[]>([])
   const [topCoursesData, setTopCoursesData] = useState<{ name: string; count: number }[]>([])
   const [avgScoresData, setAvgScoresData] = useState<{ name: string; avgScore: number }[]>([])
   const [clubsRanking, setClubsRanking] = useState<ClubRow[]>([])
-  const [retentionData, setRetentionData] = useState<any[]>([])
+  const [retentionData, setRetentionData] = useState<RetentionPoint[]>([])
 
   const [computedAt, setComputedAt] = useState<string | null>(null)
 
@@ -195,7 +200,7 @@ export default function PlatformAnalyticsPage() {
   }
 
   useEffect(() => {
-    loadPlatformAnalytics()
+    queueMicrotask(() => { void loadPlatformAnalytics() })
   }, [])
 
   return (

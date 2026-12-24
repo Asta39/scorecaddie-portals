@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { cacheAccess, forgetAccess, isAccessCached } from '@/lib/access-cache'
+import { getDemoMode } from '@/lib/demo/mode'
 
 async function runMiddleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
@@ -22,13 +23,13 @@ async function runMiddleware(request: NextRequest) {
         setAll(cookiesToSet) {
           try {
             cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
-          } catch (_) {}
+          } catch {}
           supabaseResponse = NextResponse.next({ request })
           try {
             cookiesToSet.forEach(({ name, value, options }) =>
               supabaseResponse.cookies.set(name, value, options)
             )
-          } catch (_) {}
+          } catch {}
         },
       },
     }
@@ -95,7 +96,7 @@ async function runMiddleware(request: NextRequest) {
       forgetAccess(user.id)
       try {
         await supabase.auth.signOut()
-      } catch (_) {}
+      } catch {}
       if (request.nextUrl.pathname.startsWith('/api/')) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
       }
@@ -113,6 +114,14 @@ async function runMiddleware(request: NextRequest) {
 
 // The main logic is now inside the try-catch to ensure we never crash the Edge runtime.
 export async function proxy(request: NextRequest) {
+  // Local demo mode (lib/demo/mode.ts): made-up data, no session, no
+  // Supabase. It can't switch on in a production build or server. There is
+  // nobody to sign in, so the sign-in page goes to the dashboard.
+  if (process.env.NODE_ENV !== 'production' && getDemoMode()) {
+    return request.nextUrl.pathname === '/login'
+      ? NextResponse.redirect(new URL('/dashboard', request.url))
+      : NextResponse.next()
+  }
   try {
     return await runMiddleware(request)
   } catch (error) {

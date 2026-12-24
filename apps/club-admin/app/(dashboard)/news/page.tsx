@@ -1,14 +1,14 @@
 'use client'
 
-import { MascotState } from '@/components/mascot'
-import { toast } from '@/components/mascot-toast'
+import { EmptyState } from '@/components/empty-state'
+import { toast } from '@/components/toast'
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase-client'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Trash2, Megaphone, Calendar, Trophy, Plus, RefreshCw } from 'lucide-react'
+import { Trash2, Megaphone, Calendar, Trophy, RefreshCw } from 'lucide-react'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { HeaderSkeleton, FormSkeleton, CardSkeleton } from '@/components/ui/page-skeletons'
 import { getCurrentUser, getCurrentAdminRow } from '@/lib/current-admin'
@@ -34,10 +34,6 @@ export default function NewsFeedPage() {
     content: '',
     post_type: 'announcement'
   })
-
-  useEffect(() => {
-    loadData()
-  }, [])
 
   const loadData = async () => {
     setLoading(true)
@@ -67,6 +63,10 @@ export default function NewsFeedPage() {
     
     if (data) setPosts(data)
   }
+
+  useEffect(() => {
+    queueMicrotask(loadData)
+  }, [])
 
   const handleCreatePost = async () => {
     if (!clubId || !newPost.title || !newPost.content) return
@@ -192,7 +192,7 @@ export default function NewsFeedPage() {
       <div className="space-y-4">
         {posts.length === 0 ? (
           <div className="card">
-            <MascotState title="No posts yet">Publish an announcement and members see it in the app.</MascotState>
+            <EmptyState title="No posts yet">Publish an announcement and members see it in the app.</EmptyState>
           </div>
         ) : (
           posts.map(post => (

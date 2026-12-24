@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import type { DashboardData } from "@/lib/types";
 import type { ComponentProps } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,18 +16,18 @@ export function SupportActivity({
 	className,
 	data,
 	...props
-}: ComponentProps<typeof Card> & { data?: any }) {
+}: ComponentProps<typeof Card> & { data?: DashboardData }) {
 	const recentPayments = data?.recentPayments || [];
 
 	return (
-		<Card className={cn("gap-0 shadow-none dark:ring-0 flex flex-col", className)} {...(props as any)}>
+		<Card className={cn("gap-0 shadow-none dark:ring-0 flex flex-col", className)} {...props}>
 			<CardHeader className="border-b">
 				<CardTitle>Recent Payments</CardTitle>
 				<CardDescription>Latest confirmed subscriptions.</CardDescription>
 			</CardHeader>
 			<CardContent className="px-0 flex-1 overflow-auto">
 				<ul className="flex flex-col divide-y divide-border">
-					{recentPayments.map((item: any) => (
+					{recentPayments.map((item) => (
 						<li className="flex h-18 items-center gap-3 px-3" key={item.id}>
 							<span
 								aria-hidden="true"

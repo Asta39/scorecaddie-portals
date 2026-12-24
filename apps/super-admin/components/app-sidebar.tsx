@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -45,7 +47,7 @@ export function AppSidebar() {
 							<SidebarMenuButton
 								className="min-w-8 bg-primary text-primary-foreground duration-200 ease-linear hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground"
 								tooltip="Add Club"
-								render={<a href="/clubs?new=1" />}
+								render={<Link href="/clubs?new=1" />}
 							>
 								<PlusIcon />
 								<span>Add Club</span>

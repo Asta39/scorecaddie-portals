@@ -1,3 +1,5 @@
+import { getDemoMode } from '@/lib/demo/mode'
+import { createClient } from '@/lib/supabase-client'
 import {
   firstBytes, IMAGE_KINDS, MAX_IMAGE_BYTES, MAX_PICKED_IMAGE_BYTES, RejectedFile, sniffImageType, WRONG_IMAGE_TYPE,
   type ImageKind,
@@ -43,6 +45,9 @@ export async function preparePhoto(file: File, maxSide: number): Promise<Blob> {
 /** Uploads a club image through the server and returns its public URL. */
 export async function uploadClubImage(kind: ImageKind, clubId: string, file: File): Promise<string> {
   const photo = await preparePhoto(file, IMAGE_KINDS[kind].maxSide)
+  // Demo mode has no account to upload to: show the picked file.
+  if (process.env.NODE_ENV !== 'production' && getDemoMode()) return URL.createObjectURL(photo)
+
   const res = await fetch(`/api/club/upload?${new URLSearchParams({ kind, club: clubId })}`, {
     method: 'POST',
     headers: { 'Content-Type': 'image/jpeg' },
@@ -51,4 +56,19 @@ export async function uploadClubImage(kind: ImageKind, clubId: string, file: Fil
   const reply = await res.json().catch(() => null)
   if (!res.ok || !reply?.url) throw new Error(reply?.error ?? 'Couldn’t upload the image. Try again.')
   return reply.url
+}
+
+/** Asks the server to check a menu already in storage and list it for members. */
+export async function listMenuPdf(clubId: string, path: string, name: string): Promise<void> {
+  // Demo mode has no server to ask: list it in the demo data.
+  if (process.env.NODE_ENV !== 'production' && getDemoMode()) {
+    await createClient().from('club_menu_documents').insert({ club_id: clubId, name, pdf_path: path, sort_order: 99 })
+    return
+  }
+  const res = await fetch('/api/club/menu-pdf', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ club: clubId, path, name }),
+  })
+  if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? 'Menu upload failed')
 }

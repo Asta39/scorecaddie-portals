@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase'
+import type { FlagRow } from '@/lib/types'
 import { format } from 'date-fns'
 import ResolveFlag from '@/components/flags/ResolveFlag'
 import { AlertTriangle, AlertCircle, Info } from 'lucide-react'
@@ -20,7 +21,7 @@ export default async function FlagsPage() {
     .order('resolved', { ascending: true }) // unresolved first
     .order('created_at', { ascending: false })
 
-  const unresolvedCount = flags?.filter((f: any) => !f.resolved).length ?? 0
+  const unresolvedCount = flags?.filter((f: FlagRow) => !f.resolved).length ?? 0
 
   return (
     <div className="portal-content">
@@ -42,7 +43,7 @@ export default async function FlagsPage() {
             <p className="font-semibold text-foreground">All clear — no flags</p>
             <p className="text-sm text-muted-foreground mt-1">The platform is running smoothly</p>
           </div>
-        ) : flags.map((flag: any) => {
+        ) : flags.map((flag: FlagRow) => {
           const cfg = severityConfig[flag.severity as keyof typeof severityConfig] ?? severityConfig.info
           const { Icon } = cfg
           return (
