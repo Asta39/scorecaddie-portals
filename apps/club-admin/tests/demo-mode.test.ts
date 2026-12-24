@@ -42,7 +42,8 @@ test('on in development with the flag', () => {
 })
 
 // The bypass stays in one place: only the two Supabase client factories may
-// import the fake client, and the only other caller of the gate is proxy.ts.
+// import the fake client; the only other callers of the gate are proxy.ts and
+// lib/upload/client.ts (image uploads go to a route, not through the client).
 // Each of them checks NODE_ENV inline too, so production bundles drop the
 // demo code entirely.
 test('only the client factories use the demo client, and only behind the gate', () => {
@@ -67,7 +68,7 @@ test('only the client factories use the demo client, and only behind the gate', 
     .filter(f => /getDemoMode\(\)/.test(readFileSync(f, 'utf8')))
     .map(rel)
     .sort()
-  assert.deepEqual(usingGate, ['lib/supabase-client.ts', 'lib/supabase.ts', 'proxy.ts'])
+  assert.deepEqual(usingGate, ['lib/supabase-client.ts', 'lib/supabase.ts', 'lib/upload/client.ts', 'proxy.ts'])
 
   for (const f of usingGate) {
     assert.match(
