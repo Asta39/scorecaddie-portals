@@ -8,6 +8,8 @@ import { MapPin, UtensilsCrossed, Grid3x3, Plus, Trash2, X, Check, FileText, Upl
 import { HeaderSkeleton, TabsSkeleton, CardSkeleton } from '@/components/ui/page-skeletons'
 import { getCurrentUser, getCurrentAdminRow } from '@/lib/current-admin'
 import { clubToday } from '@/lib/dates'
+import { firstBytes, isPdf, MAX_PDF_BYTES, menuPdfPath } from '@/lib/upload/file-checks'
+import { listMenuPdf } from '@/lib/upload/client'
 
 type Location = {
   id: string
@@ -518,26 +520,25 @@ function MenuTab({ clubId, menu, onChange, menuDocs, onDocsChange }: {
   const [isUploading, setIsUploading] = useState(false)
 
   const uploadDoc = async (file: File) => {
-    if (file.type !== 'application/pdf') {
+    // From the file's own bytes: a renamed file can claim any type.
+    if (!isPdf(await firstBytes(file))) {
       toast.error('Choose a PDF file.', 'Menus upload as PDFs.')
+      return
+    }
+    if (file.size > MAX_PDF_BYTES) {
+      toast.error('That PDF is too large.', 'Choose one under 25 MB.')
       return
     }
     setIsUploading(true)
     try {
-      // eslint-disable-next-line react-hooks/purity -- runs only from the file input's onChange, never during render
-      const path = `${clubId}/${Date.now()}-${file.name}`
+      const path = menuPdfPath(clubId)
       const { error: uploadError } = await supabase.storage.from('menu-pdfs').upload(path, file, {
         contentType: 'application/pdf',
       })
       if (uploadError) throw uploadError
 
-      const { error: insertError } = await supabase.from('club_menu_documents').insert({
-        club_id: clubId,
-        name: file.name.replace(/\.pdf$/i, ''),
-        pdf_path: path,
-        sort_order: menuDocs.length,
-      })
-      if (insertError) throw insertError
+      // The server reads the stored file back and lists it only if it's a PDF.
+      await listMenuPdf(clubId, path, file.name.replace(/\.pdf$/i, ''))
       onDocsChange()
     } catch (err) {
       console.error(err)

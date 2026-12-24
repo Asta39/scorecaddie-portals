@@ -12,6 +12,7 @@ import { getCurrentUser, getCurrentAdminRow } from '@/lib/current-admin'
 import { usePaged, Pager } from '@/components/ui/pager'
 import { fetchAll } from '@/lib/fetch-all'
 import { clubToday } from '@/lib/dates'
+import { uploadClubImage } from '@/lib/upload/client'
 
 type Caddie = {
   id: string
@@ -326,24 +327,9 @@ export default function CaddiesPage() {
     try {
       let finalPhotoUrl = photoUrlPreview
 
-      // 1. Upload photo to Supabase Storage if file selected
+      // 1. Upload the photo if one was picked
       if (photoFile) {
-        const fileExt = photoFile.name.split('.').pop()
-        // Generate a random ID if registering, or use existing ID
-        const caddieId = editingCaddie ? editingCaddie.id : crypto.randomUUID()
-        const filePath = `${clubId}/${caddieId}_${Date.now()}.${fileExt}`
-
-        const { error: uploadError } = await supabase.storage
-          .from('caddie-photos')
-          .upload(filePath, photoFile)
-
-        if (uploadError) throw uploadError
-
-        const { data: { publicUrl } } = supabase.storage
-          .from('caddie-photos')
-          .getPublicUrl(filePath)
-
-        finalPhotoUrl = publicUrl
+        finalPhotoUrl = await uploadClubImage('caddie-photo', clubId, photoFile)
       }
 
       // 2. Insert or update caddie record
@@ -566,7 +552,7 @@ export default function CaddiesPage() {
                   )}
                   <label className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 cursor-pointer transition-opacity">
                     <Camera size={18} className="text-white" />
-                    <input type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+                    <input type="file" accept="image/jpeg,image/png,image/webp,image/heic,.heic" className="hidden" onChange={handleFileChange} />
                   </label>
                 </div>
                 <span className="text-[11px] text-text-muted">Click photo to upload</span>

@@ -6,6 +6,8 @@ import { createClient } from '@/lib/supabase-client'
 import { Save, X, Trophy, Image as ImageIcon } from 'lucide-react'
 import { HeaderSkeleton, FormSkeleton } from '@/components/ui/page-skeletons'
 import { getCurrentUser, getCurrentAdminRow } from '@/lib/current-admin'
+import { uploadClubImage } from '@/lib/upload/client'
+import { MAX_PICKED_IMAGE_BYTES } from '@/lib/upload/file-checks'
 
 function NewCompetitionForm() {
   const router = useRouter()
@@ -112,8 +114,8 @@ function NewCompetitionForm() {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0]
-      if (file.size > 5 * 1024 * 1024) {
-        setError('Image must be less than 5MB')
+      if (file.size > MAX_PICKED_IMAGE_BYTES) {
+        setError('Image must be less than 25MB')
         return
       }
       setPosterFile(file)
@@ -132,21 +134,7 @@ function NewCompetitionForm() {
       let finalPosterUrl = formData.poster_url
 
       if (posterFile) {
-        const fileExt = posterFile.name.split('.').pop()
-        const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`
-        const filePath = `posters/${fileName}`
-
-        const { error: uploadError } = await supabase.storage
-          .from('club-assets')
-          .upload(filePath, posterFile)
-
-        if (uploadError) throw uploadError
-
-        const { data: publicUrlData } = supabase.storage
-          .from('club-assets')
-          .getPublicUrl(filePath)
-
-        finalPosterUrl = publicUrlData.publicUrl
+        finalPosterUrl = await uploadClubImage('poster', clubId, posterFile)
       }
 
       const { error: insertError } = await supabase
@@ -280,12 +268,12 @@ function NewCompetitionForm() {
                     <div className="flex flex-col items-center justify-center pt-5 pb-6 text-gray-500">
                       <ImageIcon size={24} className="mb-2" />
                       <p className="text-sm font-medium">Click to upload image</p>
-                      <p className="text-xs mt-1">JPEG, PNG, WEBP up to 5MB</p>
+                      <p className="text-xs mt-1">JPEG, PNG, WebP or HEIC up to 25MB</p>
                     </div>
                     <input 
                       type="file" 
                       className="hidden" 
-                      accept="image/jpeg,image/png,image/webp,image/jpg" 
+                      accept="image/jpeg,image/png,image/webp,image/heic,.heic" 
                       onChange={handleFileChange}
                     />
                   </label>
