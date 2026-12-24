@@ -68,3 +68,10 @@ export function menuPdfPath(clubId: string): string {
   if (!UUID.test(clubId)) throw new Error('clubId must be a uuid')
   return `${clubId}/${crypto.randomUUID()}.pdf`
 }
+
+/** Whether a path is one menuPdfPath() makes for this club. */
+export function isMenuPdfPath(path: string, clubId: string): boolean {
+  const [folder, file, ...rest] = path.split('/')
+  return UUID.test(clubId) && folder === clubId && rest.length === 0
+    && !!file?.endsWith('.pdf') && UUID.test(file.slice(0, -4))
+}

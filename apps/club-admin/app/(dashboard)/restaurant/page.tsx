@@ -535,13 +535,13 @@ function MenuTab({ clubId, menu, onChange, menuDocs, onDocsChange }: {
       })
       if (uploadError) throw uploadError
 
-      const { error: insertError } = await supabase.from('club_menu_documents').insert({
-        club_id: clubId,
-        name: file.name.replace(/\.pdf$/i, ''),
-        pdf_path: path,
-        sort_order: menuDocs.length,
+      // The server reads the stored file back and lists it only if it's a PDF.
+      const res = await fetch('/api/club/menu-pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ club: clubId, path, name: file.name.replace(/\.pdf$/i, '') }),
       })
-      if (insertError) throw insertError
+      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? 'Menu upload failed')
       onDocsChange()
     } catch (err) {
       console.error(err)
