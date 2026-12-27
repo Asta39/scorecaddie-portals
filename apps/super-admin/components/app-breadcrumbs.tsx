@@ -19,6 +19,7 @@ const routeTitleMap: Record<string, string> = {
   analytics: "Analytics",
   payments: "Payments",
   flags: "Flags",
+  errors: "App Errors",
   config: "Platform Config"
 };
 
