@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase'
+import type { ClubAdminRow } from '@/lib/types'
 import { format } from 'date-fns'
 import { UserCheck } from 'lucide-react'
 import Link from 'next/link'
@@ -8,10 +9,11 @@ export const dynamic = 'force-dynamic'
 export default async function AdminsPage() {
   const supabase = await createClient()
 
-  const { data: admins } = await supabase
+  const { data } = await supabase
     .from('club_admins')
     .select('*, clubs(name, location)')
     .order('created_at', { ascending: false })
+  const admins: ClubAdminRow[] | null = data
 
   return (
     <div className="portal-content">
@@ -19,7 +21,7 @@ export default async function AdminsPage() {
         <div>
           <h1 className="text-2xl font-bold text-foreground">Club Admins</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            All secretary accounts across {new Set(admins?.map((a: any) => a.club_id)).size} clubs
+            All secretary accounts across {new Set(admins?.map((a) => a.club_id)).size} clubs
           </p>
         </div>
       </div>
@@ -50,7 +52,7 @@ export default async function AdminsPage() {
                   </div>
                 </td>
               </tr>
-            ) : admins.map((a: any) => (
+            ) : admins.map((a) => (
               <tr key={a.id}>
                 <td>
                   <div className="flex items-center gap-3">
@@ -63,7 +65,7 @@ export default async function AdminsPage() {
                   </div>
                 </td>
                 <td className="text-sm text-muted-foreground">
-                  {(a as any).clubs?.name ?? '—'}
+                  {a.clubs?.name ?? '—'}
                 </td>
                 <td className="text-sm font-mono text-muted-foreground">{a.email}</td>
                 <td>

@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
     let clubAdminUrl: string
     try {
       clubAdminUrl = getClubAdminUrl()
-    } catch (e: any) {
+    } catch (e) {
       console.error(e)
       return NextResponse.json({ error: 'Server is misconfigured: CLUB_ADMIN_URL is not set' }, { status: 500 })
     }
@@ -114,8 +114,8 @@ export async function POST(req: NextRequest) {
       } else if (linkData?.properties?.action_link) {
         actionLink = linkData.properties.action_link
       }
-    } catch (e: any) {
-      linkError = e?.message || String(e)
+    } catch (e) {
+      linkError = (e instanceof Error && e.message) || String(e)
       console.error('Failed to generate password setup link:', e)
     }
 
@@ -127,8 +127,8 @@ export async function POST(req: NextRequest) {
         : `Account created for ${email}, but the setup link could not be generated${linkError ? `: ${linkError}` : ''}. You can resend it from the club page.`,
       actionLink, // The single, valid link the super-admin copies & sends
     })
-  } catch (err: any) {
+  } catch (err) {
     console.error('Unexpected error:', err)
-    return NextResponse.json({ error: err.message || String(err) }, { status: 500 })
+    return NextResponse.json({ error: (err instanceof Error && err.message) || String(err) }, { status: 500 })
   }
 }

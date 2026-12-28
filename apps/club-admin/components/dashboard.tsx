@@ -5,6 +5,7 @@ import { AttendanceChart } from "@/components/attendance-chart";
 import { SubscriptionMixChart } from "@/components/subscription-mix-chart";
 import { Clock } from "lucide-react";
 import Link from "next/link";
+import type { ComponentProps } from "react";
 
 export function Dashboard({
 	stats,
@@ -17,11 +18,11 @@ export function Dashboard({
 	expiringCaddiesCount,
 }: {
 	stats: Stat[];
-	presenceData: any[];
-	experienceData: any[];
-	attendanceHistory: any[];
-	subscriptionData: any[];
-	checkedInCaddies: any[];
+	presenceData: ComponentProps<typeof PresenceDonut>["data"];
+	experienceData: ComponentProps<typeof ExperienceChart>["data"];
+	attendanceHistory: ComponentProps<typeof AttendanceChart>["data"];
+	subscriptionData: ComponentProps<typeof SubscriptionMixChart>["data"];
+	checkedInCaddies: ComponentProps<typeof CheckedInTable>["initialCaddies"];
 	clubId: string;
 	expiringCaddiesCount: number;
 }) {

@@ -41,7 +41,7 @@ async function getDashboardData(clubId: string) {
     p_club_id: clubId,
   })
 
-  const experienceData = (experienceMix ?? []).map((row: any) => ({
+  const experienceData = (experienceMix ?? []).map((row: { level: string; count: number | string }) => ({
     level: row.level,
     count: Number(row.count)
   }))
@@ -50,7 +50,7 @@ async function getDashboardData(clubId: string) {
     p_club_id: clubId,
     p_days: 90
   })
-  const attendanceHistory = (attendanceHistoryData ?? []).map((row: any) => ({
+  const attendanceHistory = (attendanceHistoryData ?? []).map((row: { date: string; attendance: number | string }) => ({
     date: row.date,
     count: Number(row.attendance)
   }))
@@ -70,7 +70,7 @@ async function getDashboardData(clubId: string) {
   const presentList = (activeAttendance ?? [])
     .filter(a => a.caddies)
     .map(a => {
-      const c = a.caddies as any
+      const c = a.caddies as unknown as { id: string; name: string; phone: string; experience_level: string; paid_until: string | null }
       return {
         id: c.id,
         name: c.name,

@@ -19,7 +19,7 @@ try {
     if (key === 'SUPABASE_SERVICE_ROLE_KEY') supabaseServiceKey = value;
     if (key === 'SUPER_ADMIN_EMAIL') superAdminEmail = value;
   });
-} catch (e) {
+} catch {
   console.error('Error: Could not read .env.local file. Make sure it exists in the apps/super-admin directory.');
   process.exit(1);
 }

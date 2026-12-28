@@ -10,12 +10,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3'
 
 const ONESIGNAL_APP_ID = Deno.env.get('ONESIGNAL_APP_ID') || ''
 const ONESIGNAL_REST_API_KEY = Deno.env.get('ONESIGNAL_REST_API_KEY') || ''
-// The club's mascot shows as the notification's picture; PNGs are served by
-// the club-admin portal (Android can't show WebP large icons everywhere).
-const MASCOT_BASE = Deno.env.get('MASCOT_BASE_URL') || 'https://scorecaddie-portals-club-admin.vercel.app/mascots/notify'
 // Every club is in Kenya; booking_date + tee_time are local East Africa Time.
 const CLUB_UTC_OFFSET = '+03:00'
-const MASCOT_KEY = /^[a-z][a-z0-9_]{1,31}$/
 
 serve(async (_req) => {
   try {
@@ -68,11 +64,11 @@ serve(async (_req) => {
       })
     }
 
-    // Club name and mascot for each course in this batch.
+    // Club name for each course in this batch.
     const courseIds = [...new Set(due.map(d => d.courseId))]
     const { data: clubs } = await supabaseAdmin
       .from('clubs')
-      .select('course_id, name, mascot')
+      .select('course_id, name')
       .in('course_id', courseIds)
     const clubFor = new Map((clubs ?? []).map((c: any) => [c.course_id, c]))
 
@@ -91,10 +87,6 @@ serve(async (_req) => {
         small_icon: 'ic_stat_onesignal_default',
         android_accent_color: 'FFA3E635',
         android_group: 'tee_time_reminders',
-      }
-      if (club?.mascot && MASCOT_KEY.test(club.mascot)) {
-        payload.large_icon = `${MASCOT_BASE}/${club.mascot}.png`
-        payload.ios_attachments = { mascot: `${MASCOT_BASE}/${club.mascot}.png` }
       }
 
       const response = await fetch('https://onesignal.com/api/v1/notifications', {

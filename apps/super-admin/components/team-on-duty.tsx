@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import type { DashboardData } from "@/lib/types";
 import { type ComponentProps } from "react";
 import {
 	Avatar,
@@ -27,18 +28,18 @@ export function TeamOnDuty({
 	className,
 	data,
 	...props
-}: ComponentProps<typeof Card> & { data?: any }) {
+}: ComponentProps<typeof Card> & { data?: DashboardData }) {
 	const clubs = data?.clubCaddies?.slice(0, 5) || [];
 
 	return (
-		<Card className={cn("shadow-none dark:ring-0", className)} {...(props as any)}>
+		<Card className={cn("shadow-none dark:ring-0", className)} {...props}>
 			<CardHeader className="border-b">
 				<CardTitle>Top Clubs</CardTitle>
 				<CardDescription>Clubs with the most caddies</CardDescription>
 			</CardHeader>
 			<CardContent className="p-0">
 				<ul className="flex flex-col divide-y divide-border">
-					{clubs.map((t: any, i: number) => (
+					{clubs.map((t, i) => (
 						<li
 							className="flex items-center gap-2 p-3 first:pt-0 last:pb-0 sm:gap-3"
 							key={t.name + i}

@@ -1,9 +1,6 @@
 import { createClient } from '@/lib/supabase'
-import { Building2, Users, CheckCircle, TrendingUp, AlertTriangle, Clock, CreditCard, ArrowUpRight, Shield } from 'lucide-react'
-import { format, subMonths, startOfMonth, endOfMonth, formatDistanceToNow } from 'date-fns'
+import { format, subMonths, startOfMonth, endOfMonth } from 'date-fns'
 import Link from 'next/link'
-import { PlatformRevenueChart, SubscriptionDonut, ClubCaddiesChart } from '@/components/dashboard/SuperAdminCharts'
-import RecentFlagsCard from '@/components/dashboard/RecentFlagsCard'
 
 export const dynamic = 'force-dynamic'
 
@@ -44,7 +41,7 @@ async function getDashboardData() {
       .order('created_at', { ascending: false }).limit(6),
     supabase.from('platform_flags').select('*, clubs(name)')
       .eq('resolved', false).order('created_at', { ascending: false }).limit(5),
-    supabase.from('clubs').select('id, name, mascot, course_id').eq('status', 'active'),
+    supabase.from('clubs').select('id, name, course_id').eq('status', 'active'),
     supabase.from('club_admins').select('club_id'),
   ])
 
@@ -104,9 +101,9 @@ async function getDashboardData() {
 }
 
 import { Dashboard } from '@/components/dashboard'
-import { Mascot } from '@/components/mascot'
+import { AlertTriangle, CheckCircle2 } from 'lucide-react'
 
-type ClubRow = { id: string; name: string; mascot: string | null; course_id: string | null }
+type ClubRow = { id: string; name: string; course_id: string | null }
 
 /** Which active clubs still can't be used, and why. */
 function clubHealth(clubs: ClubRow[], admins: { club_id: string }[]) {
@@ -125,7 +122,9 @@ function HealthCard({ health }: { health: ReturnType<typeof clubHealth> }) {
   const ready = health.total - health.pending.length
   return (
     <div className="card flex flex-wrap items-center gap-4 p-4">
-      <Mascot mascot={first ? first.mascot : 'star'} mood={first ? 'sleep' : 'work'} size={64} hop={!first} />
+      {first
+        ? <AlertTriangle aria-hidden className="size-6 shrink-0 text-amber-500" />
+        : <CheckCircle2 aria-hidden className="size-6 shrink-0 text-emerald-600" />}
       <div className="min-w-0 flex-1">
         <p className="font-semibold text-foreground">
           {first ? `${ready} of ${health.total} clubs are good to go.` : `All ${health.total} clubs are good to go.`}

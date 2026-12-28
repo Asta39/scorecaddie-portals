@@ -50,20 +50,22 @@ export function GlobalSearch({ open, onOpenChange }: GlobalSearchProps) {
   // ── Reset when closed ─────────────────────────────────────────────────────
   React.useEffect(() => {
     if (!open) {
-      setQuery("");
-      setCaddies([]);
+      queueMicrotask(() => {
+        setQuery("");
+        setCaddies([]);
+      });
     }
   }, [open]);
 
   // ── Live caddie search ─────────────────────────────────────────────────────
   React.useEffect(() => {
     if (query.trim().length < 2) {
-      setCaddies([]);
+      queueMicrotask(() => setCaddies([]));
       return;
     }
 
     let cancelled = false;
-    setCaddieLoading(true);
+    queueMicrotask(() => setCaddieLoading(true));
 
     const run = async () => {
       // First get club_id for the current admin

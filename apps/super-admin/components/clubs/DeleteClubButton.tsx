@@ -31,8 +31,8 @@ export function DeleteClubButton({ clubId, clubName }: DeleteClubButtonProps) {
       }
 
       router.refresh()
-    } catch (error: any) {
-      alert(error.message)
+    } catch (error) {
+      alert(error instanceof Error ? error.message : undefined)
     } finally {
       setIsDeleting(false)
     }

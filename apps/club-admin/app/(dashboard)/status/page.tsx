@@ -98,7 +98,7 @@ export default function PlatformStatusPage() {
   }
 
   useEffect(() => {
-    fetchMetrics()
+    queueMicrotask(fetchMetrics)
     const interval = setInterval(fetchMetrics, 30_000)
     return () => clearInterval(interval)
   }, [])

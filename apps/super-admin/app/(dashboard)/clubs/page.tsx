@@ -1,10 +1,10 @@
 import { createClient } from '@/lib/supabase'
+import type { ClubRow } from '@/lib/types'
 import { format } from 'date-fns'
-import { Plus, MapPin } from 'lucide-react'
+import { MapPin } from 'lucide-react'
 import AddClubButton from '@/components/clubs/AddClubButton'
 import Link from 'next/link'
 import { DeleteClubButton } from '@/components/clubs/DeleteClubButton'
-import { Mascot } from '@/components/mascot'
 export const dynamic = 'force-dynamic'
 
 export default async function ClubsPage() {
@@ -26,7 +26,7 @@ export default async function ClubsPage() {
     .select('club_id')
     .eq('is_active', true)
 
-  const countByClub = (caddieCounts ?? []).reduce((acc: Record<string, number>, c: any) => {
+  const countByClub = (caddieCounts ?? []).reduce((acc: Record<string, number>, c: { club_id: string }) => {
     acc[c.club_id] = (acc[c.club_id] ?? 0) + 1
     return acc
   }, {})
@@ -40,7 +40,7 @@ export default async function ClubsPage() {
             {clubs?.length ?? 0} golf club{(clubs?.length ?? 0) !== 1 ? 's' : ''} on the platform
           </p>
         </div>
-        <AddClubButton courses={courses ?? []} takenMascots={(clubs ?? []).map((c: any) => c.mascot).filter(Boolean)} />
+        <AddClubButton courses={courses ?? []} />
       </div>
 
       <div className="card">
@@ -69,14 +69,11 @@ export default async function ClubsPage() {
                   </div>
                 </td>
               </tr>
-            ) : clubs.map((club: any) => (
+            ) : clubs.map((club: ClubRow) => (
               <tr key={club.id}>
                 <td>
                   <div className="flex items-center gap-3">
-                    {club.mascot ? (
-                      // A club not yet linked to a course can't take rounds, so its mascot sleeps.
-                      <Mascot mascot={club.mascot} mood={club.course_id ? 'idle' : 'sleep'} size={36} />
-                    ) : club.logo_url ? (
+                    {club.logo_url ? (
                       <img src={club.logo_url} alt={club.name}
                         className="w-8 h-8 rounded-lg object-cover border border-border" />
                     ) : (

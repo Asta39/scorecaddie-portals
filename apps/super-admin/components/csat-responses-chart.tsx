@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import type { DashboardData } from "@/lib/types";
 import type { ComponentProps } from "react";
 import { Bar, BarChart, Rectangle, XAxis, YAxis } from "recharts";
 import {
@@ -38,7 +39,7 @@ function ColumnHoverCursor(props: React.ComponentProps<typeof Rectangle>) {
 			fillOpacity={0.5}
 			radius={BAR_RADIUS * 2}
 			stroke="none"
-			{...(props as any)}
+			{...props}
 		/>
 	);
 }
@@ -47,8 +48,8 @@ export function CsatResponsesChart({
 	className,
 	data,
 	...props
-}: ComponentProps<typeof Card> & { data?: any }) {
-	const chartRows = (data?.clubCaddies || []).map((row: any) => ({
+}: ComponentProps<typeof Card> & { data?: DashboardData }) {
+	const chartRows = (data?.clubCaddies || []).map((row) => ({
 		...row,
 		inactive: Math.max(0, row.caddies - row.active),
 	}));
@@ -56,7 +57,7 @@ export function CsatResponsesChart({
 	return (
 		<Card
 			className={cn("shadow-none md:col-span-2 dark:ring-0", className)}
-			{...(props as any)}
+			{...props}
 		>
 			<CardHeader>
 				<CardTitle>Top Clubs by Caddies</CardTitle>

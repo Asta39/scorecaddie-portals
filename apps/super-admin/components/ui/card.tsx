@@ -15,7 +15,7 @@ function Card({
         "group/card flex flex-col gap-4 overflow-hidden rounded-xl bg-card py-4 text-sm text-card-foreground ring-1 ring-border has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 [&>img:first-child]:rounded-t-xl [&>img:last-child]:rounded-b-xl",
         className
       )}
-      {...(props as any)}
+      {...props}
     />
   )
 }
@@ -28,7 +28,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
         "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-4 has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-4",
         className
       )}
-      {...(props as any)}
+      {...props}
     />
   )
 }
@@ -41,7 +41,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
         "font-heading text-base leading-snug font-medium group-data-[size=sm]/card:text-sm",
         className
       )}
-      {...(props as any)}
+      {...props}
     />
   )
 }
@@ -51,7 +51,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-description"
       className={cn("text-sm text-muted-foreground", className)}
-      {...(props as any)}
+      {...props}
     />
   )
 }
@@ -64,7 +64,7 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
         "col-start-2 row-span-2 row-start-1 self-start justify-self-end",
         className
       )}
-      {...(props as any)}
+      {...props}
     />
   )
 }
@@ -74,7 +74,7 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-content"
       className={cn("px-4", className)}
-      {...(props as any)}
+      {...props}
     />
   )
 }
@@ -87,7 +87,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
         "flex items-center rounded-b-xl border-t bg-muted p-4",
         className
       )}
-      {...(props as any)}
+      {...props}
     />
   )
 }

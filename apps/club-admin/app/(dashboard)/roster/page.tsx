@@ -1,12 +1,12 @@
 'use client'
 
-import { MascotState } from '@/components/mascot'
+import { EmptyState } from '@/components/empty-state'
 import { useState, useEffect, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase-client'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { startOfWeek, addDays, format, isSameDay, parseISO } from 'date-fns'
-import { Calendar as CalendarIcon, Check, X, Clock, AlertCircle, ChevronLeft, ChevronRight, User, Search, Download } from 'lucide-react'
+import { Check, X, Clock, ChevronLeft, ChevronRight, Search, Download } from 'lucide-react'
 import { getCurrentUser, getCurrentAdminRow } from '@/lib/current-admin'
 import { fetchAll } from '@/lib/fetch-all'
 import { usePaged, Pager } from '@/components/ui/pager'
@@ -48,8 +48,6 @@ export default function RosterPage() {
     date: Date
     record?: Attendance
   } | null>(null)
-  const [customTimeIn, setCustomTimeIn] = useState('')
-  const [customTimeOut, setCustomTimeOut] = useState('')
 
   // 1. Fetch user club details
   useEffect(() => {
@@ -68,14 +66,16 @@ export default function RosterPage() {
   // Read ?search query param on load
   useEffect(() => {
     if (!clubId) return
-    const searchParams = new URLSearchParams(window.location.search)
-    const searchQ = searchParams.get('search')
-    if (searchQ) {
-      setSearchQuery(searchQ)
-      searchParams.delete('search')
-      const newUrl = window.location.pathname + (searchParams.toString() ? `?${searchParams.toString()}` : '')
-      router.replace(newUrl)
-    }
+    queueMicrotask(() => {
+      const searchParams = new URLSearchParams(window.location.search)
+      const searchQ = searchParams.get('search')
+      if (searchQ) {
+        setSearchQuery(searchQ)
+        searchParams.delete('search')
+        const newUrl = window.location.pathname + (searchParams.toString() ? `?${searchParams.toString()}` : '')
+        router.replace(newUrl)
+      }
+    })
   }, [clubId, router])
 
   // 2. Fetch caddies and attendance records for the current week
@@ -114,7 +114,7 @@ export default function RosterPage() {
 
   useEffect(() => {
     if (clubId) {
-      fetchRosterData()
+      queueMicrotask(fetchRosterData)
     }
   }, [clubId, currentWeekStart])
 
@@ -184,11 +184,7 @@ export default function RosterPage() {
   const handleCellClick = (caddie: Caddie, date: Date) => {
     const dateStr = format(date, 'yyyy-MM-dd')
     const record = attendance.find(a => a.caddie_id === caddie.id && a.date === dateStr)
-    
-    // Prefill custom inputs
-    setCustomTimeIn(record?.time_in ? format(parseISO(record.time_in), 'HH:mm') : '08:00')
-    setCustomTimeOut(record?.time_out ? format(parseISO(record.time_out), 'HH:mm') : '16:00')
-    
+
     setSelectedCell({ caddie, date, record })
   }
 
@@ -332,7 +328,7 @@ export default function RosterPage() {
               {filteredCaddies.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="p-0">
-                    <MascotState title="No caddies found" />
+                    <EmptyState title="No caddies found" />
                   </td>
                 </tr>
               ) : (
@@ -352,7 +348,7 @@ export default function RosterPage() {
                       let cellContent = (
                         <span className="text-xs font-medium" style={{ color: 'var(--color-light)' }}>—</span>
                       )
-                      let cellClass = "cursor-pointer hover:bg-lighter/30 text-center py-4"
+                      const cellClass = "cursor-pointer hover:bg-lighter/30 text-center py-4"
                       
                       if (record) {
                         if (record.is_absent) {

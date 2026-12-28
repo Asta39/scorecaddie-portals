@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { clubToday } from '@/lib/dates'
 
 // Vercel cron endpoints can be triggered via GET request
 export async function GET(request: Request) {
@@ -30,18 +31,30 @@ export async function GET(request: Request) {
     // Auto check out today's caddies who have time_in but no time_out.
     // Scoped to today's date only — must not touch past open shifts (real
     // attendance history), which would corrupt them with a fabricated checkout time.
-    const todayStr = new Date().toISOString().split('T')[0];
+    // time_out is a timestamptz, so it needs a full timestamp: the bare
+    // '23:00' this used to send is not a valid one and the update failed.
+    const todayStr = clubToday();
     const { data, error } = await supabaseAdmin
       .from('caddie_attendance')
-      .update({ time_out: '23:00' })
+      .update({ time_out: `${todayStr}T23:00:00+03:00` })
       .eq('date', todayStr)
       .not('time_in', 'is', null)
       .is('time_out', null)
-      .select('id');
+      .select('id, caddie_id');
 
     if (error) {
       console.error('Error updating auto checkout:', error);
       return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    // Same as checking out by hand: the caddie is no longer on the course.
+    const caddieIds = [...new Set((data ?? []).map(r => r.caddie_id))];
+    if (caddieIds.length > 0) {
+      const { error: presenceError } = await supabaseAdmin
+        .from('caddies')
+        .update({ is_present: false })
+        .in('id', caddieIds);
+      if (presenceError) console.error('Error clearing caddie presence:', presenceError);
     }
 
     return NextResponse.json({ 
@@ -49,8 +62,8 @@ export async function GET(request: Request) {
       message: `Auto-checked out ${data?.length || 0} caddies.` 
     });
 
-  } catch (err: any) {
+  } catch (err) {
     console.error('Cron job failed:', err);
-    return NextResponse.json({ error: err.message || 'Unknown error' }, { status: 500 });
+    return NextResponse.json({ error: (err as { message?: string }).message || 'Unknown error' }, { status: 500 });
   }
 }
