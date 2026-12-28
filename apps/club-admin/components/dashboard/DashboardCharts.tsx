@@ -53,7 +53,7 @@ export function RevenueChart({ data }: { data: RevenuePoint[] }) {
               color: 'hsl(var(--foreground))',
               boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
             }}
-            formatter={(value: any) => [`KES ${Number(value).toLocaleString()}`, 'Revenue']}
+            formatter={(value: unknown) => [`KES ${Number(value).toLocaleString()}`, 'Revenue']}
             labelStyle={{ fontWeight: 600, color: 'hsl(var(--foreground))' }}
           />
           <Area

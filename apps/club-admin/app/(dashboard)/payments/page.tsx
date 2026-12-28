@@ -1,14 +1,13 @@
 'use client'
 
-import { MascotState } from '@/components/mascot'
+import { EmptyState } from '@/components/empty-state'
 import { useState, useEffect, useMemo } from 'react'
 import { createClient } from '@/lib/supabase-client'
 import { TableSkeleton } from '@/components/ui/table-skeleton'
-import { format, differenceInDays, parseISO } from 'date-fns'
+import { format, differenceInDays } from 'date-fns'
 import { 
-  CreditCard, Check, ShieldAlert, Sparkles, CheckSquare, 
-  Square, RefreshCw, Calendar, AlertTriangle, Search, 
-  HelpCircle, Clock, X 
+  Check, Sparkles, CheckSquare, 
+  Square, RefreshCw, Calendar, AlertTriangle, Search 
 } from 'lucide-react'
 import { getCurrentUser, getCurrentAdminRow } from '@/lib/current-admin'
 import { fetchAll } from '@/lib/fetch-all'
@@ -67,7 +66,7 @@ export default function PaymentsPage() {
 
   useEffect(() => {
     if (clubId) {
-      fetchCaddiesData()
+      queueMicrotask(fetchCaddiesData)
     }
   }, [clubId])
 
@@ -267,7 +266,7 @@ export default function PaymentsPage() {
 
               {activeBatches.length === 0 ? (
                 <div className="card">
-                  <MascotState title="No active subscriptions">Caddies show up here once their monthly fee is paid.</MascotState>
+                  <EmptyState title="No active subscriptions">Caddies show up here once their monthly fee is paid.</EmptyState>
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -522,7 +521,7 @@ export default function PaymentsPage() {
               <div className="mt-4 p-3 bg-amber-50 rounded-lg border border-amber-200 flex gap-2">
                 <Sparkles size={16} className="text-amber-600 flex-shrink-0 mt-0.5" />
                 <p className="text-[11px] leading-relaxed text-amber-800">
-                  <strong>Sandbox Integration:</strong> Tapping "Pay Now" simulates the Paystack checkout webhook, immediately updating your caddies' subscriptions for 30 days.
+                  <strong>Sandbox Integration:</strong> Tapping &quot;Pay Now&quot; simulates the Paystack checkout webhook, immediately updating your caddies&apos; subscriptions for 30 days.
                 </p>
               </div>
             </div>

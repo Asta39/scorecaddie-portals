@@ -3,8 +3,7 @@ import {
   Card,
   CardContent,
   CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  } from "@/components/ui/card";
 
 export function DashboardSkeleton() {
   return (

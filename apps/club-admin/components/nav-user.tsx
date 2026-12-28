@@ -16,7 +16,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { UserIcon, SettingsIcon, LogOutIcon } from "lucide-react";
+import { SettingsIcon, LogOutIcon } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCurrentUser, getCurrentAdminRow } from '@/lib/current-admin'
 
@@ -53,7 +53,7 @@ export function NavUser() {
 		<DropdownMenu>
 			<DropdownMenuTrigger nativeButton={false} render={<Avatar className="size-8 cursor-pointer" />}><AvatarFallback className="bg-primary text-white">{user.initial}</AvatarFallback></DropdownMenuTrigger>
 			<DropdownMenuContent align="end" className="w-60">
-				<DropdownMenuItem className="flex items-center justify-start gap-2">
+				<DropdownMenuGroup>
 					<DropdownMenuLabel className="flex items-center gap-3">
 						<Avatar className="size-10">
 							<AvatarFallback className="bg-primary text-white">{user.initial}</AvatarFallback>
@@ -69,7 +69,7 @@ export function NavUser() {
 							</div>
 						</div>
 					</DropdownMenuLabel>
-				</DropdownMenuItem>
+				</DropdownMenuGroup>
 				<DropdownMenuSeparator />
 				<DropdownMenuGroup>
 					<DropdownMenuItem onClick={() => router.push('/settings')}>

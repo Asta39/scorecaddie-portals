@@ -24,8 +24,8 @@ export default async function CaddiesPage({ searchParams }: { searchParams: { cl
     .order('name')
 
   const now = new Date()
-  const active = caddies?.filter((c: any) => c.paid_until && new Date(c.paid_until) > now) ?? []
-  const expired = caddies?.filter((c: any) => !c.paid_until || new Date(c.paid_until) <= now) ?? []
+  const active = caddies?.filter((c: { paid_until: string | null }) => c.paid_until && new Date(c.paid_until) > now) ?? []
+  const expired = caddies?.filter((c: { paid_until: string | null }) => !c.paid_until || new Date(c.paid_until) <= now) ?? []
 
   return (
     <div className="portal-content">

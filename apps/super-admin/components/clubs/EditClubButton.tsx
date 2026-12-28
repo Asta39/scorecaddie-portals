@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import { Edit2, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import MascotPicker from '@/components/clubs/MascotPicker'
 
 interface Club {
   id: string
@@ -12,7 +11,6 @@ interface Club {
   region: string | null
   status: string
   course_id: string | null
-  mascot?: string | null
 }
 
 interface Course {
@@ -20,7 +18,7 @@ interface Course {
   name: string
 }
 
-export default function EditClubButton({ club, courses = [], takenMascots = [] }: { club: Club; courses?: Course[]; takenMascots?: string[] }) {
+export default function EditClubButton({ club, courses = [] }: { club: Club; courses?: Course[] }) {
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -32,7 +30,6 @@ export default function EditClubButton({ club, courses = [], takenMascots = [] }
     region: club.region ?? '',
     status: club.status,
     course_id: club.course_id ?? '',
-    mascot: club.mascot ?? '',
   })
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -121,8 +118,6 @@ export default function EditClubButton({ club, courses = [], takenMascots = [] }
                   ))}
                 </select>
               </div>
-
-              <MascotPicker value={form.mascot} onChange={mascot => setForm(f => ({ ...f, mascot }))} taken={takenMascots} />
 
               {error && (
                 <div className="text-sm text-red-600 bg-red-50 p-3 rounded-lg border border-red-100">{error}</div>

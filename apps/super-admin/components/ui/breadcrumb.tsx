@@ -11,7 +11,7 @@ function Breadcrumb({ className, ...props }: React.ComponentProps<"nav">) {
       aria-label="breadcrumb"
       data-slot="breadcrumb"
       className={cn(className)}
-      {...(props as any)}
+      {...props}
     />
   )
 }
@@ -24,7 +24,7 @@ function BreadcrumbList({ className, ...props }: React.ComponentProps<"ol">) {
         "flex flex-wrap items-center gap-1.5 text-sm wrap-break-word text-muted-foreground",
         className
       )}
-      {...(props as any)}
+      {...props}
     />
   )
 }
@@ -34,7 +34,7 @@ function BreadcrumbItem({ className, ...props }: React.ComponentProps<"li">) {
     <li
       data-slot="breadcrumb-item"
       className={cn("inline-flex items-center gap-1", className)}
-      {...(props as any)}
+      {...props}
     />
   )
 }
@@ -67,7 +67,7 @@ function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
       aria-disabled="true"
       aria-current="page"
       className={cn("font-normal text-foreground", className)}
-      {...(props as any)}
+      {...props}
     />
   )
 }
@@ -83,7 +83,7 @@ function BreadcrumbSeparator({
       role="presentation"
       aria-hidden="true"
       className={cn("[&>svg]:size-3.5", className)}
-      {...(props as any)}
+      {...props}
     >
       {children ?? (
         <ChevronRightIcon />
@@ -105,7 +105,7 @@ function BreadcrumbEllipsis({
         "flex size-5 items-center justify-center [&>svg]:size-4",
         className
       )}
-      {...(props as any)}
+      {...props}
     >
       <MoreHorizontalIcon
       />

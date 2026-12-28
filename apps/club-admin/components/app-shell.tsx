@@ -1,7 +1,7 @@
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppHeader } from "@/components/app-header";
 import { AppSidebar } from "@/components/app-sidebar";
-import { MascotToaster } from "@/components/mascot-toast";
+import { Toaster } from "@/components/toast";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
 	return (
@@ -11,7 +11,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 				<AppHeader />
 				<div className="flex flex-1 flex-col gap-4">{children}</div>
 			</SidebarInset>
-			<MascotToaster />
+			<Toaster />
 		</SidebarProvider>
 	);
 }

@@ -1,19 +1,30 @@
 'use client'
-import { ClubMascot } from '@/components/mascot'
-import { mascotLabel } from '@scorecaddie/shared/mascots'
 
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase-client'
 import { DashboardSkeleton } from '@/components/dashboard-skeleton'
-import { Shield, Settings as SettingsIcon, Check, AlertCircle, Building, Key, FileText, Sun, Moon, Laptop } from 'lucide-react'
+import { Check, AlertCircle, Key, FileText, Sun, Moon, Laptop } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { getCurrentUser } from '@/lib/current-admin'
+
+type ClubInfo = {
+  id: string
+  name: string
+  location: string | null
+  region: string | null
+  contact_name: string | null
+  contact_phone: string | null
+  caddies_about: string | null
+  brand_color: string | null
+}
+
+type AdminInfo = { name: string; email: string }
 
 export default function SettingsPage() {
   const supabase = createClient()
   const [loading, setLoading] = useState(true)
-  const [clubInfo, setClubInfo] = useState<any>(null)
-  const [adminInfo, setAdminInfo] = useState<any>(null)
+  const [clubInfo, setClubInfo] = useState<ClubInfo | null>(null)
+  const [adminInfo, setAdminInfo] = useState<AdminInfo | null>(null)
   
   const { theme, setTheme } = useTheme()
 
@@ -155,7 +166,6 @@ export default function SettingsPage() {
           <div className="lg:col-span-1 space-y-4">
             <div className="card p-6">
               <div className="flex items-center gap-3 mb-5 pb-3 border-b border-border">
-                <ClubMascot size={44} />
                 <div>
                   <h3 className="font-bold text-base text-foreground">Club Info</h3>
                   <p className="text-xs text-muted-foreground">Assigned golf club details</p>
@@ -167,10 +177,6 @@ export default function SettingsPage() {
                   <div>
                     <label className="block text-xs font-semibold text-muted-foreground mb-1">Club Name</label>
                     <p className="font-semibold text-foreground">{clubInfo.name}</p>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-muted-foreground mb-1">Club Mascot</label>
-                    <p className="font-semibold text-foreground">{mascotLabel(clubInfo.mascot)}{!clubInfo.mascot && ' (not chosen yet)'}</p>
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-muted-foreground mb-1">Location</label>
@@ -209,7 +215,7 @@ export default function SettingsPage() {
               {clubInfo ? (
                 <form onSubmit={handleUpdateCaddiesAbout} className="space-y-4">
                   <div>
-                    <label className="block text-sm font-semibold mb-1 text-foreground">Caddie Description (What You'll Get)</label>
+                    <label className="block text-sm font-semibold mb-1 text-foreground">Caddie Description (What You&apos;ll Get)</label>
                     <p className="text-xs text-muted-foreground mb-2">
                       This text appears on the mobile app marketplace for every caddie registered under your club.
                     </p>

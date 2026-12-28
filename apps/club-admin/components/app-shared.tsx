@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { LayoutDashboard, Calendar, Users, CreditCard, BarChart3, Settings, HelpCircleIcon, ActivityIcon, Trophy, UserCheck, UtensilsCrossed, ClipboardList } from "lucide-react";
+import { LayoutDashboard, Calendar, Users, CreditCard, BarChart3, Settings, HelpCircleIcon, ActivityIcon, Trophy, UserCheck, UtensilsCrossed, ClipboardList, Handshake } from "lucide-react";
 
 export type SidebarNavItem = {
 	title: string;
@@ -58,6 +58,11 @@ export const navGroups: SidebarNavGroup[] = [
 				title: "Tee Times",
 				path: "/tee-times",
 				icon: <Calendar />,
+			},
+			{
+				title: "Reciprocal",
+				path: "/reciprocal",
+				icon: <Handshake />,
 			},
 			{
 				title: "News Feed",

@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "club-admin-demo",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--dir", "apps/club-admin", "exec", "next", "dev", "--port", "3107"],
+      "env": { "NEXT_PUBLIC_CLUB_ADMIN_DEMO": "1" },
+      "port": 3107
+    }
+  ]
+}

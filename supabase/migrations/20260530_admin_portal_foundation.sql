@@ -109,9 +109,7 @@ INSERT INTO public.platform_config (key, value, description) VALUES
   ('player_monthly_fee_kes', '500', 'Monthly subscription fee for players in KES'),
   ('coach_monthly_fee_kes', '280', 'Monthly subscription fee for coaches in KES'),
   ('free_trial_days', '7', 'Free trial duration in days for all new users'),
-  ('maintenance_mode', 'false', 'Set to true to take the Flutter app offline with a message'),
-  ('feature_voice_logging', 'true', 'Enable Rex voice shot logging feature'),
-  ('feature_ai_caddie', 'true', 'Enable Rex AI caddie persona')
+  ('maintenance_mode', 'false', 'Set to true to take the Flutter app offline with a message')
 ON CONFLICT (key) DO NOTHING;
 
 -- ============================================================
