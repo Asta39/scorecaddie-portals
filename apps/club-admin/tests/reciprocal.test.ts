@@ -165,6 +165,27 @@ test('demo: each problem code has a pass', async () => {
   assert.equal(none, null)
 })
 
+test('demo: nobody goes over the visit cap, on any day of the year', () => {
+  for (let i = 0; i < 365; i++) {
+    const now = new Date(2026, 0, 1 + i, 10, 0)
+    const db = buildDemoDb(now)
+    const capOf = (termsId: string) => db.reciprocal_terms.find(t => t.id === termsId)?.visits_per_period
+    const visitsIn = (player: string, host: string, month: string) =>
+      db.reciprocal_visits.filter(v => v.player_id === player && v.host_club_id === host && v.played_on.startsWith(month)).length
+
+    for (const v of db.reciprocal_visits) {
+      const cap = capOf(db.reciprocal_passes.find(p => p.id === v.pass_id)?.terms_id)
+      const used = visitsIn(v.player_id, v.host_club_id, v.played_on.slice(0, 7))
+      assert.ok(used <= cap, `${now.toDateString()}: ${v.player_id} made ${used} visits in a month, cap ${cap}`)
+    }
+    // A pass still to be used needs a visit left for it.
+    for (const p of db.reciprocal_passes.filter(p => p.status === 'approved')) {
+      const used = visitsIn(p.player_id, p.host_club_id, p.play_date.slice(0, 7))
+      assert.ok(used < capOf(p.terms_id), `${now.toDateString()}: ${p.code} has no visit left`)
+    }
+  }
+})
+
 test('demo: the report counts a month of visits both ways with Sigona', async () => {
   const supabase = client()
   const today = new Date()
