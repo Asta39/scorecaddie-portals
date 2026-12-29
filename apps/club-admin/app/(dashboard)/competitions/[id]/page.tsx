@@ -15,6 +15,9 @@ import autoTable from 'jspdf-autotable'
 import { ScorecardScannerModal } from '../../../../components/ScorecardScannerModal'
 import { HeaderSkeleton, StatGridSkeleton, TabsSkeleton, RowsSkeleton } from '@/components/ui/page-skeletons'
 import { courseIdFor } from '@/lib/course-id'
+import { PlayingHandicapDialog } from '@/components/competitions/playing-handicap-dialog'
+import { OutdatedNetScores, type OutdatedNetScore } from '@/components/competitions/outdated-net-scores'
+import { isNetScoreOutdated, scoredWith } from '@/lib/playing-handicap'
 
 type Competition = {
   id: string
@@ -57,14 +60,16 @@ type StartListItem = {
 }
 
 type LeaderboardItem = {
+  player_id: string
   position: number | null
   full_name: string
   handicap_index: number
-  playing_handicap: number
+  playing_handicap: number | null
   gross_score: number | null
   net_score: number | null
   stableford_points: number | null
   result_status: string
+  certified?: boolean
 }
 
 type SortMethod = 'random' | 'handicap' | 'entry_date'
@@ -115,6 +120,9 @@ export default function CompetitionDetailsPage() {
   const [selectedEntry, setSelectedEntry] = useState<Entry | null>(null)
   const [scorecardInputs, setScorecardInputs] = useState<Record<number, number | string>>({})
   const [isSavingScorecard, setIsSavingScorecard] = useState(false)
+
+  // The entry whose playing handicap is being corrected
+  const [handicapEntry, setHandicapEntry] = useState<Entry | null>(null)
 
   useEffect(() => {
     if (!competitionId) return
@@ -233,6 +241,43 @@ export default function CompetitionDetailsPage() {
       console.error('Failed to update status:', err)
       toast.error('Couldn\'t update the entry.', 'Try again.')
     }
+  }
+
+  /** Returns what went wrong, or null once it's saved. */
+  const savePlayingHandicap = async (entry: Entry, value: number): Promise<string | null> => {
+    try {
+      // Read the number back: an update the database doesn't allow comes back
+      // with no rows and no error.
+      const { data, error } = await supabase
+        .from('competition_entries')
+        .update({ playing_handicap: value })
+        .eq('id', entry.id)
+        .select('playing_handicap')
+        .maybeSingle()
+
+      if (error) throw error
+      if (data?.playing_handicap == null || Number(data.playing_handicap) !== value) {
+        return 'The playing handicap wasn\'t changed. Check that you\'re still an admin of this club.'
+      }
+    } catch (err) {
+      console.error('Failed to update playing handicap:', err)
+      return 'Couldn\'t save the playing handicap. Try again.'
+    }
+
+    setEntries(prev => prev.map(e => e.id === entry.id ? { ...e, playing_handicap: value } : e))
+    // The start sheet and leaderboard read the entry's number, so only what is
+    // already on screen needs updating.
+    setStartList(prev => prev.map(st => st.entry_id === entry.id ? { ...st, playing_handicap: value } : st))
+    setGeneratedGroups(prev => prev.map(g => ({
+      ...g,
+      players: g.players.map(p => p.entryId === entry.id ? { ...p, playingHandicap: value } : p),
+    })))
+    setLeaderboard(prev => prev.map(lb => lb.player_id === entry.player_id ? { ...lb, playing_handicap: value } : lb))
+    toast.success(
+      'Playing handicap saved.',
+      startList.some(st => st.entry_id === entry.id) ? 'The starting sheet shows it too. Print it again if you\'ve handed it out.' : undefined,
+    )
+    return null
   }
 
   const handleUpdateStatus = async (newStatus: string) => {
@@ -735,6 +780,20 @@ export default function CompetitionDetailsPage() {
   )
   if (!competition) return <div>Competition not found</div>
 
+  const outdatedNetScores = entries.flatMap((entry): OutdatedNetScore[] => {
+    const result = leaderboard.find(lb => lb.player_id === entry.player_id)
+    const used = scoredWith(result)
+    if (!result || result.net_score == null || used === null || !isNetScoreOutdated(entry.playing_handicap, result)) return []
+    return [{
+      entryId: entry.id,
+      playerName: entry.user?.name || 'Unknown User',
+      netScore: result.net_score,
+      usedHandicap: used,
+      playingHandicap: entry.playing_handicap,
+      certified: result.certified !== false,
+    }]
+  })
+
   const startDate = new Date(competition.start_date).toLocaleDateString()
   const feeText = competition.entry_fee
     ? `${competition.currency} ${competition.entry_fee.toLocaleString()}`
@@ -848,6 +907,16 @@ export default function CompetitionDetailsPage() {
         ))}
       </div>
 
+      {activeTab !== 'startlist' && (
+        <OutdatedNetScores
+          items={outdatedNetScores}
+          onOpenScorecard={entryId => {
+            const entry = entries.find(e => e.id === entryId)
+            if (entry) openScorecardModal(entry)
+          }}
+        />
+      )}
+
       {/* ── ENTRIES TAB ── */}
       {activeTab === 'entries' && (
         <div className="card p-6 space-y-6">
@@ -870,7 +939,8 @@ export default function CompetitionDetailsPage() {
               <thead>
                 <tr>
                   <th>Player Name</th>
-                  <th>H.I.</th>
+                  <th><abbr title="Handicap index" className="no-underline">H.I.</abbr></th>
+                  <th><abbr title="Playing handicap" className="no-underline">P.H.</abbr></th>
                   <th>Entry Status</th>
                   <th>Payment Status</th>
                   <th>Actions</th>
@@ -879,7 +949,7 @@ export default function CompetitionDetailsPage() {
               <tbody>
                 {entries.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="p-0">
+                    <td colSpan={6} className="p-0">
                       <EmptyState title="No entries yet">Players enter from the Competitions tab in the app.</EmptyState>
                     </td>
                   </tr>
@@ -887,6 +957,22 @@ export default function CompetitionDetailsPage() {
                   <tr key={entry.id}>
                     <td className="font-semibold text-sm">{entry.user?.name || 'Unknown User'}</td>
                     <td className="text-sm">{entry.user?.handicapIndex ?? 'N/A'}</td>
+                    <td className="text-sm">
+                      <div className="flex items-center gap-1.5">
+                        {entry.playing_handicap ?? (
+                          <span className="whitespace-nowrap text-xs text-muted-foreground">Not set,<br />plays off 0</span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setHandicapEntry(entry)}
+                          className="rounded p-1 text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+                          title="Correct the playing handicap"
+                          aria-label={`Correct the playing handicap for ${entry.user?.name || 'Unknown User'}`}
+                        >
+                          <Edit2 size={14} />
+                        </button>
+                      </div>
+                    </td>
                     <td>
                       <span className={`badge ${entry.entry_status === 'confirmed' ? 'badge-active' : 'badge-warning'}`}>
                         {entry.entry_status}
@@ -1321,6 +1407,18 @@ export default function CompetitionDetailsPage() {
             </table>
           </div>
         </div>
+      )}
+
+      {handicapEntry && (
+        <PlayingHandicapDialog
+          key={handicapEntry.id}
+          playerName={handicapEntry.user?.name || 'Unknown User'}
+          handicapIndex={handicapEntry.user?.handicapIndex ?? null}
+          playingHandicap={handicapEntry.playing_handicap}
+          result={leaderboard.find(lb => lb.player_id === handicapEntry.player_id)}
+          onSave={value => savePlayingHandicap(handicapEntry, value)}
+          onClose={() => setHandicapEntry(null)}
+        />
       )}
 
       {/* Scorecard Modal */}
