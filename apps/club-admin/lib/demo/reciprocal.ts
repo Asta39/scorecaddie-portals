@@ -53,6 +53,8 @@ const VISITORS: [id: string, name: string, hi: number, club: string, renewal: nu
   ['demo-v3', 'Collins Mutai', 9.7, 'demo-club-sigona', 90],
   ['demo-v4', 'Hannah Njambi', 18.9, 'demo-club-sigona', -12],
   ['demo-v5', 'Rebecca Auma', 11.3, 'demo-club-muthaiga', 150],
+  ['demo-v6', 'Martin Cheruiyot', 16.8, 'demo-club-sigona', 170],
+  ['demo-v7', 'Edith Nyokabi', 24.4, 'demo-club-sigona', 60],
 ]
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -253,8 +255,9 @@ export function addReciprocalDemo(db: DemoDb, now: Date, home: { id: string; cou
   }
 
   // A month of visits both ways with Sigona, and a few with Muthaiga.
-  // Who visited when, so nobody with a pass today is already at the cap of 2.
-  const sigonaIn = ['demo-v2', 'demo-v3', 'demo-v1', 'demo-v3', 'demo-v4', 'demo-v2', 'demo-v1', 'demo-v3']
+  // The cap is 2 a calendar month, and late in the month all of these fall in
+  // it: at most two visits each, and one for those with a pass today (v1, v2, v4).
+  const sigonaIn = ['demo-v6', 'demo-v3', 'demo-v1', 'demo-v7', 'demo-v4', 'demo-v2', 'demo-v6', 'demo-v3']
   const inDays = [-3, -6, -9, -13, -17, -20, -24, -27]
   inDays.forEach((d, i) => {
     let day = at(d)
