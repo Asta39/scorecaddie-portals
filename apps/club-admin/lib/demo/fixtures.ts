@@ -286,6 +286,12 @@ export function buildDemoDb(now: Date = new Date()): DemoDb {
   const medalGroups = [[0, 1, 2, 5], [3, 4, 6, 7], [8, 9, 10], [11, 12, 13], [14, 15], [16, 17], [18, 19]]
   const medalPlayers = medalGroups.flat()
   const unpaid = new Set([8, 12, 16, 18])
+  // November Medal result, as in the app: Kevin wins on net 68.
+  // Player, gross, playing handicap, net.
+  const novRows: [string, number, number, number][] = [
+    [pid(0), 84, 16, 68], [pid(1), 81, 12, 69], [pid(2), 92, 22, 70], [pid(3), 94, 23, 71],
+    [pid(4), 88, 17, 71], [pid(6), 86, 14, 72], [pid(9), 84, 11, 73], [ME.id, 87, 13, 74],
+  ]
   const competition_entries: Row[] = [
     ...medalPlayers.map((p, k) => ({
       id: `demo-entry-medal-${pid(p)}`,
@@ -297,24 +303,15 @@ export function buildDemoDb(now: Date = new Date()): DemoDb {
       preferred_time_window: k % 3 === 0 ? 'morning' : k % 3 === 1 ? 'midday' : 'morning',
       created_at: iso(-14 + (k % 12), 8 + (k % 10), (k * 7) % 60),
     })),
-    ...[0, 1, 2, 3, 4, 6, 9].map(p => ({
-      id: `demo-entry-nov-${pid(p)}`,
+    ...novRows.map(([player, , ph], i) => ({
+      id: `demo-entry-nov-${player === ME.id ? 'me' : player}`,
       competition_id: 'demo-comp-november',
-      player_id: pid(p),
+      player_id: player,
       entry_status: 'confirmed',
       payment_status: 'paid',
-      playing_handicap: Math.round(PEOPLE[p][1]),
-      created_at: iso(-30, 9, p),
+      playing_handicap: ph,
+      created_at: player === ME.id ? iso(-29, 12, 0) : iso(-30, 9, i),
     })),
-    {
-      id: 'demo-entry-nov-me',
-      competition_id: 'demo-comp-november',
-      player_id: ME.id,
-      entry_status: 'confirmed',
-      payment_status: 'paid',
-      playing_handicap: 13,
-      created_at: iso(-29, 12, 0),
-    },
   ]
 
   const competition_starting_sheet: Row[] = []
@@ -322,10 +319,12 @@ export function buildDemoDb(now: Date = new Date()): DemoDb {
     groups.forEach((g, gi) =>
       g.forEach((player, s) => {
         if (!player) return
+        // A view in the database: the playing handicap is the entry's own.
+        const entry = competition_entries.find(e => e.competition_id === cid && e.player_id === player)
         competition_starting_sheet.push({
           id: `demo-ss-${cid}-${gi + 1}-${s + 1}`,
           competition_id: cid,
-          entry_id: `demo-entry-${cid === 'demo-comp-medal' ? 'medal' : 'nov'}-${player === ME.id ? 'me' : player}`,
+          entry_id: entry?.id,
           round_number: 1,
           tee_time: new Date(start.getTime() + gi * 9 * 60_000).toISOString(),
           tee_number: 1,
@@ -333,18 +332,13 @@ export function buildDemoDb(now: Date = new Date()): DemoDb {
           player_id: player,
           full_name: nameOf(player),
           handicap_index: hiOf(player),
-          playing_handicap: Math.round((hiOf(player) ?? 0) * 0.95),
+          playing_handicap: entry?.playing_handicap ?? null,
         })
       }),
     )
   sheet('demo-comp-medal', medalStart, medalGroups.map(g => g.map(pid)))
   sheet('demo-comp-november', novemberStart, [[0, 1, 2, 3].map(pid), [pid(4), pid(6), pid(9), ME.id]])
 
-  // November Medal result, as in the app: Kevin wins on net 68.
-  const novRows: [string, number, number, number][] = [
-    [pid(0), 84, 16, 68], [pid(1), 81, 12, 69], [pid(2), 92, 22, 70], [pid(3), 94, 23, 71],
-    [pid(4), 88, 17, 71], [pid(6), 86, 14, 72], [pid(9), 84, 11, 73], [ME.id, 87, 13, 74],
-  ]
   const competition_leaderboard = novRows.map(([player, gross, ph, net], i) => ({
     competition_id: 'demo-comp-november',
     position: i + 1,
@@ -356,6 +350,7 @@ export function buildDemoDb(now: Date = new Date()): DemoDb {
     net_score: net,
     stableford_points: null,
     result_status: 'final',
+    certified: true,
   }))
 
   // ── Course, tees and the tee sheet ──
